@@ -34,7 +34,7 @@ jobs:
       - name: Check error txt file for content
         id: check_error
         run: |
-          if [ -s ./ida/errors.txt ]; then
+          if [ -s ./scripts/errors.txt ]; then
             echo "error=true" >> $GITHUB_OUTPUT
           else
             echo "error=false" >> $GITHUB_OUTPUT
@@ -43,8 +43,8 @@ jobs:
         run: |
           mkdir -p ./pr-check
           echo "${{ github.event.pull_request.number }}" > ./pr-check/pr-number
-          if [ -f ./ida/errors.txt ]; then
-            cp ./ida/errors.txt ./pr-check/errors.txt
+          if [ -f ./scripts/errors.txt ]; then
+            cp ./scripts/errors.txt ./pr-check/errors.txt
           else
             : > ./pr-check/errors.txt
           fi
@@ -59,5 +59,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: structs.yml
-          path: ./ida/ffxiv_structs.yml
+          path: ./scripts/structs.yml
           retention-days: 7
