@@ -7,10 +7,10 @@ on:
       - synchronize
       - reopened
     paths:
-      - 'ida/data.yml'
+      - 'scripts/data.yml'
   push:
     paths:
-      - 'ida/data.yml'
+      - 'scripts/data.yml'
 
 permissions:
   contents: read
@@ -30,4 +30,4 @@ jobs:
         run: |
           npm install -g js-yaml
       - name: Validate data.yml
-        run: NODE_PATH="$(npm root -g):$NODE_PATH" node ./ida/data-validator.js
+        run: NODE_PATH="$(npm root -g):$NODE_PATH" node ./scripts/data-validator.js
