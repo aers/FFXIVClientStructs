@@ -86,7 +86,7 @@ public unsafe partial struct RaptureAtkModule {
     public partial bool ChangeUIScene(GameUIScene scene);
 
     [MemberFunction("E8 ?? ?? ?? ?? ?? ?? ?? 48 8B CB FF 50 ?? 48 8B 7C 24 ?? 33 D2")]
-    public partial bool ChangeUiMode(uint uiMode); // TODO: fix capitalization -> ChangeUIMode, use GameUIMode enum
+    public partial bool ChangeUIMode(GameUIMode uiMode);
 
     [MemberFunction("E8 ?? ?? ?? ?? 0F BE 4E 30")]
     public partial bool IncRefNumberArrayData(int index);
