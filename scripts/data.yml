@@ -18947,6 +18947,8 @@ classes:
     vtbls:
       - ea: 0x142375350
         base: Client::Game::Event::LuaEventHandler
+    vfuncs:
+      286: SetupLuaClass
     funcs:
       0x1419C1010: ctor
       0x1419C1320: ContentTalk
@@ -19419,6 +19421,7 @@ classes:
       330: GetContentTypeIconId
       335: SetExperience
       354: GetInstanceContentText
+      372: SetupLuaClass
     funcs:
       0x140B749E0: ctor
       0x140B71EB0: LoadInstanceContentTexts
