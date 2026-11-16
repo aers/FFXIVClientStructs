@@ -13002,6 +13002,7 @@ classes:
         base: Client::Game::Character::ContainerInterface
     funcs:
       0x1408C8480: UpdateVfx
+      0x1408CA4D0: GetVfxWeaponIndex
   Client::Game::Character::VfxContainer:
     vtbls:
       - ea: 0x1421A4390
