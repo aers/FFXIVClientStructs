@@ -27703,16 +27703,20 @@ classes:
     vtbls:
       - ea: 0x1422A70F8
         base: Client::UI::AddonJobHud::AddonJobHudGauge
+  Client::UI::AddonQTEInterface:
+    vtbls:
+      - ea: 0x1422530F8
+        base: Component::GUI::AtkUnitBase
   Client::UI::AddonQTEMash:
     vtbls:
       - ea: 0x142253608
-        base: Component::GUI::AtkUnitBase
+        base: Client::UI::AddonQTEInterface
     funcs:
       0x141368AE0: ctor
   Client::UI::AddonQTEKeep:
     vtbls:
       - ea: 0x142253890
-        base: Component::GUI::AtkUnitBase
+        base: Client::UI::AddonQTEInterface
     funcs:
       0x141369680: ctor
   Client::UI::AddonQTEKeepTime:

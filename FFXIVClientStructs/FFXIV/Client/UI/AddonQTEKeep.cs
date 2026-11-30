@@ -4,7 +4,7 @@ namespace FFXIVClientStructs.FFXIV.Client.UI;
 
 [Addon("_QTEKeep")]
 [GenerateInterop(true)]
-[Inherits<AtkUnitBase>]
+[Inherits<AddonQTEInterface>]
 [StructLayout(LayoutKind.Explicit, Size = 0x278)]
 public unsafe partial struct AddonQTEKeep {
     [FieldOffset(0x240)] public AtkComponentButton* Button;
