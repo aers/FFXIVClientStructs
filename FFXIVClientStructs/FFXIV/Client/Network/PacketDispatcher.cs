@@ -42,6 +42,9 @@ public unsafe partial struct PacketDispatcher {
     [MemberFunction("48 89 5C 24 ?? 56 48 83 EC ?? 48 8B 0D ?? ?? ?? ?? 48 8B F2")]
     public static partial void HandleSocialPacket(uint targetId, nint packet);
 
+    [MemberFunction("4C 8B DC 41 56 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 0F B6 42 0E 4C 8B F2 FF C8 83 F8 0E")]
+    public static partial void HandleInviteResultPacket(uint targetId, InviteResultPacket* packet);
+
     [MemberFunction("48 89 5C 24 ?? 57 48 83 EC ?? 48 8B 0D ?? ?? ?? ?? 48 8B DA E8 ?? ?? ?? ?? 48 8B F8 48 85 C0 74")]
     public static partial void HandleMarketBoardItemRequestStartPacket(uint targetId, nint packet);
 
