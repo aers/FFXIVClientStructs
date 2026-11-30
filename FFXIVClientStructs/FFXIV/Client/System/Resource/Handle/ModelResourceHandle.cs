@@ -24,7 +24,10 @@ public unsafe partial struct ModelResourceHandle {
     [FieldOffset(0x268)] public StdMap<CStringPointer, short> Shapes;
 
     [MemberFunction("E8 ?? ?? ?? ?? 45 8B CE 48 89 44 24 ?? 41 B8 ?? ?? ?? ?? 48 8D 54 24")]
-    public unsafe partial CStringPointer GetMaterialFileNameBySlot(uint slot);
+    public partial CStringPointer GetMaterialFileNameBySlot(uint slot);
+
+    [MemberFunction("E8 ?? ?? ?? ?? F6 43 30 02")]
+    public partial CStringPointer GetMaterialPathBySlot(uint slot);
 
     /// <summary>
     /// Synchronosly loads each of the materials and stores them in <see cref="MaterialResourceHandles"/>.
