@@ -7115,6 +7115,7 @@ classes:
       0x140B538A0: HandleCompletedLevesPacket
       0x140B53970: HandleLeveCompleteTogglePacket
       0x1418DFCD0: HandleUIModulePacketPacket
+      0x1419DBCF0: HandleInviteResultPacket
       0x1419DCDC0: HandlePartyInvitePacket
       0x1419DCE90: HandleSocialPacket
       0x1419DE7A0: HandleCountdownPacket
