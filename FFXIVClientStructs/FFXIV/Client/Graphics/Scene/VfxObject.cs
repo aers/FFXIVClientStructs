@@ -50,7 +50,7 @@ public unsafe partial struct VfxObject {
     /// Turns on one of the 12 triggers in the VFX instance.
     /// </summary>
     /// <remarks>
-    /// Generally you will want to first call <see cref="Update(float, int)"/> to reset the active triggers and then call <see cref="EnableTrigger(ulong, int)"/>
+    /// Generally you will want to first call <see cref="Update(float, int)"/> to reset the active triggers and then call <see cref="EnableTrigger(int, int)"/>
     /// for every trigger you want to have on.
     /// </remarks>
     /// <param name="alwaysZero">Unknown. Always seems to be zero.</param>
