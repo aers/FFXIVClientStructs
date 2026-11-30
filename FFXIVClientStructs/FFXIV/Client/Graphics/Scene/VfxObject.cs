@@ -56,5 +56,5 @@ public unsafe partial struct VfxObject {
     /// <param name="alwaysZero">Unknown. Always seems to be zero.</param>
     /// <param name="triggerIndex">The index of the trigger to enable, from zero through eleven.</param>
     [MemberFunction("E9 ?? ?? ?? ?? 84 C0 74 0C")]
-    public partial void EnableTrigger(ulong alwaysZero, int triggerIndex);
+    public partial void EnableTrigger(int alwaysZero, int triggerIndex);
 }
