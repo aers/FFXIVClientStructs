@@ -6520,6 +6520,7 @@ classes:
     funcs:
       0x14031D930: ctor
       0x14031E680: GetMaterialFileNameBySlot
+      0x14031E650: GetMaterialPathBySlot
       0x1403207D0: LoadMaterials
 #oldfail       0x1403E05A0: GetAttributeIndex
 #oldfail       0x1403FFFF0: GetShapeIndex
