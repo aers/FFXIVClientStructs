@@ -8350,6 +8350,7 @@ classes:
       0x14045CB20: SetZCorrect
       0x14045CB30: SetSoftParticleFadeRange
       0x140798B70: Create
+      0x14045C650: EnableTrigger
   Client::Graphics::Scene::CharacterBase::VfxInstanceListenner:
     vtbls:
       - ea: 0x14216DDA0

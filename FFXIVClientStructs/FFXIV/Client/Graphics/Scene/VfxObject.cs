@@ -45,4 +45,16 @@ public unsafe partial struct VfxObject {
 
     [MemberFunction("E8 ?? ?? ?? ?? ?? ?? ?? 8B 4A ?? 85 C9")]
     public partial void Update(float deltaSeconds, int flags = -1);
+
+    /// <summary>
+    /// Turns on one of the 12 triggers in the VFX instance.
+    /// </summary>
+    /// <remarks>
+    /// Generally you will want to first call <see cref="Update(float, int)"/> to reset the active triggers and then call <see cref="EnableTrigger(ulong, int)"/>
+    /// for every trigger you want to have on.
+    /// </remarks>
+    /// <param name="alwaysZero">Unknown. Always seems to be zero.</param>
+    /// <param name="triggerIndex">The index of the trigger to enable, from zero through eleven.</param>
+    [MemberFunction("E9 ?? ?? ?? ?? 84 C0 74 0C")]
+    public partial void EnableTrigger(ulong alwaysZero, int triggerIndex);
 }
