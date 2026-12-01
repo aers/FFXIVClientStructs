@@ -20,6 +20,7 @@ class SrcInterface(object):
 
     def __init__(self):
         self._layout_cache: dict[tuple[str, tuple[str, ...]], tuple[int, bool]] = {}
+        self._declspec_align = 0
         self._external_layouts: dict[str, tuple[int, int]] = {}
         # inline structs of a template use its parameters, ex. the Node of StdLinkedList
         self._inherited_template_types: dict[str, tuple[str, ...]] = {}
@@ -314,7 +315,8 @@ class SrcInterface(object):
                 template_struct_lookup,
                 struct_definition_lookup,
             )
-            return 1 if packed else alignment
+            # pragma pack can not lower a declspec align
+            return max(1 if packed else alignment, self._declspec_align)
 
         struct_size = self._get_struct_size(normalized_type, struct_lookup)
         if normalized_type in enum_lookup:
@@ -376,16 +378,6 @@ class SrcInterface(object):
         template_parameters = self._get_template_parameters(struct)
         return any(self._is_template_value_field(field, template_parameters) for field in struct.fields)
 
-    def _get_pad_alignment(self, prev_size: int, end: int) -> int:
-        """The alignment of the filler fields get_struct_pad writes from prev_size up to end."""
-        alignment = 1
-        while end > prev_size:
-            _, size = self.get_struct_pad(end - prev_size, prev_size)
-            if self.full_padding:
-                alignment = max(alignment, size)
-            prev_size += size
-        return alignment
-
     def _get_struct_layout(
         self,
         struct: DefinedStruct,
@@ -406,26 +398,9 @@ class SrcInterface(object):
         )
         alignment = 8 if struct.virtual_functions and not has_base_at_zero else 1
         packed = False
-        template_parameters = self._get_template_parameters(struct)
-        track_padding = not template_parameters and not struct.union
-        prev_size = 0
-        base_types_used = set()
-        for field in struct.fields:
-            if field.base and field.offset == prev_size:
-                base_types_used.add(field.type)
-                prev_size += self.get_size_from_type(
-                    self._get_field_type(field, template_struct_lookup or {}),
-                    struct_lookup,
-                    enum_lookup,
-                    template_struct_lookup,
-                    template_parameters,
-                    struct_definition_lookup,
-                )
-        if struct.virtual_functions and prev_size == 0:
-            prev_size = 8
         for field in struct.fields:
             if field.type == "__fastcall":
-                field_alignment = field_size = 8
+                field_alignment = 8
             else:
                 # a union is as large and as aligned as its largest and most aligned member
                 field_types = [
@@ -445,34 +420,12 @@ class SrcInterface(object):
                     )
                     for field_type in field_types
                 )
-                field_size = 0
-                if track_padding and field.type not in base_types_used:
-                    field_size = max(
-                        self.get_size_from_type(
-                            field_type,
-                            struct_lookup,
-                            enum_lookup,
-                            template_struct_lookup,
-                            template_parameters,
-                            struct_definition_lookup,
-                        )
-                        for field_type in field_types
-                    )
-                    if isinstance(field, DefinedStructFixedField):
-                        field_size *= field.size
             alignment = max(alignment, field_alignment)
             if field.offset % field_alignment != 0:
                 packed = True
-            if track_padding and field.type not in base_types_used:
-                if field.offset > prev_size:
-                    alignment = max(alignment, self._get_pad_alignment(prev_size, field.offset))
-                    prev_size = field.offset
-                prev_size += field_size
-        if track_padding and struct.size:
-            alignment = max(alignment, self._get_pad_alignment(prev_size, struct.size))
         if struct.size and struct.size % alignment != 0:
             packed = True
-        if template_parameters:
+        if self._get_template_parameters(struct):
             packed = False
         self._layout_cache[cache_key] = (alignment, packed)
         return alignment, packed
@@ -641,6 +594,7 @@ class SrcInterface(object):
         """layout_parser measures the types the schema can not size, see get_layout_probe, layout_header is what it needs declared."""
         output = IndentWriter()
         self._layout_cache = {}
+        self._declspec_align = full_declspec_align
         self._external_layouts = {}
         self._inherited_template_types = {}
 
@@ -1051,11 +1005,11 @@ class SrcInterface(object):
 
         return output
 
-    def get_struct_pad(self, fill_size: int, prev_size: int):
+    def get_struct_pad(self, fill_size: int, prev_size: int, max_size: int = 8):
         if self.full_padding:
             type, size = self.get_type_and_type_size_from_gap(prev_size)
-            if size > fill_size:
-                type, size  = self.get_type_and_type_size_from_gap(fill_size, prev_size)
+            if size > fill_size or size > max_size:
+                type, size  = self.get_type_and_type_size_from_gap(min(fill_size, max_size), prev_size)
 
             return (f"{type} field_{prev_size:X};", size)
         else:
@@ -1070,8 +1024,11 @@ class SrcInterface(object):
         declspec_align: int = 0,
         struct_definition_lookup: dict[str, DefinedStruct] | None = None,
         opaque_pointer_types: set[str] | None = None,
+        enclosing_pack: int = 0,
     ) -> tuple[IndentWriter, IndentWriter]:
-        """The forward declarations and the definition, the vtable inside as VTable or beside as Name_vtbl for IDA."""
+        """The forward declarations and the definition, the vtable inside as VTable or beside as Name_vtbl for IDA.
+
+        enclosing_pack is the pragma pack of the struct that contains this definition, 0 if there is none."""
         struct_string_forward: IndentWriter = IndentWriter()
         struct_string_define: IndentWriter = IndentWriter()
         template_struct_lookup = template_struct_lookup or {}
@@ -1138,6 +1095,28 @@ class SrcInterface(object):
                 struct_string_define.append(line.lstrip(" "))
                 struct_string_define.indent_level = previous_indent
 
+        alignment, packed = self._get_struct_layout(
+            struct,
+            [],
+            struct_lookup,
+            enum_lookup,
+            template_struct_lookup,
+            struct_definition_lookup,
+        )
+        pack = 0
+        # the IDA import gets the struct alignment from the members, not from a pragma pack
+        # thus a filler must not be larger than the largest field
+        pad_limit = alignment
+        if packed:
+            pack = 1
+        elif template_parameters:
+            if enclosing_pack:
+                # 16 is the largest alignment of an x64 type
+                pack = 16
+        # a nested struct gets the pack of the struct that contains it
+        elif 0 < enclosing_pack < alignment:
+            pack = alignment
+
         inline_struct_chunks = [
             self.build_struct_string(
                 inline_struct,
@@ -1147,6 +1126,7 @@ class SrcInterface(object):
                 declspec_align,
                 struct_definition_lookup,
                 opaque_pointer_types,
+                pack or enclosing_pack,
             )
             for inline_struct in struct.inline_structs
         ]
@@ -1201,14 +1181,6 @@ class SrcInterface(object):
         offset = 0
         union_size = 0
         size_known = True
-        packed = not template_parameters and self._get_struct_layout(
-            struct,
-            [],
-            struct_lookup,
-            enum_lookup,
-            template_struct_lookup,
-            struct_definition_lookup,
-        )[1]
 
         for field_index, field in enumerate(struct.fields):
             if field.type in base_fields_used:
@@ -1223,7 +1195,7 @@ class SrcInterface(object):
             if (not struct.is_sequential or packed) and size_known:
                 while offset > prev_size:
                     fill_size = offset - prev_size
-                    line, size = self.get_struct_pad(fill_size, prev_size)
+                    line, size = self.get_struct_pad(fill_size, prev_size, pad_limit)
                     struct_string_define += line
                     prev_size += size
 
@@ -1326,12 +1298,16 @@ class SrcInterface(object):
         if struct.size is not None and struct.size != 0 and not self._has_template_value_field(struct):
             while struct.size > prev_size:
                 fill_size = struct.size - prev_size
-                line, size = self.get_struct_pad(fill_size, prev_size)
+                line, size = self.get_struct_pad(fill_size, prev_size, pad_limit)
                 struct_string_define += line
                 prev_size += size
-        
+
         struct_string_define.unindent()
         struct_string_define += "};"
+
+        if pack:
+            struct_string_define.lines.insert(0, IndentWriterValue(0, f"#pragma pack(push, {pack})"))
+            struct_string_define += "#pragma pack(pop)"
 
         if ida_vtable:
             if template_declaration:
@@ -1342,10 +1318,6 @@ class SrcInterface(object):
                 struct_string_define += vfunc_line
             struct_string_define.unindent()
             struct_string_define += "};"
-
-        if packed:
-            struct_string_define.lines.insert(0, IndentWriterValue(0, "#pragma pack(push, 1)"))
-            struct_string_define += "#pragma pack(pop)"
 
         return (struct_string_forward, struct_string_define)
 
