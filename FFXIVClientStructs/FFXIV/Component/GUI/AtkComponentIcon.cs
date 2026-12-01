@@ -52,7 +52,7 @@ public unsafe partial struct AtkComponentIcon : ICreatable<AtkComponentIcon> {
     [MemberFunction("E8 ?? ?? ?? ?? 4D 8B C4 40 0F B6 D6")]
     public partial void SetFrameLabelId(byte timelineId);
 
-    [MemberFunction("E9 ?? ?? ?? ?? 83 F9 64")]
+    [MemberFunction("F3 0F 11 4C 24 ?? 48 83 EC ?? 4C 8B 81")]
     public partial void SetCooldownProgress(float progress);
 
     [MemberFunction("E8 ?? ?? ?? ?? 41 8D 47 08")]

@@ -15,7 +15,7 @@ public unsafe partial struct MapDiscoveryManager {
     [FieldOffset(0xA20), FixedSizeArray] internal FixedSizeArray49<DiscoveryTable32> _mapsWithUpTo32Regions;
     [FieldOffset(0x1040)] public float ReportCooldown;
 
-    [MemberFunction("48 89 5C 24 ?? 57 48 83 EC ?? 48 8B 05 ?? ?? ?? ?? 8B FA")]
+    [MemberFunction("E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 0F 57 C0 0F 2F 83")]
     public partial bool IsDiscoveryEnabledForMap(uint mapId);
 
     /// <summary>
