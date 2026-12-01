@@ -7737,7 +7737,7 @@ classes:
         base: Client::Graphics::Singleton
     funcs:
       0x14025C860: SampleAnimations
-      0x1402B48B0: AppendSkeleton
+      0x14025D5B0: AppendSkeleton
       0x14025D8C0: ExecuteUpdaterJob
   Client::Graphics::JobSystem<Client::Graphics::Render::SkeletonUpdater,Client::Graphics::Render::SkeletonUpdater::UpdaterJob>:
     vtbls:
@@ -11873,8 +11873,8 @@ classes:
       - ea: 0x1421CF1F0
         base: Client::UI::Misc::HelperInterface
     funcs:
-      0x140BCBA30: HandleStartSharingPacket
-      0x140BCB9B0: HandleRealTimeUpdatePacket
+      0x140BCB9B0: HandleStartSharingPacket
+      0x140BCBA30: HandleRealTimeUpdatePacket
       0x140BCBFA0: HandleStopSharingPacket
       0x140BCC220: HandleTofuConfirmationPacket
   Client::UI::Misc::TofuHelper::TofuHelperData:
