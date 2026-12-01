@@ -159,7 +159,7 @@ public unsafe partial struct EventHandler {
     [MemberFunction("48 89 5C 24 ?? 57 48 83 EC ?? 41 0F B6 C0 41 8B F9")]
     public partial void DispatchEvent(GameObject* gameObject, EventType eventType, uint eventParam);
 
-    [MemberFunction("E8 ?? ?? ?? ?? 49 FF 87")]
+    [MemberFunction("48 83 EC 38 49 8B C1 4C 8D 49 28")]
     public partial bool QueueFormatStringCallback(Utf8String* str, StdDeque<TextParameter>* parameters, ulong callbackParam);
 
     [MemberFunction("E8 ?? ?? ?? ?? 8B 4D ?? 8B C1")]

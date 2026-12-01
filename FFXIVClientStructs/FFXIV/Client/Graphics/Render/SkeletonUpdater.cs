@@ -24,6 +24,6 @@ public unsafe partial struct SkeletonUpdater {
     public static partial void SampleAnimations(Skeleton* first, float deltaTime, hkArray<Pointer<hkaSampleBlendJob>>* sampleJobs);
 
     /// <summary> Adds one skeleton to the calling thread's writer of <see cref="UpdaterJobs"/>. </summary>
-    [MemberFunction("40 53 55 41 54 48 83 EC 20 8B 0D ?? ?? ?? ?? 4C 8B E2 65 48 8B 04 25 ?? ?? ?? ?? BD 98 02 00 00")]
+    [MemberFunction("40 53 55 41 54 48 83 EC 20 8B 0D ?? ?? ?? ?? 4C 8B E2 65 48 8B 04 25 ?? ?? ?? ?? BD C8 02 00 00")]
     public partial void AppendSkeleton(Skeleton* skeleton);
 }
