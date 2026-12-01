@@ -29,6 +29,7 @@ from src_wrapper import SrcInterface
 from ghidra_wrapper import GhidraInterface
 from ghidra_logging import start_logging, stop_logging
 from structs_schema import get_yaml, DefinedStructFuncParam
+from msvc_toolset import MSVC_TOOLSET_VERSION, MsvcToolsetMissingError, install_windows_msvc_toolset
 
 start_logging("struct_import.py", monitor, isRunningHeadless())  # noqa
 
@@ -51,7 +52,17 @@ if sys.platform != "win32":
     msvc_path = str(askDirectory(  # noqa
         "Select msvc, the folder mstorsjo/msvc-wine install.sh was run on", "Select"
     ))
-ghidra.select_parser(msvc_path)
+try:
+    ghidra.select_parser(msvc_path)
+except MsvcToolsetMissingError as error:
+    if error.install_path is None:
+        popup(str(error))  # noqa
+    elif askYesNo(  # noqa
+        f"MSVC {MSVC_TOOLSET_VERSION} is missing",
+        f"{error}\n\nOpen the Visual Studio Installer to add it?",
+    ):
+        install_windows_msvc_toolset(error.install_path)
+    raise RuntimeError(f"MSVC {MSVC_TOOLSET_VERSION} is missing, run the script again after it is installed") from None
 
 def ask_game_path() -> str:
     game_path = find_game_path()

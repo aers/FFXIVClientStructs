@@ -43,6 +43,7 @@ from structs_schema import (
     get_template_alias,
 )
 from data_schema import get_yaml, DefinedData, DefinedDataClassVtable
+from msvc_toolset import get_msvc_wine_includes, use_windows_msvc_toolset
 from clang_wrapper import ClangInterface, split_type_path
 
 from platform import system
@@ -53,15 +54,6 @@ import re
 DEFAULT_NAME_PREFIXES = ("FUN_", "LAB_", "SUB_", "LOC_", "DAT_")
 # the fields SrcInterface.get_struct_pad fills the unknown parts of a struct with
 PAD_FIELD_NAME = re.compile(r"field_[0-9A-F]+")
-
-def newest_version_folder(base: Path) -> Path:
-    """The highest version folder in base."""
-    if not base.is_dir():
-        raise RuntimeError(f"{base} is missing, select the folder msvc-wine's install.sh was run on")
-    versions = [p for p in base.iterdir() if p.is_dir() and re.fullmatch(r"[\d.]+", p.name)]
-    if not versions:
-        raise RuntimeError(f"No version folder in {base}")
-    return max(versions, key=lambda p: tuple(int(part) for part in p.name.split(".") if part))
 
 
 class GhidraInterface(object):
@@ -280,12 +272,12 @@ class GhidraInterface(object):
         if system() != "Windows":
             if msvc_path is None:
                 raise RuntimeError("Has to have msvc includes for the parsers to work with the project")
-            path = Path(msvc_path)
-            vc_path = newest_version_folder(path / "vc" / "tools" / "msvc") / "include"
-            window_kit = newest_version_folder(path / "kits" / "10" / "include")
+            vc_path, window_kit = get_msvc_wine_includes(Path(msvc_path))
             # as system headers like clang adds them on windows, otherwise the warnings it treats as errors in them count
             for folder in (vc_path, window_kit / "ucrt", window_kit / "um", window_kit / "shared"):
                 includes += ["-isystem", folder.as_posix()]
+        else:
+            use_windows_msvc_toolset()
 
         self.parser_args = [
             "-x", "c++", "-target", "x86_64-pc-windows-msvc", "-fms-compatibility", "-fms-extensions",
