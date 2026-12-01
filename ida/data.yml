@@ -18956,12 +18956,15 @@ classes:
         base: Client::Game::InstanceContent::ContentTalkEventHandler
     funcs:
       0x1419C2DA0: ctor
+      0x1419C2E80: SelectGuildOrderList
   Client::Game::InstanceContent::GuildOrderOfficerEventHandler: # 0x18
     vtbls:
       - ea: 0x142376EA8
         base: Client::Game::InstanceContent::ContentTalkEventHandler
     funcs:
       0x1419C3A00: ctor
+      0x1419C3B50: SetGuildOrderReward
+      0x1419C3D70: IsGuildOrderRewardBonus
   Client::Game::InstanceContent::ContentNpcEventHandler: # 0x19
     vtbls:
       - ea: 0x142375C68
@@ -18983,6 +18986,18 @@ classes:
     vtbls:
       - ea: 0x14239D868
         base: Client::Game::InstanceContent::ContentTalkEventHandler
+    funcs:
+      0x1419D4640: OpenSaveSelectMenu
+      0x1419D4720: IsSolo
+      0x1419D4780: GetCFLanguage
+      0x1419D47D0: GetCFHalfway
+      0x1419D4830: IsVer345
+      0x1419D48B0: DDSystemTalk
+      0x1419D4B60: DDMenu
+      0x1419D4F00: DDTopMenu
+      0x1419D51A0: IsOpenedB50After
+      0x1419D5220: IsOpened2B30After
+      0x1419D52A0: OpenScoreUI
   Client::Game::InstanceContent::InstanceContentGuideEventHandler: # 0x1D
     vtbls:
       - ea: 0x1423777C0
@@ -19080,6 +19095,8 @@ classes:
         base: Client::Game::InstanceContent::ContentTalkEventHandler
     funcs:
       0x140E51260: ctor
+      0x140E512D0: OpenSkyIslandEntrance
+      0x140E51390: CloseSkyIslandEntrance
   Client::Game::Event::DpsChallengeOfficerEventHandler: # 0x2F
     vtbls:
       - ea: 0x1421B3708
@@ -19106,6 +19123,14 @@ classes:
     vtbls:
       - ea: 0x1422E1160
         base: Client::Game::Event::LuaEventHandler
+    funcs:
+      0x14176F420: OpenWidget
+      0x14176F510: OpenWaiting
+      0x14176F590: OpenResult
+      0x14176F870: SetWidgetText
+      0x14176F9E0: SetResultWidgetText
+      0x14176FB50: SetConfirmMessage
+      0x14176FC60: SetItemCompareBaseValue
   Client::Game::Event::DisposalShopEventHandler: # 0x35
     vtbls:
       - ea: 0x1422E1A40
@@ -20471,6 +20496,8 @@ classes:
     vtbls:
       - ea: 0x14239EE78
         base: Client::Game::InstanceContent::InstanceContentTreasureHuntDungeonDirector
+    funcs:
+      0x1419D6960: IsGameOverOpenDoorFailed
   Client::Game::InstanceContent::InstanceContentSeasonalDungeon1: # The Haunted Manor
     vtbls:
       - ea: 0x14239FB68
@@ -22240,9 +22267,9 @@ classes:
         base: Component::GUI::AtkUnitBase
     funcs:
       0x1413426F0: ctor
-  Client::UI::AddonMovieSubtitleOpening: # 209, inherits from Client::UI::AddonMovieSubtitle
+  Client::UI::AddonMovieSubtitleOpening: # 209
   Client::UI::AddonCasting: # 210
-  Client::UI::AddonMovieSubtitleVoyage: # 2119, inherits from Client::UI::AddonMovieSubtitle
+  Client::UI::AddonMovieSubtitleVoyage: # 211
   Client::UI::AddonMovieSubtitleVer500: # 212
   Client::UI::AddonAddonPadMouseMode: # 213
     vtbls:
@@ -22250,6 +22277,7 @@ classes:
         base: Component::GUI::AtkUnitBase
     funcs:
       0x141346470: ctor
+  Client::UI::AddonPadMouseMode: # 213
   Client::UI::AddonCharacterStatus: # 214
     vtbls:
       - ea: 0x14223B1B0
@@ -22579,6 +22607,7 @@ classes:
     vtbls:
       - ea: 0x142212918
         base: Client::UI::AddonContextMenu
+  Client::UI::AddonContextMenuTitle: # 272
   Client::UI::AddonBuddyInspect: # 273
     vtbls:
       - ea: 0x1422589A8
@@ -22603,7 +22632,7 @@ classes:
         base: Component::GUI::AtkUnitBase
     funcs:
       0x141647CC0: ctor
-  Client::UI::AddonLookingForGroupSearch: # 277, inherits from Client::UI::AddonLookingForGroupCondition
+  Client::UI::AddonLookingForGroupSearch: # 277
   Client::UI::AddonLookingForGroupSelectRole: # 278
     vtbls:
       - ea: 0x1422BC810
@@ -22802,7 +22831,7 @@ classes:
         base: Component::GUI::AtkUnitBase
     funcs:
       0x1412498F0: ctor
-  Client::UI::AddonTryon: # 312 aka MiragePrismMiragePlate, FittingRoom
+  Client::UI::AddonTryon: # 312
     vtbls:
       - ea: 0x142259C68
         base: Component::GUI::AtkUnitBase
@@ -23596,6 +23625,7 @@ classes:
         base: Component::GUI::AtkUnitBase
     funcs:
       0x1413939D0: ctor
+  Client::UI::AddonSkyIslandExchange2: # 447
   Client::UI::AddonSkyIsland2Result: # 448
     vtbls:
       - ea: 0x142263118
@@ -23664,6 +23694,7 @@ classes:
       0x1416565E0: ctor
   Client::UI::AddonOrchestrionFurniture: # 459
   Client::UI::AddonAddonContextSub: # 460
+  Client::UI::AddonContextSub: # 460
   Client::UI::AddonHousingEditVase: # 461
     vtbls:
       - ea: 0x1422B6520
@@ -26515,6 +26546,7 @@ classes:
         base: Component::GUI::AtkUnitBase
     funcs:
       0x141530FA0: ctor
+  Client::UI::AddonXBMMonsterNotebookDetail: # 975
   Client::UI::AddonXBMMonsterNotebookFilterSetting: # 976
     vtbls:
       - ea: 0x142291340
