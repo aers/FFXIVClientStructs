@@ -22242,7 +22242,7 @@ classes:
       0x1413426F0: ctor
   Client::UI::AddonMovieSubtitleOpening: # 209, inherits from Client::UI::AddonMovieSubtitle
   Client::UI::AddonCasting: # 210
-  Client::UI::AddonMovieSubtitleVoyage: # 2119, inherits from Client::UI::AddonMovieSubtitle
+  Client::UI::AddonMovieSubtitleVoyage: # 211, inherits from Client::UI::AddonMovieSubtitle
   Client::UI::AddonMovieSubtitleVer500: # 212
   Client::UI::AddonAddonPadMouseMode: # 213
     vtbls:
@@ -23663,7 +23663,7 @@ classes:
     funcs:
       0x1416565E0: ctor
   Client::UI::AddonOrchestrionFurniture: # 459
-  Client::UI::AddonAddonContextSub: # 460
+  Client::UI::AddonContextSub: # 460
   Client::UI::AddonHousingEditVase: # 461
     vtbls:
       - ea: 0x1422B6520
