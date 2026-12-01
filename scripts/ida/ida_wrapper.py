@@ -10,6 +10,7 @@ import ida_name
 import ida_funcs
 import ida_srclang
 import ida_hexrays
+import ida_kernwin
 from structs_schema import (
     DefinedStruct,
     DefinedStructFuncParam,
@@ -21,6 +22,13 @@ from structs_schema import (
 from form_builder import DynamicForm
 from data_schema import get_yaml, DefinedData, DefinedDataClassVtable
 from src_wrapper import layout_probe_prefix
+from msvc_toolset import (
+    MSVC_TOOLSET_VERSION,
+    MsvcToolsetMissingError,
+    get_msvc_wine_includes,
+    install_windows_msvc_toolset,
+    use_windows_msvc_toolset,
+)
 
 from platform import system
 from pathlib import Path
@@ -45,12 +53,6 @@ fields = [
   { "type": "space" },
   { "type": "folder", "key": "folder", "label": "Folder", "value": "", "tip": "Pick the folder where ./vsdownload.sh was run" }
 ]
-
-def first_subfolder(base: Path) -> Path | None:
-    for p in sorted(base.iterdir()):
-        if p.is_dir():
-            return p
-    return None
 
 def _get_ida_major() -> int:
     return idaapi.IDA_SDK_VERSION // 100
@@ -198,13 +200,23 @@ class IdaInterface(object):
             if path == None:
                 raise "Has to have msvc includes for the parsers to work with the project"
             path = Path(path)
-            vc_path = path / "vc" / "tools" / "msvc"
-            vc_path = first_subfolder(vc_path) / "include"
-            window_kit = first_subfolder(path / "kits" / "10" / "include")
+            vc_path, window_kit = get_msvc_wine_includes(path)
             winsdk_ucrt_path = window_kit / "ucrt"
             winsdk_um_path = window_kit / "um"
             winsdk_shared_path = window_kit / "shared"
             includes = f" -I{vc_path.as_posix()} -I\"{winsdk_ucrt_path.as_posix()}\" -I\"{winsdk_um_path.as_posix()}\" -I\"{winsdk_shared_path.as_posix()}\""
+        else:
+            try:
+                use_windows_msvc_toolset()
+            except MsvcToolsetMissingError as error:
+                if error.install_path is None:
+                    ida_kernwin.warning(str(error))
+                elif ida_kernwin.ask_yn(
+                    ida_kernwin.ASKBTN_YES,
+                    f"HIDECANCEL\n{error}\n\nOpen the Visual Studio Installer to add it?",
+                ) == ida_kernwin.ASKBTN_YES:
+                    install_windows_msvc_toolset(error.install_path)
+                raise RuntimeError(f"MSVC {MSVC_TOOLSET_VERSION} is missing, run the script again after it is installed") from None
 
         ida_srclang.set_parser_argv(
             "clang",
