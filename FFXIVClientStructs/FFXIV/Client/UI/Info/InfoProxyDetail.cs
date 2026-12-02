@@ -10,10 +10,11 @@ namespace FFXIVClientStructs.FFXIV.Client.UI.Info;
 [StructLayout(LayoutKind.Explicit, Size = 0x240)]
 public unsafe partial struct InfoProxyDetail {
     [FieldOffset(0x18)] public ulong RequestedContentId;
-    [FieldOffset(0x20)] private ulong UnkRequestedContentId;
+    [FieldOffset(0x20)] public ulong UIRequestedContentId;
     [FieldOffset(0x28)] public DetailUpdateData UpdateData;
     [FieldOffset(0x100)] public Utf8String SearchComment;
     [FieldOffset(0x168), FixedSizeArray] internal FixedSizeArray2<Utf8String> _unkUtf8Strings;
+    [FieldOffset(0x168), CExporterIgnore] public Utf8String UISearchComment;
     [FieldOffset(0x238)] public bool HasUpdateData;
     [FieldOffset(0x239)] private bool Unk239;
     [FieldOffset(0x23A)] private bool Unk23A;
@@ -46,6 +47,15 @@ public unsafe partial struct InfoProxyDetail {
     [MemberFunction("48 89 5C 24 ?? 57 48 83 EC 20 4C 8B 49 28 48 8B D9")]
     public partial void RefreshOnlineStatus();
 
+    /// <summary>
+    /// Requests a <see cref="AddDataPacket"/> for the given contentId.
+    /// </summary>
+    /// <param name="contentId">The contentId of the target player.</param>
+    /// <param name="forUI">How the packet will be processed (false = SocialDetail, true = UI Search Comment).</param>
+    /// <returns>Returns true if the packet was sent, false otherwise.</returns>
+    [MemberFunction("E8 ?? ?? ?? ?? 49 8B 4E ?? ?? ?? ?? FF 50 ?? 8B 4C 24 ?? 4C 8D 8D ?? ?? ?? ?? C7 44 24 ?? ?? ?? ?? ?? BF ?? ?? ?? ?? 66 89 4C 24 ?? 44 8B C7 33 C9")]
+    public partial bool RequestDetailData(ulong contentId, bool forUI = false);
+    
     [GenerateInterop]
     [StructLayout(LayoutKind.Explicit, Size = 0xD8)]
     public partial struct DetailUpdateData {
