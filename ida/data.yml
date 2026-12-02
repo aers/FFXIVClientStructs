@@ -5707,6 +5707,7 @@ classes:
       0x140970BF0: SetUpdateSearchComment
       0x140970D30: SendOnlineStatusUpdate
       0x140970E00: RefreshOnlineStatus
+      0x1409707B0: RequestDetailData
       0x140970F90: FixOnlineStatusFlag1
       0x140971050: FixOnlineStatusFlag2
       0x1409710E0: GetUpdateData
