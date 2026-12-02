@@ -9,10 +9,10 @@ namespace FFXIVClientStructs.FFXIV.Client.UI.Info;
 [Inherits<InfoProxyInterface>]
 [StructLayout(LayoutKind.Explicit, Size = 0x240)]
 public unsafe partial struct InfoProxyDetail {
-    [FieldOffset(0x18)] public ulong DetailRequestedContentId;
+    [FieldOffset(0x18)] public ulong RequestedContentId;
     [FieldOffset(0x20)] public ulong UIRequestedContentId;
     [FieldOffset(0x28)] public DetailUpdateData UpdateData;
-    [FieldOffset(0x100)] public Utf8String DetailSearchComment;
+    [FieldOffset(0x100)] public Utf8String SearchComment;
     [FieldOffset(0x168)] public Utf8String UISearchComment;
     [FieldOffset(0x238)] public bool HasUpdateData;
     [FieldOffset(0x239)] private bool Unk239;
