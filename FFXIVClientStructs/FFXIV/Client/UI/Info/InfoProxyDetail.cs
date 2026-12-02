@@ -13,7 +13,8 @@ public unsafe partial struct InfoProxyDetail {
     [FieldOffset(0x20)] public ulong UIRequestedContentId;
     [FieldOffset(0x28)] public DetailUpdateData UpdateData;
     [FieldOffset(0x100)] public Utf8String SearchComment;
-    [FieldOffset(0x168)] public Utf8String UISearchComment;
+    [FieldOffset(0x168), FixedSizeArray] internal FixedSizeArray2<Utf8String> _unkUtf8Strings;
+    [FieldOffset(0x168), CExporterIgnore] public Utf8String UISearchComment;
     [FieldOffset(0x238)] public bool HasUpdateData;
     [FieldOffset(0x239)] private bool Unk239;
     [FieldOffset(0x23A)] private bool Unk23A;
