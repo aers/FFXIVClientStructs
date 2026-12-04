@@ -55,7 +55,7 @@ public unsafe partial struct InfoProxyDetail {
     /// <returns>Returns true if the packet was sent, false otherwise.</returns>
     [MemberFunction("E8 ?? ?? ?? ?? 49 8B 4E ?? ?? ?? ?? FF 50 ?? 8B 4C 24 ?? 4C 8D 8D ?? ?? ?? ?? C7 44 24 ?? ?? ?? ?? ?? BF ?? ?? ?? ?? 66 89 4C 24 ?? 44 8B C7 33 C9")]
     public partial bool RequestDetailData(ulong contentId, bool forUI = false);
-    
+
     [GenerateInterop]
     [StructLayout(LayoutKind.Explicit, Size = 0xD8)]
     public partial struct DetailUpdateData {
