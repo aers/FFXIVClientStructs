@@ -18490,6 +18490,7 @@ classes:
       0x140E020F0: IsTodoChecked
       0x140E021B0: GetTodoArgs
       0x140E05030: OnQuestRowRead
+      0x140DF5D50: IsAcceptSayEvent # byte/bool (QuestEventHandler*, Utf8String*, GameObject**, uint*). The first two arguments are known at input. The second two are returned only if the result is true.
       0x140DFE160: QuestOffer
       0x140DFE3E0: QuestReward
       0x140DFEDC0: QuestUnqualified
