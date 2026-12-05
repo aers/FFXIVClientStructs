@@ -174,6 +174,9 @@ public unsafe partial struct HudStatus {
 
     [MemberFunction("E8 ?? ?? ?? ?? 44 8B 86 ?? ?? ?? ?? 33 D2 48 8B CB")]
     public partial void UpdateCharacterRecorded(NumberArrayData* numberArray, BattleChara* battleChara);
+
+    [MemberFunction("E8 ?? ?? ?? ?? 40 0A F8 B9")]
+    public partial bool UpdateWorldTravelToDo(NumberArrayData* numberArray, StringArrayData* stringArray, bool force);
 }
 
 [Flags]
