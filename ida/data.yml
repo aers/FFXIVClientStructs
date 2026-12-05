@@ -18482,6 +18482,8 @@ classes:
         base: Client::Game::Event::LuaEventHandler
       - ea: 0x1421DA6F8
         base: Client::Game::ServerRequestCallbackInterface
+    vfuncs:
+      30: IsAcceptSayEvent # byte/bool (QuestEventHandler*, Utf8String*, GameObject**, uint*). The last two arguments are returned only if the result is true
     funcs:
       0x140DF4E00: ctor
       0x140DF5080: Finalizer
