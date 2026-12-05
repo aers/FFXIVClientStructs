@@ -12,9 +12,12 @@ namespace FFXIVClientStructs.FFXIV.Client.UI.Agent;
 public unsafe partial struct AgentGrandCompanySupply {
     [FieldOffset(0x60)] public SupplyProvisioningData* SupplyProvisioningData;
     [FieldOffset(0x68)] public GrandCompanyItem* ItemArray;
-
+    [FieldOffset(0x70)] public int* OrderedItemArrayIndexes;
     [FieldOffset(0x78)] public int NumItems;
     [FieldOffset(0x90)] public short SelectedTab;
+
+    public Span<GrandCompanyItem> ItemArraySpan => new(ItemArray, NumItems);
+    public Span<int> OrderedItemArrayIndexesSpan => new(OrderedItemArrayIndexes, NumItems);
 }
 
 [GenerateInterop]
@@ -56,22 +59,24 @@ public struct GrandCompanyItem {
     [FieldOffset(0x78)] public int SealReward;
     [FieldOffset(0x80)] public int NumPossessed;
     [FieldOffset(0x84)] public uint ItemId;
+    [FieldOffset(0x88)] public uint RequirementItemId;
     [FieldOffset(0x8C)] public int Position; // position within AgentGrandCompanySupply.ItemArray
     [FieldOffset(0x90)] public int NumRequested;
-
     /// <summary>
     /// For supply and provisioning items: Level
     /// For expert delivery items: ItemLevel
     /// </summary>
     [FieldOffset(0x94)] public short ItemLevel;
-
     /// <summary>
     /// for supply and provisioning items: always 0.
     /// </summary>
     [FieldOffset(0x96)] public byte ItemUiCategory;
     [FieldOffset(0x97)] public byte Slot;
-    [FieldOffset(0x9E)] public byte TurnInAvailable; // Was 0x9A but this was determined to be incorrect in 7.58-HF1, I suspect Bonus also shifted (if it did then it's likely 0x9F) but am not able to verify that on a trial account.
-    [FieldOffset(0x9B)] public byte Bonus;
+    [FieldOffset(0x99)] public byte Tab;
+    [FieldOffset(0x9B)] private bool Unk9B; // skips armoury check?
+    [FieldOffset(0x9C)] public byte Bonus; // TODO: bool, rename and remove property
+    [FieldOffset(0x9D)] public bool IsInArmoury;
+    [FieldOffset(0x9E)] public byte TurnInAvailable; // TODO: bool, rename and remove property
 
     public bool IsTurnInAvailable => TurnInAvailable == 0;
     public bool IsBonusReward => Bonus != 0;
