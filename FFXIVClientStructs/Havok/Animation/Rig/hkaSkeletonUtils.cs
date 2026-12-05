@@ -12,17 +12,17 @@ public unsafe partial struct hkaSkeletonUtils {
     [MemberFunction("E8 ?? ?? ?? ?? 41 8B FF 85 DB")]
     public static partial void transformLocalPoseToModelPose(int numTransforms, short* parentIndices, hkQsTransformf* poseLocal, hkQsTransformf* poseModelOut);
 
-    // [MemberFunction("")]
-    // public static partial void transformLocalBoneToModelBone(int boneIndex, short* parentIndices, hkQsTransformf* poseLocal, hkQsTransformf* boneModelOut);
+    [MemberFunction("48 83 EC ?? 4C 63 D1")]
+    public static partial void transformLocalBoneToModelBone(int boneIndex, short* parentIndices, hkQsTransformf* poseLocal, hkQsTransformf* boneModelOut);
 
     [MemberFunction("48 83 EC 38 4C 89 4C 24 ?? 4D 8B C8 4C 8D 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 83 C4 38 C3 CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC 48 83 EC 18")]
     public static partial void transformModelPoseToLocalPose(int numTransforms, short* parentIndices, hkQsTransformf* poseModel, hkQsTransformf* poseLocalOut);
 
-    // [MemberFunction("")]
-    // public static partial void transformModelPoseToWorldPose(int numTransforms, hkQsTransformf* worldFromModel, hkQsTransformf* poseModel, hkQsTransformf* poseWorldOut);
+    [MemberFunction("48 83 EC ?? 48 63 C1 85 C9")]
+    public static partial void transformModelPoseToWorldPose(int numTransforms, hkQsTransformf* worldFromModel, hkQsTransformf* poseModel, hkQsTransformf* poseWorldOut);
 
-    // [MemberFunction("")]
-    // public static partial void transformWorldPoseToModelPose(int numTransforms, hkQsTransformf* worldFromModel, hkQsTransformf* poseWorld, hkQsTransformf* poseModelOut);
+    [MemberFunction("85 C9 0F 8E ?? ?? ?? ?? 48 8B C4 48 89 58 ?? 48 89 70 ?? 57")]
+    public static partial void transformWorldPoseToModelPose(int numTransforms, hkQsTransformf* worldFromModel, hkQsTransformf* poseWorld, hkQsTransformf* poseModelOut);
 
     [MemberFunction("40 57 48 83 EC 10 48 63 F9")]
     public static partial void transformLocalPoseToWorldPose(int numTransforms, short* parentIndices, hkQsTransformf* worldFromModel, hkQsTransformf* poseLocal, hkQsTransformf* poseWorldOut);
