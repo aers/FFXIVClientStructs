@@ -57884,6 +57884,9 @@ structs:
   - type: unsigned int
     name: ItemId
     offset: 132
+  - type: unsigned int
+    name: RequirementItemId
+    offset: 136
   - type: int
     name: Position
     offset: 140
@@ -57900,11 +57903,20 @@ structs:
     name: Slot
     offset: 151
   - type: byte
-    name: TurnInAvailable
-    offset: 154
+    name: Tab
+    offset: 153
+  - type: char
+    name: Unk9B
+    offset: 155
   - type: byte
     name: Bonus
-    offset: 155
+    offset: 156
+  - type: char
+    name: IsInArmoury
+    offset: 157
+  - type: byte
+    name: TurnInAvailable
+    offset: 158
   member_functions: []
 - type: Client::UI::Agent::HudQueuedBattleTalk
   name: HudQueuedBattleTalk
@@ -83586,6 +83598,9 @@ structs:
   - type: Client::UI::Agent::GrandCompanyItem*
     name: ItemArray
     offset: 104
+  - type: int*
+    name: OrderedItemArrayIndexes
+    offset: 112
   - type: int
     name: NumItems
     offset: 120
