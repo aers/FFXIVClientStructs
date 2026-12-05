@@ -70,7 +70,7 @@ public struct GrandCompanyItem {
     /// </summary>
     [FieldOffset(0x96)] public byte ItemUiCategory;
     [FieldOffset(0x97)] public byte Slot;
-    [FieldOffset(0x9A)] public byte TurnInAvailable;
+    [FieldOffset(0x9E)] public byte TurnInAvailable; // Was 0x9A but this was determined to be incorrect in 7.58-HF1, I suspect Bonus also shifted (if it did then it's likely 0x9F) but am not able to verify that on a trial account.
     [FieldOffset(0x9B)] public byte Bonus;
 
     public bool IsTurnInAvailable => TurnInAvailable == 0;
