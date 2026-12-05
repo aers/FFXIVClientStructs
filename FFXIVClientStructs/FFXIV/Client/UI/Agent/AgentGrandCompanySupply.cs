@@ -72,10 +72,23 @@ public struct GrandCompanyItem {
     /// </summary>
     [FieldOffset(0x96)] public byte ItemUiCategory;
     [FieldOffset(0x97)] public byte Slot;
+    /// <summary>
+    /// For supply and provisioning items: the ClassJob the mission is for (8 CRP to 18 FSH).
+    /// For expert delivery items: 0.
+    /// </summary>
+    [FieldOffset(0x98)] public byte ClassJobId;
     [FieldOffset(0x99)] public byte Tab;
-    [FieldOffset(0x9B)] private bool Unk9B; // skips armoury check?
+    [FieldOffset(0x9A)] public byte ItemLocation; // 1 = inventory, 2 = armoury chest, 0 = anywhere else
+    /// <summary>
+    /// The entry isn't listed on any tab.
+    /// </summary>
+    [FieldOffset(0x9B)] public bool IsHidden;
     [FieldOffset(0x9C)] public byte Bonus; // TODO: bool, rename and remove property
-    [FieldOffset(0x9D)] public bool IsInArmoury;
+    /// <summary>
+    /// Set for an armoury chest copy that a gear set uses (what the "Hide Gear Set Items" filter hides).
+    /// A gear set item in the inventory reads 0.
+    /// </summary>
+    [FieldOffset(0x9D)] public bool IsArmouryGearsetItem;
     [FieldOffset(0x9E)] public byte TurnInAvailable; // TODO: bool, rename and remove property
 
     public bool IsTurnInAvailable => TurnInAvailable == 0;
