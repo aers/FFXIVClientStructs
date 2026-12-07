@@ -17387,6 +17387,7 @@ classes:
       20: ProcessEnterTerritory
       26: ProcessUIEvent # CustomTalkEventHandler calls lua function "OnUI"
       28: EnterEvent
+      30: IsAcceptSayEvent # (EventHandler*, Utf8String*, GameObject**, int*) -> bool, the last two arguments are returned only if the result is true
       40: ProcessYield
       52: ProcessEventSceneTask
       58: EndEvent
@@ -18482,8 +18483,6 @@ classes:
         base: Client::Game::Event::LuaEventHandler
       - ea: 0x1421DA6F8
         base: Client::Game::ServerRequestCallbackInterface
-    vfuncs:
-      30: IsAcceptSayEvent # byte/bool (QuestEventHandler*, Utf8String*, GameObject**, uint*). The last two arguments are returned only if the result is true
     funcs:
       0x140DF4E00: ctor
       0x140DF5080: Finalizer
