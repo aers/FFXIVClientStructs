@@ -13667,6 +13667,7 @@ classes:
       0x140FF3A70: UpdateFateDirectorToDo
       0x140FF4200: UpdateDynamicEventToDo
       0x140FF5F70: UpdateQuestToDo
+      0x140FF3660: UpdateWorldTravelToDo
       0x140FF9E80: UpdateStatusDisplay
       0x140FFB260: GetMainCommandString  # MainCommand exd
       0x140FFB590: OpenSystemMenu
@@ -15684,6 +15685,8 @@ classes:
       0x140D7F1A0: ctor
       0x140D7F280: Finalizer
       0x140D81920: SetupWorldTravelInfo # (agent*, uint currentWorld, uint targetWorld)
+      0x140D81390: UpdateStatusAddon
+      0x140D81890: SetQueueStatus
   Client::UI::Agent::AgentRideShooting:
     vtbls:
       - ea: 0x14220C920
