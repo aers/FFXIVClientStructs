@@ -29310,8 +29310,11 @@ classes:
       0x141F0C300: ?hasValidPartitions@hkaSkeletonUtils@@SA?AVhkBool@@AEBVhkaSkeleton@@@Z
       0x141F0B9D0: ?markDescendants@hkaSkeletonUtils@@SAXPEBVhkaSkeleton@@HPEA_N_N@Z
       0x141F09EE0: ?transformLocalPoseToModelPose@hkaSkeletonUtils@@SAXHPEBFPEIBVhkQsTransformf@@PEIAV2@@Z
+      0x141F09F10: transformLocalBoneToModelBone
       0x141F0A400: ?transformLocalPoseToWorldPose@hkaSkeletonUtils@@SAXHPEBFAEBVhkQsTransformf@@PEIBV2@PEIAV2@@Z
       0x141F0A090: ?transformModelPoseToLocalPose@hkaSkeletonUtils@@SAXHPEBFPEIBVhkQsTransformf@@PEIAV2@@Z
+      0x141F0A0C0: transformModelPoseToWorldPose
+      0x141F0A1F0: transformWorldPoseToModelPose
       0x141F0A560: ?transformWorldPoseToLocalPose@hkaSkeletonUtils@@SAXHPEBFAEBVhkQsTransformf@@PEIBV2@PEIAV2@@Z
   hkaTwoJointsIkSolver:
     funcs:
