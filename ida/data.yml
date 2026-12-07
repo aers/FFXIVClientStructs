@@ -17387,6 +17387,7 @@ classes:
       20: ProcessEnterTerritory
       26: ProcessUIEvent # CustomTalkEventHandler calls lua function "OnUI"
       28: EnterEvent
+      30: IsAcceptSayEvent # (EventHandler*, Utf8String*, GameObject**, int*) -> bool, the last two arguments are returned only if the result is true
       40: ProcessYield
       52: ProcessEventSceneTask
       58: EndEvent
