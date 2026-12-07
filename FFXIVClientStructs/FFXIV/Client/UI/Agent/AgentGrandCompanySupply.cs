@@ -61,7 +61,10 @@ public struct GrandCompanyItem {
     [FieldOffset(0x84)] public uint ItemId;
     [FieldOffset(0x88)] public uint RequirementItemId;
     [FieldOffset(0x8C)] public int Position; // position within AgentGrandCompanySupply.ItemArray
-    [FieldOffset(0x90)] public int NumRequested;
+    [FieldOffset(0x90), Obsolete("Type too big. Use NumRequestedShort for now.")] public int NumRequested;
+    [FieldOffset(0x90)] public short NumRequestedShort;
+    [FieldOffset(0x92)] public byte OrderMinor;
+    [FieldOffset(0x93)] public byte OrderMajor;
     /// <summary>
     /// For supply and provisioning items: Level
     /// For expert delivery items: ItemLevel
@@ -78,18 +81,20 @@ public struct GrandCompanyItem {
     /// </summary>
     [FieldOffset(0x98)] public byte ClassJobId;
     [FieldOffset(0x99)] public byte Tab;
-    [FieldOffset(0x9A)] public byte ItemLocation; // 1 = inventory, 2 = armoury chest, 0 = anywhere else
     /// <summary>
-    /// The entry isn't listed on any tab.
+    /// 0 = Elsewhere<br/>
+    /// 1 = Inventory<br/>
+    /// 2 = Armoury
     /// </summary>
-    [FieldOffset(0x9B)] public bool IsHidden;
+    [FieldOffset(0x9A)] public byte ItemLocation;
+    [FieldOffset(0x9B)] public byte TurnInAvailable; // TODO: bool, rename and remove property
     [FieldOffset(0x9C)] public byte Bonus; // TODO: bool, rename and remove property
     /// <summary>
-    /// Set for an armoury chest copy that a gear set uses (what the "Hide Gear Set Items" filter hides).
-    /// A gear set item in the inventory reads 0.
+    /// Set for an armoury chest copy that a gear set uses (what the "Hide Gear Set Items" filter hides).<br/>
+    /// A gear set item in the inventory reads <see langword="false"/>.
     /// </summary>
     [FieldOffset(0x9D)] public bool IsArmouryGearsetItem;
-    [FieldOffset(0x9E)] public byte TurnInAvailable; // TODO: bool, rename and remove property
+    [FieldOffset(0x9E)] public bool IsHighQuality;
 
     public bool IsTurnInAvailable => TurnInAvailable == 0;
     public bool IsBonusReward => Bonus != 0;
