@@ -118,6 +118,8 @@ public partial class Exporter {
     }
 
     private static ProcessedField ProcessField(FieldInfo field, int offset) {
+        var fieldUsage = $"{field.DeclaringType!.FixTypeName()} {field.Name}";
+        field.FieldType.VerifyEnumCastSize(fieldUsage);
         if (field.FieldType is { Namespace: ExporterStatics.StdNamespacePrefix } && !field.FieldType.IsGenericTypeParameterOrPointer()) {
             if (!field.FieldType.Name.StartsWith("StdLinkedList") && !(field.DeclaringType?.FullName!.Contains("StdLinkedList") ?? false)){
                 var (typeOverride, typeOverrideTemplates) = ProcessStdType(field.FieldType);
@@ -181,6 +183,7 @@ public partial class Exporter {
                 FieldName = field.Name,
                 FunctionReturnType = field.FieldType.GetFunctionPointerReturnType(),
                 FunctionParameters = field.FieldType.GetFunctionPointerParameterTypes().Select((p, i) => {
+                    p.VerifyEnumCastSize($"{fieldUsage} parameter {i + 1}");
                     _processType.Add(p);
                     return new ProcessedField {
                         FieldType = p,
@@ -203,6 +206,7 @@ public partial class Exporter {
                 var type = arr[0].GetType();
                 size = (int)type.GetProperty("Count")!.GetValue(arr[0])!;
                 var elementType = type.GenericTypeArguments[0];
+                elementType.VerifyEnumCastSize(fieldUsage);
                 _processType.Add(elementType);
                 return new ProcessedFixedField {
                     FieldType = elementType,
@@ -235,6 +239,7 @@ public partial class Exporter {
         if (field.FieldType.GetCustomAttribute<InlineArrayAttribute>() != null) {
             var arrLength = field.FieldType.GetCustomAttribute<InlineArrayAttribute>()!.Length;
             var elementType = field.FieldType.GetGenericArguments()[0];
+            elementType.VerifyEnumCastSize(fieldUsage);
             var isString = field.GetCustomAttribute<FixedSizeArrayAttribute>()?.IsString ?? false;
             var fieldOverrideType = elementType == typeof(nint) ? field.GetCustomAttribute<CExporterExcelAttribute>()?.SheetName ?? null : null;
             Type[] requiredOverrideTypes = [];
@@ -368,16 +373,18 @@ public partial class Exporter {
         return ProcessParameter(
             parameter.ParameterType,
             parameter.Name!,
+            $"{parameter.Member.DeclaringType!.FixTypeName()}::{parameter.Member.Name}",
             parameter.GetCustomAttribute<CExporterExcelAttribute>(),
             parameter.GetCustomAttribute<CExporterTypeForceAttribute>());
     }
 
-    private static ProcessedField ProcessVirtualParameter(Type parameter, int i, ParameterInfo[]? parameters) {
+    private static ProcessedField ProcessVirtualParameter(Type parameter, int i, ParameterInfo[]? parameters, string functionUsage) {
         var parameterInfo = i == 0 ? null : parameters?[i - 1];
         var name = i == 0 ? "self" : parameterInfo?.Name ?? $"a{i + 1}";
         return ProcessParameter(
             parameter,
             name,
+            functionUsage,
             parameter.GetCustomAttribute<CExporterExcelAttribute>(),
             parameterInfo?.GetCustomAttribute<CExporterTypeForceAttribute>());
     }
@@ -395,7 +402,7 @@ public partial class Exporter {
             if (type.IsFunctionPointer || type.IsUnmanagedFunctionPointer) return null;
             pointerCount++;
         }
-        if (!type.IsConstructedGenericType || type.IsStdDefiniton() || type.IsFixedBuffer()) return null;
+        if (!type.IsConstructedGenericType || type.IsStdDefiniton() || type.IsFixedBuffer() || type.IsEnumCast()) return null;
         var arguments = type.GenericTypeArguments.Select(t => GetGenericTypeOverride(t) ?? t.FixTypeName());
         return $"{type.FixTypeName()}<{string.Join(',', arguments)}>{new string('*', pointerCount)}";
     }
@@ -403,8 +410,10 @@ public partial class Exporter {
     private static ProcessedField ProcessParameter(
         Type parameterType,
         string parameterName,
+        string functionUsage,
         CExporterExcelAttribute? excelAttribute,
         CExporterTypeForceAttribute? typeForceAttribute) {
+        parameterType.VerifyEnumCastSize($"{functionUsage} parameter {parameterName}");
         string? typeOverride = null;
         Type[]? typeOverrideTemplates = null;
 
@@ -439,7 +448,21 @@ public partial class Exporter {
         while (type.IsPointer) type = type.GetElementType()!;
         while (type.IsGenericPointer()) type = type.GenericTypeArguments[0];
 
-        if (type.IsEnum) {
+        if (type.IsEnumCast()) {
+            if (_enums.Any(t => t.EnumType == type)) return null;
+            var enumType = type.GenericTypeArguments[0];
+            var backingType = type.GenericTypeArguments[1];
+            var processedEnum = new ProcessedEnum {
+                EnumType = type,
+                EnumName = type.GetEnumCastName(),
+                EnumNamespace = type.GetEnumCastNamespace(),
+                IsFlags = enumType.GetCustomAttribute<FlagsAttribute>() != null,
+                EnumValues = enumType.GetFields().Where(t => t.GetCustomAttribute<ObsoleteAttribute>() == null && t.FieldType == enumType && backingType.FitsInBackingType(t.GetRawConstantValue()!)).ToDictionary(f => f.Name, f => f.GetRawConstantValue()!.ToString()!)
+            };
+
+            if (!quiet) Console.WriteLine($"Processed {processedEnum.EnumNamespace.Replace(".", "::")}::{processedEnum.EnumName} with {processedEnum.EnumValues.Count} fields");
+            return processedEnum;
+        } else if (type.IsEnum) {
             if (_enums.Any(t => t.EnumType == type)) return null;
             var processedEnum = new ProcessedEnum {
                 EnumType = type,
@@ -500,7 +523,7 @@ public partial class Exporter {
                         VirtualFunctionName = f.Name.GetCorrectedName(),
                         Offset = f.GetFieldOffset(),
                         VirtualFunctionReturnType = f.FieldType.GetFunctionPointerReturnType(),
-                        VirtualFunctionParameters = parameterTypes.Select((p, i) => ProcessVirtualParameter(p, i, memberFunction?.Item2)).ToArray(),
+                        VirtualFunctionParameters = parameterTypes.Select((p, i) => ProcessVirtualParameter(p, i, memberFunction?.Item2, $"{typeName}::{f.Name}")).ToArray(),
                         VirtualFunctionReturnTypeOverride = returnTypeOverride
                     };
                 }).ToArray();
@@ -625,6 +648,7 @@ public partial class Exporter {
                 unionFields = unionInfos[""];
 
                 var unionValues = unionFields.Select(unionField => {
+                    unionField.FieldType.VerifyEnumCastSize($"{typeName} {unionField.Name}");
                     (string? typeOverride, Type[] typeOverrideTemplates) = (null, []);
                     if (unionField.FieldType is { Namespace: ExporterStatics.StdNamespacePrefix }) {
                         (typeOverride, typeOverrideTemplates) = ProcessStdType(unionField.FieldType);

@@ -143,6 +143,8 @@ public class ProcessedEnum {
     public required string EnumNamespace;
     public required bool IsFlags;
     public required Dictionary<string, string> EnumValues;
+    [YamlIgnore]
+    public Type UnderlyingType => EnumType.IsEnumCast() ? EnumType.GenericTypeArguments[1] : EnumType.GetEnumUnderlyingType();
 }
 
 public class ProcessedVirtualFunction {
