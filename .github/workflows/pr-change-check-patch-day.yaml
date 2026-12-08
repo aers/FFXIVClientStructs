@@ -1,7 +1,7 @@
 name: PR Check Patch Day / Prep
 
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - 8.0-work
     types:
@@ -11,7 +11,10 @@ on:
     paths:
       - 'FFXIVClientStructs/**/*.cs'
 
-concurrency: 
+permissions:
+  contents: read
+
+concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
@@ -36,77 +39,23 @@ jobs:
           else
             echo "error=false" >> $GITHUB_OUTPUT
           fi
-      - name: Upload error txt to comment
-        if: steps.check_error.outputs.error == 'true'
-        uses: actions/github-script@v7
+      - name: Save check result
+        run: |
+          mkdir -p ./pr-check
+          echo "${{ github.event.pull_request.number }}" > ./pr-check/pr-number
+          if [ -f ./ida/errors.txt ]; then
+            cp ./ida/errors.txt ./pr-check/errors.txt
+          else
+            : > ./pr-check/errors.txt
+          fi
+      - uses: actions/upload-artifact@v4
         with:
-          script: |
-            const fs = require('fs');
-            const content = fs.readFileSync('./ida/errors.txt', 'utf8');
-            const comments = (await github.rest.issues.listComments({
-              issue_number: context.payload.pull_request.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo
-            })).data
-            const comment = comments.filter(comment => comment.user.login === 'github-actions[bot]');
-            if (comment.length > 0) {
-              comment.forEach(comment => {
-                github.rest.issues.deleteComment({
-                  comment_id: comment.id,
-                  owner: context.repo.owner,
-                  repo: context.repo.repo
-                });
-              });
-            }
-            github.rest.issues.createComment({
-              issue_number: context.payload.pull_request.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: content
-            });
-            github.rest.issues.addLabels({
-              issue_number: context.payload.pull_request.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              labels: ["requested changes"]
-            })
+          name: pr-check-exporter
+          path: ./pr-check/
+          retention-days: 1
       - name: Exit with error
         if: steps.check_error.outputs.error == 'true'
         run: exit 1
-      - name: Cleanup issue
-        if: steps.check_error.outputs.error == 'false'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const comments = (await github.rest.issues.listComments({
-              issue_number: context.payload.pull_request.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo
-            })).data
-            const comment = comments.filter(comment => comment.user.login === 'github-actions[bot]');
-            if (comment.length > 0) {
-              comment.forEach(comment => {
-                github.rest.issues.deleteComment({
-                  comment_id: comment.id,
-                  owner: context.repo.owner,
-                  repo: context.repo.repo
-                });
-              });
-            }
-            const labels = (await github.rest.issues.listLabelsOnIssue({
-              issue_number: context.payload.pull_request.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo
-            })).data
-            const label = labels.find(label => label.name === 'requested changes');
-            if (label) {
-              github.rest.issues.removeLabel({
-                issue_number: context.payload.pull_request.number,
-                name: 'requested changes',
-                owner: context.repo.owner,
-                repo: context.repo.repo
-              });
-            }
       - uses: actions/upload-artifact@v4
         with:
           name: structs.yml

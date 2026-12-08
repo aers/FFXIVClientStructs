@@ -1,0 +1,94 @@
+name: PR Check Comment
+
+on:
+  workflow_run:
+    workflows:
+      - PR Check
+      - PR Check Patch Day / Prep
+    types:
+      - completed
+
+permissions:
+  actions: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pr-check-*
+          path: ./pr-check
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Update PR comment and labels
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+
+            const readResult = (name) => {
+              const dir = path.join('pr-check', name);
+              const numberFile = path.join(dir, 'pr-number');
+              if (!fs.existsSync(numberFile)) {
+                return null;
+              }
+              const errorsFile = path.join(dir, 'errors.txt');
+              return {
+                prNumber: fs.readFileSync(numberFile, 'utf8').trim(),
+                errors: fs.existsSync(errorsFile) ? fs.readFileSync(errorsFile, 'utf8') : ''
+              };
+            };
+
+            const exporter = readResult('pr-check-exporter');
+            const compat = readResult('pr-check-compat');
+            if (!exporter) {
+              core.info('No exporter result found, nothing to report.');
+              return;
+            }
+
+            if (!/^\d+$/.test(exporter.prNumber)) {
+              core.setFailed(`Invalid PR number: ${exporter.prNumber}`);
+              return;
+            }
+            const issue_number = Number(exporter.prNumber);
+            const { owner, repo } = context.repo;
+
+            const pr = (await github.rest.pulls.get({ owner, repo, pull_number: issue_number })).data;
+            if (pr.head.sha !== context.payload.workflow_run.head_sha) {
+              core.info(`PR #${issue_number} head is ${pr.head.sha}, run is for ${context.payload.workflow_run.head_sha}. Skipping.`);
+              return;
+            }
+
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            for (const comment of comments.filter(comment => comment.user.login === 'github-actions[bot]')) {
+              await github.rest.issues.deleteComment({ owner, repo, comment_id: comment.id });
+            }
+
+            const labels = (await github.rest.issues.listLabelsOnIssue({ owner, repo, issue_number })).data.map(label => label.name);
+            const setLabel = async (name, present) => {
+              if (present) {
+                await github.rest.issues.addLabels({ owner, repo, issue_number, labels: [name] });
+              } else if (labels.includes(name)) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number, name });
+              }
+            };
+
+            if (exporter.errors.length > 0) {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body: exporter.errors });
+              await setLabel('requested changes', true);
+              return;
+            }
+            await setLabel('requested changes', false);
+
+            if (!compat) {
+              return;
+            }
+            if (compat.errors.length > 0) {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body: compat.errors });
+            }
+            await setLabel('breaking change', compat.errors.length > 0);
