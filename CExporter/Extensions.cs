@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -7,6 +8,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using FFXIVClientStructs.Attributes;
+using FFXIVClientStructs.Interop;
 using InteropGenerator.Runtime;
 using InteropGenerator.Runtime.Attributes;
 // ReSharper disable LoopCanBeConvertedToQuery
@@ -76,6 +78,10 @@ public static partial class TypeExtensions {
     public static string FixTypeName(this Type type, bool shouldLower = true) {
         using var builderPooled = StringBuilderPool.Get(500);
         var builder = builderPooled.Builder;
+
+        if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(EnumValue<,>))
+            return FixTypeName(type.GetGenericArguments()[1], shouldLower);
+
         var name = type switch {
             _ when type == typeof(void) => shouldLower ? type.Name.ToLower() : type.Name,
             _ when type == typeof(byte) || type == typeof(byte*) || type == typeof(byte**) => shouldLower ? type.Name.ToLower() : type.Name,
