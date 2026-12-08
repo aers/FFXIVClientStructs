@@ -21,7 +21,11 @@ public unsafe partial struct EmoteController {
     /// <param name="poseIdx">Used as <c>poseIdx - 1</c> in the emote array for <paramref name="poseType"/>, 0 resets to the base pose, see <see cref="PoseTypeInfoList"/>.</param>
     /// <param name="options">Options that get forwarded to downstream methods, can be null.</param>
     [MemberFunction("E8 ?? ?? ?? ?? 66 89 7B ?? EB")]
-    public partial void SetPose(EnumValue<PoseType, int> poseType, byte poseIdx, PlayEmoteOption* options = null);
+    public partial void SetPose(int poseType, byte poseIdx, PlayEmoteOption* options = null);
+
+    /// <inheritdoc cref="SetPose(int, byte, PlayEmoteOption*)"/>
+    public void SetPose(EnumValue<PoseType, int> poseType, byte poseIdx, PlayEmoteOption* options = null)
+        => SetPose(poseType.Value, poseIdx, options);
 
     [MemberFunction("E8 ?? ?? ?? ?? 84 C0 75 ?? 48 39 5D")]
     public partial bool IsEmoting(); // EmoteId != 0
