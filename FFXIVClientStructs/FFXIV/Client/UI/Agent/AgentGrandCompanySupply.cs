@@ -61,8 +61,7 @@ public struct GrandCompanyItem {
     [FieldOffset(0x84)] public uint ItemId;
     [FieldOffset(0x88)] public uint RequirementItemId;
     [FieldOffset(0x8C)] public int Position; // position within AgentGrandCompanySupply.ItemArray
-    [FieldOffset(0x90), Obsolete("Type too big. Use NumRequestedShort for now.")] public int NumRequested;
-    [FieldOffset(0x90)] public short NumRequestedShort;
+    [FieldOffset(0x90)] public short NumRequested;
     [FieldOffset(0x92)] public byte OrderMinor;
     [FieldOffset(0x93)] public byte OrderMajor;
     /// <summary>
@@ -87,8 +86,8 @@ public struct GrandCompanyItem {
     /// 2 = Armoury
     /// </summary>
     [FieldOffset(0x9A)] public byte ItemLocation;
-    [FieldOffset(0x9B)] public byte TurnInAvailable; // TODO: bool, rename and remove property
-    [FieldOffset(0x9C)] public byte Bonus; // TODO: bool, rename and remove property
+    [FieldOffset(0x9B)] public bool IsTurnInAvailable;
+    [FieldOffset(0x9C)] public bool IsBonusReward;
     /// <summary>
     /// Set for an armoury chest copy that a gear set uses (what the "Hide Gear Set Items" filter hides).<br/>
     /// A gear set item in the inventory reads <see langword="false"/>.
@@ -96,6 +95,7 @@ public struct GrandCompanyItem {
     [FieldOffset(0x9D)] public bool IsArmouryGearsetItem;
     [FieldOffset(0x9E)] public bool IsHighQuality;
 
-    public bool IsTurnInAvailable => TurnInAvailable == 0;
-    public bool IsBonusReward => Bonus != 0;
+    [FieldOffset(0x90), Obsolete("Use NumRequested.", true)] public short NumRequestedShort;
+    [FieldOffset(0x9B), Obsolete("Use IsTurnInAvailable.", true)] public byte TurnInAvailable;
+    [FieldOffset(0x9C), Obsolete("Use IsBonusReward.", true)] public byte Bonus;
 }
