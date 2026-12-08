@@ -413,7 +413,7 @@ public partial class Exporter {
         static IEnumerable<string> fieldReferences(ProcessedField field) {
             if (field.FieldType.IsFunctionPointer || field.FieldType.IsUnmanagedFunctionPointer) yield break;
             yield return field.FieldTypeOverride ?? field.FieldType.FixTypeName();
-            var templateArguments = field.FieldType.IsConstructedGenericType && !field.FieldType.IsStdDefiniton()
+            var templateArguments = field.FieldType.IsConstructedGenericType && !field.FieldType.IsStdDefiniton() && !field.FieldType.IsEnumCast()
                 ? field.FieldType.GenericTypeArguments
                 : field.FieldTypeOverrideTemplates ?? [];
             foreach (var templateArgument in templateArguments)

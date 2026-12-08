@@ -95,6 +95,7 @@ public static partial class TypeExtensions {
                 _ when type.IsPointer() && !type.IsGenericPointer() => $"{type.GetElementType()!.FixTypeName(shouldLower)}*", // able to handle infinite amount of pointers until stack size says no but this should never happen
                 _ when type.IsGenericPointer() => $"{type.GenericTypeArguments[0].FixTypeName(shouldLower)}*",
                 _ when type.IsGenericTypeParameter || type.IsGenericParameter => type.Name,
+                _ when type.IsEnumCast() => type.GetEnumCastNamespace() is { Length: > 0 } ns ? $"{ns}.{type.GetEnumCastName()}" : type.GetEnumCastName(),
                 _ when type.IsConstructedGenericType || type.IsGenericTypeDefinition => type.SanitizeName(true),
                 _ => type.SanitizeName()
             };
@@ -109,6 +110,7 @@ public static partial class TypeExtensions {
                 _ when type == typeof(long) || type == typeof(ulong) || type == typeof(double) || type.IsPointer || type.IsFunctionPointer || type.IsUnmanagedFunctionPointer || (type.Name == "Pointer`1" && type.Namespace.AsSpan().SequenceEqual(ExporterStatics.InteropNamespacePrefix)) || type == typeof(CStringPointer) => 8,
                 _ when type.Name.StartsWith("FixedSizeArray") => type.GetGenericArguments()[0].SizeOf() * int.Parse(type.Name[14..type.Name.IndexOf('`')]),
                 _ when type.GetCustomAttribute<InlineArrayAttribute>() is { Length: var length } => type.GetGenericArguments()[0].SizeOf() * length,
+                _ when type.IsEnumCast() => type.GenericTypeArguments[1].SizeOf(),
                 _ when type.IsStruct() && !type.IsGenericType && (type.StructLayoutAttribute?.Value ?? LayoutKind.Sequential) != LayoutKind.Sequential => type.StructLayoutAttribute?.Size ?? (int?)typeof(Unsafe).GetMethod("SizeOf")?.MakeGenericMethod(type).Invoke(null, null) ?? 0,
                 _ when type.IsEnum => Enum.GetUnderlyingType(type).SizeOf(),
                 _ when type.ContainsGenericParameters => 1,
@@ -242,7 +244,42 @@ public static partial class TypeExtensions {
             return false;
         }
 
-        public bool ShouldNotExportType() => type.IsPointer() || type.IsPrimitive || type.IsFixedBuffer() || type.IsEnum || type.IsBaseType();
+        public bool ShouldNotExportType() => type.IsPointer() || type.IsPrimitive || type.IsFixedBuffer() || type.IsEnum || type.IsEnumCast() || type.IsBaseType();
+
+        public bool IsEnumCast() => type.IsConstructedGenericType && type.GetGenericTypeDefinition() == typeof(FFXIVClientStructs.Interop.EnumCast<,>);
+
+        public string GetEnumCastName() {
+            var enumType = type.GenericTypeArguments[0];
+            var name = enumType.Name;
+            for (var declaringType = enumType.DeclaringType; declaringType != null; declaringType = declaringType.DeclaringType) {
+                var declaringName = declaringType.Name;
+                if (declaringName.IndexOf('`') is var tick and >= 0) declaringName = declaringName[..tick];
+                name = $"{declaringName}_{name}";
+            }
+            return $"{name}_{type.GenericTypeArguments[1].FixTypeName()}";
+        }
+
+        public string GetEnumCastNamespace() => type.GenericTypeArguments[0].GetNamespace();
+
+        public bool FitsInBackingType(object value) {
+            if (value.GetType().SizeOf() < type.SizeOf()) return true;
+            Int128 raw = value is sbyte or short or int or long ? Convert.ToInt64(value) : Convert.ToUInt64(value);
+            var bits = type.SizeOf() * 8;
+            var isSigned = type == typeof(sbyte) || type == typeof(short) || type == typeof(int) || type == typeof(long) || type == typeof(nint);
+            var min = isSigned ? -(Int128.One << (bits - 1)) : Int128.Zero;
+            var max = (Int128.One << (isSigned ? bits - 1 : bits)) - 1;
+            return raw >= min && raw <= max;
+        }
+
+        public void VerifyEnumCastSize(string usage) {
+            while (type.IsPointer || type.IsGenericPointer()) type = type.IsPointer ? type.GetElementType()! : type.GenericTypeArguments[0];
+            if (!type.IsEnumCast()) return;
+            var enumType = type.GenericTypeArguments[0];
+            var backingType = type.GenericTypeArguments[1];
+            if (enumType.SizeOf() != backingType.SizeOf()) return;
+            var error = $"{usage} uses EnumCast with a backing type of the same size as {enumType.FixTypeName()}";
+            if (!ExporterStatics.ErrorList.Contains(error)) ExporterStatics.ErrorList.Add(error);
+        }
 
         public bool IsGenericTypeParameterOrPointer() => type.IsGenericTypeParameter || (type.IsPointer() && type.GetPointerType().IsGenericTypeParameterOrPointer());
 

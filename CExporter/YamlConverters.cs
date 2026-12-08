@@ -18,7 +18,7 @@ public class ProcessedEnumConverter : IYamlTypeConverter {
         emitter.Emit(new Scalar("name"));
         emitter.Emit(new Scalar(e.EnumName));
         emitter.Emit(new Scalar("underlying"));
-        emitter.Emit(new Scalar(e.EnumType.GetEnumUnderlyingType().FixTypeName()));
+        emitter.Emit(new Scalar(e.UnderlyingType.FixTypeName()));
         emitter.Emit(new Scalar("namespace"));
         emitter.Emit(new Scalar(e.EnumNamespace));
         emitter.Emit(new Scalar("flags"));
@@ -113,7 +113,7 @@ public class ProcessedFieldConverter : IYamlTypeConverter {
             }
             emitter.Emit(new SequenceEnd());
         }
-        if(f.FieldType.IsConstructedGenericType && !f.FieldType.IsStdDefiniton())
+        if(f.FieldType.IsConstructedGenericType && !f.FieldType.IsStdDefiniton() && !f.FieldType.IsEnumCast())
         {
             emitter.Emit(new Scalar("template_args"));
             emitter.Emit(new SequenceStart(null, null, true, SequenceStyle.Flow));
