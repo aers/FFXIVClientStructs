@@ -7346,6 +7346,30 @@ enums:
   values:
     "None": 0
     "ReverseRotation": 1
+- type: Client::Game::Character::LifeSkillContainer::LifeSkillVfx
+  name: LifeSkillVfx
+  underlying: byte
+  namespace: Client.Game.Character
+  flags: False
+  values:
+    "None": 0
+    "UnkCraft00": 2
+    "UnkCraft01": 3
+    "UnkCraft02": 4
+    "UnkCraft03": 5
+    "UnkCraft06": 6
+    "UnkCraft05": 7
+    "UnkCraft04": 8
+    "UnkCraft07": 9
+    "UnkCraft08": 10
+    "UnkCraft09": 11
+    "UnkCraft10": 12
+    "CraftEndFail": 13
+    "CraftEndNq": 14
+    "CraftEndHq": 15
+    "FishingRodLight": 16
+    "UnkFish17": 17
+    "MateriaMeld": 18
 - type: Client::Game::Character::LookAtContainer::BannerCameraFollowFlags
   name: BannerCameraFollowFlags
   underlying: byte
@@ -8378,6 +8402,18 @@ structs:
       name: poseLocal
     - type: Common::Base::Math::QsTransform::hkQsTransformf*
       name: poseModelOut
+  - signature: 48 83 EC ?? 4C 63 D1
+    return_type: void
+    name: transformLocalBoneToModelBone
+    parameters:
+    - type: int
+      name: boneIndex
+    - type: __int16*
+      name: parentIndices
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: poseLocal
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: boneModelOut
   - signature: 48 83 EC 38 4C 89 4C 24 ?? 4D 8B C8 4C 8D 05 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 83 C4 38 C3 CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC 48 83 EC 18
     return_type: void
     name: transformModelPoseToLocalPose
@@ -8390,6 +8426,30 @@ structs:
       name: poseModel
     - type: Common::Base::Math::QsTransform::hkQsTransformf*
       name: poseLocalOut
+  - signature: 48 83 EC ?? 48 63 C1 85 C9
+    return_type: void
+    name: transformModelPoseToWorldPose
+    parameters:
+    - type: int
+      name: numTransforms
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: worldFromModel
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: poseModel
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: poseWorldOut
+  - signature: 85 C9 0F 8E ?? ?? ?? ?? 48 8B C4 48 89 58 ?? 48 89 70 ?? 57
+    return_type: void
+    name: transformWorldPoseToModelPose
+    parameters:
+    - type: int
+      name: numTransforms
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: worldFromModel
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: poseWorld
+    - type: Common::Base::Math::QsTransform::hkQsTransformf*
+      name: poseModelOut
   - signature: 40 57 48 83 EC 10 48 63 F9
     return_type: void
     name: transformLocalPoseToWorldPose
@@ -42152,17 +42212,13 @@ structs:
     name: ContainerInterface
     offset: 0
     base: true
-  - type: int
-    name: UnkActionTimelineId1
+  - type: unsigned int
+    name: QueuedActionTimelineIds
     offset: 16
-  - type: int
-    name: UnkActionTimelineId2
-    offset: 20
-  - type: int
-    name: UnkActionTimelineId3
-    offset: 24
-  - type: byte
-    name: VfxType1
+    size: 3
+    is_string: False
+  - type: Client::Game::Character::LifeSkillContainer::LifeSkillVfx
+    name: ToolVfx
     offset: 28
   - type: byte
     name: VfxType2
@@ -57890,9 +57946,15 @@ structs:
   - type: int
     name: Position
     offset: 140
-  - type: int
-    name: NumRequested
+  - type: __int16
+    name: NumRequestedShort
     offset: 144
+  - type: byte
+    name: OrderMinor
+    offset: 146
+  - type: byte
+    name: OrderMajor
+    offset: 147
   - type: __int16
     name: ItemLevel
     offset: 148
@@ -57903,19 +57965,25 @@ structs:
     name: Slot
     offset: 151
   - type: byte
+    name: ClassJobId
+    offset: 152
+  - type: byte
     name: Tab
     offset: 153
-  - type: char
-    name: Unk9B
+  - type: byte
+    name: ItemLocation
+    offset: 154
+  - type: byte
+    name: TurnInAvailable
     offset: 155
   - type: byte
     name: Bonus
     offset: 156
   - type: char
-    name: IsInArmoury
+    name: IsArmouryGearsetItem
     offset: 157
-  - type: byte
-    name: TurnInAvailable
+  - type: char
+    name: IsHighQuality
     offset: 158
   member_functions: []
 - type: Client::UI::Agent::HudQueuedBattleTalk
@@ -58005,6 +58073,18 @@ structs:
       name: numberArray
     - type: Client::Game::Character::BattleChara*
       name: battleChara
+  - signature: E8 ?? ?? ?? ?? 40 0A F8 B9
+    return_type: char
+    name: UpdateWorldTravelToDo
+    parameters:
+    - type: Client::UI::Agent::HudStatus*
+      name: this
+    - type: Component::GUI::NumberArrayData*
+      name: numberArray
+    - type: Component::GUI::StringArrayData*
+      name: stringArray
+    - type: char
+      name: force
 - type: Client::UI::Agent::ItemCatalogContextEvent
   name: ItemCatalogContextEvent
   namespace: Client.UI.Agent
@@ -107037,6 +107117,12 @@ structs:
   - type: unsigned int
     name: YesNo2Id
     offset: 48
+  - type: unsigned int
+    name: StatusAddonId
+    offset: 52
+  - type: unsigned int
+    name: ReadyAddonId
+    offset: 56
   - type: unsigned __int16*
     name: HomeWorldId
     offset: 64
@@ -107052,12 +107138,24 @@ structs:
   - type: Client::System::String::Utf8String
     name: DestinationWorldName
     offset: 184
-  - type: unsigned __int16
-    name: TransportFlag
+  - type: char
+    name: IsInQueue
     offset: 288
-  - type: __int64
-    name: QueueTimer2
+  - type: char
+    name: IsReady
+    offset: 289
+  - type: unsigned int
+    name: QueueStartTime
     offset: 292
+  - type: unsigned int
+    name: QueueElapsedSeconds
+    offset: 296
+  - type: unsigned int
+    name: QueuePosition
+    offset: 300
+  - type: unsigned int
+    name: QueueEstimatedWait
+    offset: 304
   - type: byte
     name: BetweenAreas
     offset: 312
@@ -107185,6 +107283,16 @@ structs:
       name: currentWorld
     - type: unsigned __int16
       name: targetWorld
+  - signature: 40 53 48 83 EC 20 85 D2 44 89 81 ?? ?? ?? ?? B8 01 00 00 00
+    return_type: void
+    name: SetQueueStatus
+    parameters:
+    - type: Client::UI::Agent::AgentWorldTravel*
+      name: this
+    - type: unsigned int
+      name: position
+    - type: unsigned int
+      name: estimatedWait
 - type: Client::UI::Agent::AozContentData
   name: AozContentData
   namespace: Client.UI.Agent
@@ -167360,6 +167468,8 @@ structs:
     offset: 56
   - name: ProcessUIEvent
     offset: 208
+  - name: IsAcceptSayEvent
+    offset: 240
   - name: ProcessListenItemCallback
     offset: 608
   - name: GetIconId
