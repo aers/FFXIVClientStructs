@@ -42853,6 +42853,18 @@ structs:
     offset: 33
   virtual_functions: []
   member_functions:
+  - signature: E8 ?? ?? ?? ?? 66 89 7B ?? EB
+    return_type: void
+    name: SetPose
+    parameters:
+    - type: Client::Game::Control::EmoteController*
+      name: this
+    - type: int
+      name: poseType
+    - type: byte
+      name: poseIdx
+    - type: Client::Game::Control::EmoteController::PlayEmoteOption*
+      name: options
   - signature: E8 ?? ?? ?? ?? 84 C0 75 ?? 48 39 5D
     return_type: char
     name: IsEmoting
