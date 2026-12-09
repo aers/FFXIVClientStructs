@@ -16,7 +16,7 @@ public unsafe partial struct EmoteController {
     [FieldOffset(0x18)] public GameObjectId Target;
     [FieldOffset(0x20)] public PoseType CurrentPoseType;
     [FieldOffset(0x21)] public byte CPoseState;
-    
+
     /// <param name="poseType">The pose type to look up, one of <see cref="PoseType"/> values.</param>
     /// <param name="poseIdx">Used as <c>poseIdx - 1</c> in the emote array for <see cref="poseType"/>, 0 resets to the base pose, see <see cref="PoseTypeInfoList"/>.</param>
     /// <param name="options">Options that get forwarded to downstream methods, can be null.</param>
