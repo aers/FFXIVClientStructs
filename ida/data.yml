@@ -8048,6 +8048,8 @@ classes:
       0x1402BAEC0: RenderView
       0x1402B7BD0: AssignThreadWriters
       0x1402B9880: CreateDecal
+      0x1402B9EF0: Update
+      0x1402BA280: UpdateSkeletons
   Client::Graphics::Render::ShadowManager:
     instances:
       - ea: 0x14290D480
@@ -8465,6 +8467,7 @@ classes:
       0x14042E250: GetEqpDataForChildren
       0x14042E3A0: GetEqpDataForOther
       0x14042C2B0: GetEvpData
+      0x14042BFD0: Update
   Client::Graphics::Scene::CharacterBase:
     vtbls:
       - ea: 0x142179A68
@@ -9386,6 +9389,7 @@ classes:
       0x14047E6C0: ctor
       0x14047E800: PositionsDiffer
       0x14047E830: ButtonsDiffer
+      0x1400D57E0: Clear
   Client::System::Input::CursorInputData:
     funcs:
       0x1405E8C60: ctor
@@ -10731,6 +10735,7 @@ classes:
       0x14071BA40: SetOutdoorPlotExterior
       0x14071BB00: GetOutdoorPlotExterior
       0x14071F7C0: GetLayoutInstance
+      0x140714E80: Update
   Client::LayoutEngine::OutdoorAreaLayoutData:
     funcs:
 #oldfail       0x1406E4EA0: SetFixture # inlined in 0x1406F4B60 (not 100% sure)
@@ -15634,7 +15639,7 @@ classes:
   Client::UI::Agent::AgentEmj::EmjGame:
     vtbls:
       - ea: 0x14220C7A8
-        base: Client::UI::Agent::AgentEmj::EmjGameInterface 
+        base: Client::UI::Agent::AgentEmj::EmjGameInterface
     funcs:
       0x1411055E0: ctor
       0x141108DF0: GetEmjAddonText
