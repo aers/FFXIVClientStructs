@@ -190,6 +190,10 @@ public unsafe partial struct PapLoadTableResourceHandle {
     /// <param name="animationVariant">The animation variant.</param>
     /// <param name="folder">The folder where the pap resource is stored relative to the model's animation variant folder.</param>
     /// <param name="name">The name of the pap resource.</param>
-    [MemberFunction("E8 ?? ?? ?? ?? 48 8D 4D 00 44 89 64 24")]
+    [MemberFunction("E8 ?? ?? ?? ?? 48 8D 4D 00 44 89 64 24"), GenerateStringOverloads]
     public partial void MakeAnimationPackPath(byte* buffer, nint bufferLength, uint animationModelId, uint animationVariant, CStringPointer folder, CStringPointer name);
+
+    [Obsolete("Incorrect parameter type. Use overload with byte* buffer.", true)]
+    public void MakeAnimationPackPath(char* buffer, nint bufferLength, uint animationModelId, uint animationVariant, CStringPointer folder, CStringPointer name)
+        => MakeAnimationPackPath((byte*)buffer, bufferLength, animationModelId, animationVariant, folder, name);
 }
