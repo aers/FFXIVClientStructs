@@ -14,8 +14,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: ./.github/composites/update-dotnet
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/composites/setup-dotnet
       - name: Install dependencies
         run: dotnet restore ./FFXIVClientStructs.slnx
       - name: Run CExporter
@@ -31,6 +31,6 @@ jobs:
           fi
       - name: Create commit comment
         if: steps.check_error.outputs.error == 'true'
-        uses: peter-evans/commit-comment@v4
+        uses: peter-evans/commit-comment@f6d60c65d05bb59f750fa51ad3de1d443ba0eb52 # v4.0.0
         with:
           body-path: './ida/errors.txt'
