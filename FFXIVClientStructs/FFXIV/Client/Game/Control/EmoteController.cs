@@ -23,6 +23,10 @@ public unsafe partial struct EmoteController {
     [MemberFunction("E8 ?? ?? ?? ?? 66 89 7B ?? EB")]
     public partial void SetPose(int poseType, byte poseIdx, PlayEmoteOption* options = null);
 
+    // TODO: remove, use EnumCast<PoseType, int> above instead
+    public void SetPose(PoseType poseType, byte poseIdx, PlayEmoteOption* options = null)
+        => SetPose((int)poseType, poseIdx, options);
+
     [MemberFunction("E8 ?? ?? ?? ?? 84 C0 75 ?? 48 39 5D")]
     public partial bool IsEmoting(); // EmoteId != 0
 
