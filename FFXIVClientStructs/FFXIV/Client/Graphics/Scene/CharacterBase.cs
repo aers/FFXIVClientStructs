@@ -5,6 +5,7 @@ using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Physics;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Render;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Vfx;
+using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Client.System.Resource.Handle;
 using FFXIVClientStructs.FFXIV.Common.Math;
 
@@ -72,7 +73,7 @@ public unsafe partial struct CharacterBase {
     [FieldOffset(0x358)] public void* EID; // Client::System::Resource::Handle::ElementIdResourceHandle - EID file for base skeleton
 
     [FieldOffset(0x360)] public void** IMCArray; // array of Client::System::Resource::Handle::ImageChangeDataResourceHandle ptrs size = SlotCount - IMC file for model in slot
-    [FieldOffset(0x368)] public StdVector<Pointer<PartialAnimationPackResourceHandle>> AnimationsToLoad; // Corresponds to bit 0 in AnimationLoadInProgressBits
+    [FieldOffset(0x368)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> AnimationsToLoad; // Corresponds to bit 0 in AnimationLoadInProgressBits
 
     [FieldOffset(0x3D0)] public PartialAnimationPackResourceHandle* FacePapHandle; // located with ResolvePapPath(..., "resident/face") if the AnimationWorkTableResourceHandle's flags for this character type have the right bit.
     [FieldOffset(0x3D8), FixedSizeArray] internal FixedSizeArray5<SkeletonAnimationContainer> _skeletonAnimationContainers; // tentative name
@@ -553,9 +554,9 @@ public unsafe partial struct CharacterBase {
     [StructLayout(LayoutKind.Explicit, Size = 0x100)]
     public partial struct SkeletonAnimationContainer { // tentative name
         [FieldOffset(0)] public SkeletonResourceHandle* PartialSkeleton;
-        [FieldOffset(0x8)] public StdVector<Pointer<ResourceHandle>> PapVector1; // not well-understood yet
-        [FieldOffset(0x20)] public StdVector<Pointer<ResourceHandle>> PapVector2;
-        [FieldOffset(0x38)] public StdVector<Pointer<ResourceHandle>> PapVector3;
+        [FieldOffset(0x8)] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector1; // not well-understood yet
+        [FieldOffset(0x20)] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector2;
+        [FieldOffset(0x38)] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector3;
 
         [FieldOffset(0xF8)] public ResourceHandle* AnimationExchangeTable;
     }
