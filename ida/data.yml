@@ -1780,7 +1780,20 @@ classes:
       - ea: 0x1421E4D28
         base: Client::Game::Event::GoldSaucerDirector
     funcs:
-      0x140E76AB0: ctor
+      0x140E761E0: ctor
+      0x140E76AB0: Finalizer
+      0x140E79720: SetupStructures
+      0x140E7ABB0: MoveSelectedMinions
+      0x140E7AD40: GetSelectedMinionCount
+      0x140E7B670: CanSummon
+      0x140E7B840: TrySummon
+      0x140E7B910: QueueSummon
+      0x140E7BE30: GetCostCap
+      0x140E7C850: DestroyStructure
+      0x140E7CAF0: RestoreStructure
+      0x140E7CBF0: UpdateStructureHealth
+      0x140E7CE70: SetSelectedGate
+      0x140E7CF00: CycleSelectedGate
   Client::Game::GoldSaucer::GFateClimbing2Director: # Leap of Faith
     vtbls:
       - ea: 0x1421E56A8
@@ -5725,7 +5738,11 @@ classes:
       0x140980830: ctor
       0x140980A00: GetPtr  # Static
       0x140980A10: ReceiveListing
+      0x140981920: RequestFirstPage
       0x140981940: SendListingsRequest
+      0x140981B40: SendNameSearchRequest
+      0x140981C50: RequestNextPage
+      0x140981C70: RequestPrevPage
       0x1409837D0: IsCrossRealmParty # Static
       0x140983850: IsCrossRealmPartyLeader # Static
       0x140983870: IsAllianceRaid # Static
@@ -14517,6 +14534,7 @@ classes:
       0x14055C290: RequestCategoryListings
       0x14055E510: PopulateListingData
       0x140557B60: PopulateRecruitmentCriteriaPopup
+      0x1405690A0: GetDutyName
   Client::UI::Agent::AgentContentsMvp:
     vtbls:
       - ea: 0x142205C98
