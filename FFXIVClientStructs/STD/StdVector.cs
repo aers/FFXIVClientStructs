@@ -661,7 +661,7 @@ public unsafe struct StdVector<T, TMemorySpace>
         }
 
         if (First != null)
-            IMemorySpace.Free(First, (nuint)(prevCapacity * sizeof(T)));
+            TMemorySpace.Free(First, (nuint)(prevCapacity * sizeof(T)));
 
         First = newAlloc;
         End = First + newCapacity;

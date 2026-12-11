@@ -165,7 +165,7 @@ public unsafe struct StdList<T, TMemorySpace>
     public static void DisposeNode(Pointer<IStdList<T>.Node> node, bool disposeValue) {
         if (disposeValue)
             StdOps<T>.StaticDispose(ref node.Value->Value);
-        IMemorySpace.Free(node, (ulong)sizeof(IStdList<T>.Node));
+        TMemorySpace.Free(node, (ulong)sizeof(IStdList<T>.Node));
     }
 
     /// <inheritdoc/>
