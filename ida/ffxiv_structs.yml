@@ -153859,7 +153859,7 @@ structs:
     parameters:
     - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
       name: this
-    - type: wchar_t*
+    - type: byte*
       name: buffer
     - type: __int64
       name: bufferLength
