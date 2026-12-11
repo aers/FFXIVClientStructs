@@ -23,6 +23,7 @@ CP0002: Member 'System.ReadOnlySpan<byte> FFXIVClientStructs.STD.StdString.AsSpa
 CP0002: Member 'FFXIVClientStructs.FFXIV.Client.Game.HouseId.implicit operator long(FFXIVClientStructs.FFXIV.Client.Game.HouseId)' exists on ida/cs-main/FFXIVClientStructs.dll but not on ida/cs-pr/FFXIVClientStructs.dll
 CP0007: Type 'FFXIVClientStructs.FFXIV.Component.SteamApi.SteamTypes' does not inherit from base type 'System.Object' on D:\source\repos\dotnet-compat-checker\test_files\fail\FFXIVClientStructs-pr.dll but it does on D:\source\repos\dotnet-compat-checker\test_files\fail\FFXIVClientStructs-main.dll
 CP0021: Cannot add constraint 'T:FFXIVClientStructs.FFXIV.Client.System.Memory.ICreatable{``0}' on type parameter 'T' of 'FFXIVClientStructs.FFXIV.Client.System.Memory.IMemorySpace.Create<T>()'.
+CP0006: Cannot add interface member 'string ValidateMe.IAnimal.Sound' to C:\Users\me\source\repos\ValidateMe\bin\Release\net8.0\ValidateMe.dll because it does not exist on bin\Release\net8.0\ValidateMeV1.dll
  */
 internal class Parse {
     public static ChangeType? ParseBreakingChange(string line) {
@@ -30,7 +31,7 @@ internal class Parse {
         var parts = line.Split(": ");
         var code = Enum.Parse<Code>(parts[0]);
         string? message, change;
-        if (code != Code.CP0021) {
+        if (code is not (Code.CP0006 or Code.CP0021)) {
             var type = Enum.Parse<Type>(parts[1].Split(' ')[0]);
             message = parts[1][parts[1].IndexOf(' ')..].Trim();
             change = message[..message.IndexOf(" on", StringComparison.InvariantCulture)];
