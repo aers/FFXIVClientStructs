@@ -45,6 +45,11 @@ internal class Parse {
                 _ => new ChangeType(code, type, new Change(change), message)
             };
         }
+        if (code == Code.CP0006) {
+            message = parts[1].Trim();
+            change = message.Split("'")[1];
+            return new ChangeType(code, Type.Member, new Change(change[..change.IndexOf(' ')], GetLocation(change[(change.IndexOf(' ') + 1)..])), message);
+        }
         message = parts[1].Trim();
         change = message[(message.IndexOf("of ", StringComparison.InvariantCulture) + 3)..].Replace("'", "").Trim().Trim('.');
         return new ChangeType(code, Type.Type, new Change(null, GetLocation(change)), message);
@@ -111,6 +116,7 @@ public enum Code {
     CP0003,
     CP0004,
     CP0005,
+    [Description("Member added without default implementation")]
     CP0006,
     [Description("Type does not inherit from base type")]
     CP0007,
