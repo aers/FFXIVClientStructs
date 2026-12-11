@@ -27722,6 +27722,10 @@ classes:
     vtbls:
       - ea: 0x14225D008
         base: Component::GUI::AtkUnitBase
+  Client::UI::AddonQTEButton:
+    vtbls:
+      - ea: 0x14225D290
+        base: Client::UI::AddonQTEInterface
   Client::UI::AddonQTEMash:
     vtbls:
       - ea: 0x14225D518
