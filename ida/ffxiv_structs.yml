@@ -11639,6 +11639,16 @@ structs:
     parameters:
     - type: Client::Game::HousingManager*
       name: this
+  - signature: 48 83 EC ?? 45 0F B6 C0 45 33 C9 0F B7 D2
+    return_type: void
+    name: RequestWardInfo
+    parameters:
+    - type: Client::Game::HousingManager*
+      name: this
+    - type: unsigned __int16
+      name: territoryType
+    - type: byte
+      name: wardIndex
   static_members:
   - name: Instance
     signature: 48 89 1D ?? ?? ?? ?? EB 07
@@ -11719,14 +11729,6 @@ structs:
     parameters:
     - type: byte
       name: point
-  - signature: 48 83 EC ?? 45 0F B6 C0 45 33 C9 0F B7 D2
-    return_type: void
-    name: RequestWardInfo
-    parameters:
-    - type: unsigned __int16
-      name: territoryType
-    - type: byte
-      name: wardIndex
 - type: Client::Game::HousingObjectManager::HousingObjectArray
   name: HousingObjectArray
   namespace: Client.Game
