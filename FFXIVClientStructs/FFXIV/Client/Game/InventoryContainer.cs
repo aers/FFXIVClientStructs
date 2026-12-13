@@ -5,8 +5,10 @@ namespace FFXIVClientStructs.FFXIV.Client.Game;
 [VirtualTable("4C 8D 05 ?? ?? ?? ?? ?? ?? ?? 8B CD 48 8B C2", 3)]
 [StructLayout(LayoutKind.Explicit, Size = 0x20)]
 public unsafe partial struct InventoryContainer {
+    /// <remarks>Prefer to call <see cref="GetInventorySlot"/> instead of using this field.</remarks>
     [FieldOffset(0x08)] public InventoryItem* Items;
     [FieldOffset(0x10)] public InventoryType Type;
+    /// <remarks>Prefer to call <see cref="GetSize"/> instead of using this field.</remarks>
     [FieldOffset(0x14)] public int Size;
     [FieldOffset(0x18)] public bool IsLoaded;
 
