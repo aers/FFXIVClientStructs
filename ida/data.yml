@@ -6382,6 +6382,15 @@ classes:
     funcs:
       0x140310B70: GetFinalAnimationPack
       0x140312330: MakeAnimationPackPath
+      0x1403106E0: LoadAnimationPack
+      0x140310DB0: FindFolderOffset
+      0x14030EA50: LoadCommonResidentAnimationPacks
+      0x14030F530: LoadWeaponDependentResidentAnimationPacks
+      0x140311950: LoadAnimationPacksWithPredicate
+      0x140310F30: LoadAnimationPacksInFolderWithPredicate
+      0x14030FC00: LoadHumanResidentAnimationPacks
+      0x14030FA40: LoadMountResidentAnimationPacks
+      0x14030FB30: LoadOrnamentResidentAnimationPacks
   Client::System::Resource::Handle::PapLoadTableResourceHandleFactory:
     vtbls:
       - ea: 0x14215DDB0
