@@ -8560,6 +8560,11 @@ classes:
       0x140438360: LoadResidentOrnamentAnimationPacks
       0x1408B761A: UnloadResidentOrnamentAnimationPacks
       0x140437BF0: UnloadAllAnimationPacks
+      0x140438570: LoadTransientAnimationPack
+      0x140438D60: IsTransientAnimationPackLoaded
+      0x140438F00: HasTransientAnimationPack
+      0x140438FD0: UnloadTransientAnimationPack
+      0x140439130: UnloadAllTransientAnimationPacks
   Client::Graphics::Scene::Human:
     vtbls:
       - ea: 0x142179DE0

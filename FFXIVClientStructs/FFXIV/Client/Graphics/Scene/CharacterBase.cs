@@ -291,11 +291,59 @@ public unsafe partial struct CharacterBase {
     public partial void SetupLookAtCallbacks(void* callbackParameter, void* prepareGroupCallback, void* finishedCallback);
 
     /// <summary>
+    /// Begins loading a transient animation pack if it is not already loading or loaded on this character.
+    /// </summary>
+    /// <param name="outResult">The animation pack that was added or already loading/loaded.</param>
+    /// <param name="animationPackCategory">The category of the animation pack to load.</param>
+    /// <param name="papName">The name of the animation pack to load according to the <paramref name="animationPackCategory"/>.</param>
+    /// <param name="primaryWeaponType">The weapon type code of the primary weapon the character has equipped, or <see cref="WeaponTypeCode.Empty"/> if they do not have any primary weapon equipped or the <paramref name="animationCategory"/> does not require it.</param>
+    /// <param name="secondaryWeaponType">The weapon type code of the secondary weapon the character has equipped, or <see cref="WeaponTypeCode.Empty"/> if they do not have any secondary weapon equipped or the <paramref name="animationCategory"/> does not require it.</param>
+    /// <param name="resourceCategory">The resource category of the animation pack to load.</param>
+    [MemberFunction("E8 ?? ?? ?? ?? 0F 10 00 0F 11 47 30"), GenerateStringOverloads]
+    public partial TransientAnimationPack* LoadTransientAnimationPack(
+        TransientAnimationPack* outResult,
+        AnimationPackCategory animationPackCategory,
+        CStringPointer papName,
+        WeaponTypeCode primaryWeaponType,
+        WeaponTypeCode secondaryWeaponType,
+        ResourceCategory resourceCategory);
+
+    /// <summary>
+    /// Checks whether the given transient animation pack is successfully loaded on this character.
+    /// </summary>
+    /// <param name="transientAnimationPack">The transient animation pack to check for.</param>
+    [MemberFunction("E8 ?? ?? ?? ?? 84 C0 40 0F B6 FF 41 0F 44 FF 48 83 C3 1C")]
+    public partial bool IsTransientAnimationPackLoaded(TransientAnimationPack* transientAnimationPack);
+
+    /// <summary>
+    /// Checks whether the given transient animation pack is currently loading or is loaded on this character.
+    /// </summary>
+    /// <param name="transientAnimationPack">The transient animation pack to check for.</param>
+    [MemberFunction("E8 ?? ?? ?? ?? 84 C0 74 15 48 8B D3")]
+    public partial bool HasTransientAnimationPack(TransientAnimationPack* transientAnimationPack);
+
+    /// <summary>
+    /// Unloads the given transient animation pack, if it is loading or loaded on this character.
+    /// </summary>
+    /// <param name="transientAnimationPack">The transient animation pack to unload.</param>
+    [MemberFunction("E8 ?? ?? ?? ?? 48 83 C3 1C 48 83 EF 01")]
+    public partial void UnloadTransientAnimationPack(TransientAnimationPack* transientAnimationPack);
+
+    /// <summary>
+    /// Unloads all the transient animation packs on this character.
+    /// </summary>
+    [MemberFunction("48 89 5C 24 ?? 57 41 56 41 57 48 83 EC 20 48 8B 91")]
+    public partial void UnloadAllTransientAnimationPacks();
+
+    /// <summary>
     /// Begins playing the specified animation, adding to the given animation controller handle or creating a new one as needed.
     /// </summary>
     /// <remarks>
     /// <para>
     /// The animation must exist in a partial animation pack that this character has already finished loading.
+    /// </para>
+    /// <para>
+    /// Animation packs beyond the resident ones loaded at creation can be loaded using <see cref="LoadTransientAnimationPack(TransientAnimationPack*, AnimationPackCategory, CStringPointer, WeaponTypeCode, WeaponTypeCode, ResourceCategory)"/>.
     /// </para>
     /// <para>
     /// This does not stop any previous animation(s) that are already playing.
