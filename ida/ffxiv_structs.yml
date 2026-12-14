@@ -4261,6 +4261,7 @@ enums:
     "PointLight": 2
     "SpotLight": 3
     "FlatLight": 4
+    "LineLight": 5
 - type: Client::Graphics::Render::LightFalloffType
   name: LightFalloffType
   underlying: unsigned int
