@@ -93,8 +93,8 @@ public unsafe partial struct PapLoadTableResourceHandle {
         /// <summary>
         /// The character type and model ID that this entry affects.
         /// </summary>
-        [BitField<ushort>(nameof(CharacterType), sizeof(ushort), sizeof(ushort))] // 0: human, 1: monster, 2: demihuman, 3: weapon, different order from ModelType
-        [BitField<ushort>(nameof(ModelId), 0, sizeof(ushort))]
+        [BitField<ushort>(nameof(CharacterType), 16, 16)] // 0: human, 1: monster, 2: demihuman, 3: weapon, different order from ModelType
+        [BitField<ushort>(nameof(ModelId), 0, 16)]
         [FieldOffset(0x0)] public uint AnimationModelId;
 
         /// <summary>
@@ -127,8 +127,8 @@ public unsafe partial struct PapLoadTableResourceHandle {
         /// <summary>
         /// The character type and model ID of the animation pack being redirected to.
         /// </summary>
-        [BitField<ushort>(nameof(CharacterType), sizeof(ushort), sizeof(ushort))] // 0: human, 1: monster, 2: demihuman, 3: weapon, different order from ModelType
-        [BitField<ushort>(nameof(ModelId), 0, sizeof(ushort))]
+        [BitField<ushort>(nameof(CharacterType), 16, 16)] // 0: human, 1: monster, 2: demihuman, 3: weapon, different order from ModelType
+        [BitField<ushort>(nameof(ModelId), 0, 16)]
         [FieldOffset(0x0)] public uint AnimationModelId;
 
         /// <summary>
