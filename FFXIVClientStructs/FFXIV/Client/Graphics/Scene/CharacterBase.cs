@@ -78,6 +78,9 @@ public unsafe partial struct CharacterBase {
     [FieldOffset(0x3D0)] public PartialAnimationPackResourceHandle* FacePapHandle; // located with ResolvePapPath(..., "resident/face") if the AnimationWorkTableResourceHandle's flags for this character type have the right bit.
     [FieldOffset(0x3D8), FixedSizeArray] internal FixedSizeArray5<SkeletonAnimationContainer> _skeletonAnimationContainers; // tentative name
 
+    [FieldOffset(0x900)] public WeaponTypeCode PrimaryWeaponType; // The weapon types of the currently loaded set of resident weapon-dependent animation packs. Not meant to be changed without calling the corresponding function.
+    [FieldOffset(0x904)] public WeaponTypeCode SecondaryWeaponType;
+
     [FieldOffset(0x920)] public uint MaterialAnimationLoadInProgressBits; // For each index in MaterialAnimationPacks (if non null), if the corresponding bit is set here, the animation pack will be put into place when loaded.
 
     [FieldOffset(0x940)] public SkeletonResourceHandle* MaterialAnimationSkeleton;
@@ -145,6 +148,15 @@ public unsafe partial struct CharacterBase {
     /// <param name="slot">The slot to set up.</param>
     [MemberFunction("89 54 24 ?? 55 56 41 56 48 81 EC")]
     public partial nint SetupSlotModel(uint slot); // TODO: change return type to void
+
+    /// <summary>
+    /// Sets the weapon type codes used to determine what animations to load for this character, and then reloads the weapon-dependent resident animation packs.
+    /// </summary>
+    /// <param name="primaryWeaponType">The new primary weapon type.</param>
+    /// <param name="secondaryWeaponType">The new secondary weapon type.</param>
+    /// <returns>The number of equipment dependent resident animation packs that are now loading.</returns>
+    [MemberFunction("E8 ?? ?? ?? ?? 48 8B 07 80 A0")]
+    public partial long LoadEquipmentDependentResidentAnimationPacks(WeaponTypeCode primaryWeaponType, WeaponTypeCode secondaryWeaponType);
 
     /// <summary>
     /// Returns whether the given look-at group is currently enabled.

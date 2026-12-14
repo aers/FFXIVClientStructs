@@ -8539,6 +8539,7 @@ classes:
       0x140434DF0: TransformLookAtModelSpaceToWorldSpace
       0x140434EE0: FindLookAtGroup
       0x140434EC0: SetupLookAtCallbacks
+      0x140437CB0: LoadEquipmentDependentResidentAnimationPacks
   Client::Graphics::Scene::Human:
     vtbls:
       - ea: 0x142179DE0
@@ -8580,6 +8581,7 @@ classes:
       0x14044C980: ctor
       0x14079A2B0: Create
       0x14044C9F0: Initialize
+      0x14044CD00: GetWeaponTypeCode
   Client::Graphics::Scene::Monster:
     vtbls:
       - ea: 0x14217A848
