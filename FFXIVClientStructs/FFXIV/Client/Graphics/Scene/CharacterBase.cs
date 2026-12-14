@@ -23,6 +23,15 @@ public unsafe partial struct CharacterBase {
     public const int PathBufferSize = 260;
     public const int MaterialsPerSlot = 10;
 
+    [Flags]
+    public enum ResidentAnimationTypeFlags : uint {
+        Common = 1 << 0,
+        WeaponDependent = 1 << 1,
+        // Not sure if bit 2 is ever used, face animations use 0x3C8 instead
+        Mount = 1 << 3,
+        Ornament = 1 << 4,
+    }
+
     [FieldOffset(0x90)] public StateFlag StateFlags;
     [FieldOffset(0x9C)] public int SlotCount; // model slots
     [FieldOffset(0xA0)] public Skeleton* Skeleton; // Client::Graphics::Render::Skeleton
@@ -57,8 +66,19 @@ public unsafe partial struct CharacterBase {
     [FieldOffset(0x2E8)] public float WetnessDepth;    // Set to ~character height in GPose and higher values when swimming or diving.
     [FieldOffset(0x2EC)] public float ForcedWetness;   // Set by vfunc 51 when using GPose, gets set to 0 in UpdateWetness every frame.
 
-    [FieldOffset(0x2F0)] public uint AnimationLoadInProgressBits; // Whether animations are loading and should be polled each PopulateAnimationsFromStaging to see if they are done. Each bit is a different kind of animation.
-    [FieldOffset(0x2F4)] public uint AnimationLoadDoneBits; // Whether animations are not loading (finished or there aren't any). Each bit is a different kind of animation.
+    [FieldOffset(0x2F0), Obsolete] public uint AnimationLoadInProgressBits;
+    /// <summary>
+    /// Which types of resident animation packs are still loading.
+    /// </summary>
+    /// <remarks>
+    /// This is used to poll the animation packs in PopulateAnimationsFromStaging to see if they are done.
+    /// </remarks>
+    [FieldOffset(0x2F0)] public ResidentAnimationTypeFlags ResidentAnimationPacksLoadingBits;
+    [FieldOffset(0x2F4), Obsolete] public uint AnimationLoadDoneBits;
+    /// <summary>
+    /// Which types of resident animation packs have finished any required loading.
+    /// </summary>
+    [FieldOffset(0x2F4)] public ResidentAnimationTypeFlags ResidentAnimationPacksDoneBits;
     // next few fields are used temporarily when loading the render object and cleared after load
     [FieldOffset(0x2F8)] public uint HasModelInSlotLoaded; // tracks which slots have loaded models into staging
 
@@ -73,8 +93,12 @@ public unsafe partial struct CharacterBase {
     [FieldOffset(0x358)] public void* EID; // Client::System::Resource::Handle::ElementIdResourceHandle - EID file for base skeleton
 
     [FieldOffset(0x360)] public void** IMCArray; // array of Client::System::Resource::Handle::ImageChangeDataResourceHandle ptrs size = SlotCount - IMC file for model in slot
-    [FieldOffset(0x368)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> AnimationsToLoad; // Corresponds to bit 0 in AnimationLoadInProgressBits
-
+    [FieldOffset(0x368), Obsolete] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> AnimationsToLoad;
+    [FieldOffset(0x368)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentCommonAnimationsToLoad; // bt_common paps
+    [FieldOffset(0x380)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentWeaponDependentAnimationsToLoad; // bt_XXX_XXX paps
+    [FieldOffset(0x398)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentMountAnimationsToLoad; // mt_xXXXX paps
+    [FieldOffset(0x3B0)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentOrnamentAnimationsToLoad; // ot_xXXXX paps
+    [FieldOffset(0x3C8)] public int IsLoadingResidentFaceAnimations; // -1 if loading, 0 if not
     [FieldOffset(0x3D0)] public PartialAnimationPackResourceHandle* FacePapHandle; // located with ResolvePapPath(..., "resident/face") if the AnimationWorkTableResourceHandle's flags for this character type have the right bit.
     [FieldOffset(0x3D8), FixedSizeArray] internal FixedSizeArray5<SkeletonAnimationContainer> _skeletonAnimationContainers; // tentative name
 
