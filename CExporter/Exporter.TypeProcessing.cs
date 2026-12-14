@@ -11,365 +11,355 @@ using InteropGenerator.Runtime.Attributes;
 namespace CExporter;
 
 public partial class Exporter {
-    private static void ProcessType(ProcessingType type, bool quiet) {
-        var ret = PreProcessType(type, quiet);
-        switch (ret) {
-            case null:
-                return;
+    private const string ExcelSheetNamespace = "Component::Exd::Sheets::";
+    private const string StdTypePrefix = "Std";
+    private static readonly FrozenDictionary<string, string> StdNameOverrides = new Dictionary<string, string> {
+        ["std::unorderedmap"] = "std::unordered_map"
+    }.ToFrozenDictionary();
+    private static readonly string[] StdContainersHoldingPointers = ["Vector", "Span"];
+    private static readonly string[] StdTreeWrapperFieldNames = ["WithOps", "Tree"];
+
+    private static string ExcelSheetType(string sheetName, bool pointer = true) =>
+        $"{ExcelSheetNamespace}{sheetName}{(pointer ? "*" : "")}";
+
+    private static string StdMapIteratorType(Type nodePointerType) =>
+        $"std::map<{string.Join(',', nodePointerType.GetGenericArguments()[0].GetGenericArguments().Select(t => t.FixTypeName()))}>::iterator";
+
+    private static bool IsStdMapNodePointer(Type type) =>
+        type is { Namespace: ExporterStatics.StdHelperNamespacePrefix, Name: "Node*" };
+
+    private void ProcessType(ProcessingType type) {
+        switch (PreProcessType(type)) {
             case ProcessedStruct s:
-                var existingIndex = _structs.FindIndex(existing =>
-                    existing.StructTypeName == s.StructTypeName);
-                if (existingIndex < 0) {
-                    _structs.Add(s);
-                } else if (s.TemplateTypes.Length > 0 && _structs[existingIndex].TemplateTypes.Length == 0) {
-                    var nonGeneric = _structs[existingIndex];
-                    s.Fields = [.. s.Fields.Where(field =>
-                        !field.IsBase || field.FieldType != nonGeneric.StructType)];
-                    s.VirtualFunctions ??= nonGeneric.VirtualFunctions;
-                    s.VirtualFunctionSize = Math.Max(s.VirtualFunctionSize, nonGeneric.VirtualFunctionSize);
-                    s.MemberFunctions = [.. nonGeneric.MemberFunctions, .. s.MemberFunctions];
-                    var genericSelfType = $"{nonGeneric.StructTypeName}<{string.Join(", ", s.TemplateTypes)}>*";
-                    foreach (var virtualFunction in s.VirtualFunctions ?? []) {
-                        foreach (var parameter in virtualFunction.VirtualFunctionParameters ?? []) {
-                            if (parameter.FieldName == "self"
-                                && parameter.FieldType.IsPointer()
-                                && parameter.FieldType.GetPointerType() == nonGeneric.StructType)
-                                parameter.FieldTypeOverride = genericSelfType;
-                        }
-                        if ((virtualFunction.VirtualFunctionReturnType?.IsPointer() ?? false) && virtualFunction.VirtualFunctionReturnType?.GetPointerType() == nonGeneric.StructType)
-                            virtualFunction.VirtualFunctionReturnTypeOverride = genericSelfType;
-                    }
-                    foreach (var memberFunction in s.MemberFunctions) {
-                        foreach (var parameter in memberFunction.MemberFunctionParameters) {
-                            if (parameter.FieldName == "self"
-                                && parameter.FieldType.IsPointer()
-                                && parameter.FieldType.GetPointerType() == nonGeneric.StructType)
-                                parameter.FieldTypeOverride = genericSelfType;
-                        }
-                        if (memberFunction.MemberFunctionReturnType.Type.IsPointer() && memberFunction.MemberFunctionReturnType.Type.GetPointerType() == nonGeneric.StructType)
-                            memberFunction.MemberFunctionReturnType.OverrideType = genericSelfType;
-                    }
-                    _structs[existingIndex] = s;
-                }
+                AddOrMergeStruct(s);
                 break;
             case ProcessedEnum e:
-                _enums.Add(e);
+                AddEnum(e);
                 break;
         }
     }
 
-    private static (string typeOverride, Type[] typeOverrideTemplates) ProcessStdType(Type fieldType) {
-        const string basicString = "BasicString";
-        string[] pointerValuesType = ["Vector", "Span"];
+    private void AddOrMergeStruct(ProcessedStruct s) {
+        var existingIndex = FindStructIndex(s.StructTypeName);
+        if (existingIndex < 0) {
+            AddStruct(s);
+            return;
+        }
+        if (s.TemplateTypes.Length == 0 || _structs[existingIndex].TemplateTypes.Length != 0) return;
+
+        var nonGeneric = _structs[existingIndex];
+        s.Fields = [.. s.Fields.Where(field => !field.IsBase || field.FieldType != nonGeneric.StructType)];
+        s.VirtualFunctions ??= nonGeneric.VirtualFunctions;
+        s.VirtualFunctionSize = Math.Max(s.VirtualFunctionSize, nonGeneric.VirtualFunctionSize);
+        s.MemberFunctions = [.. nonGeneric.MemberFunctions, .. s.MemberFunctions];
+        var genericSelfType = $"{nonGeneric.StructTypeName}<{string.Join(", ", s.TemplateTypes)}>*";
+        foreach (var virtualFunction in s.VirtualFunctions ?? []) {
+            foreach (var parameter in virtualFunction.VirtualFunctionParameters ?? [])
+                retargetSelf(parameter);
+            if (isPointerToNonGeneric(virtualFunction.VirtualFunctionReturnType))
+                virtualFunction.VirtualFunctionReturnTypeOverride = genericSelfType;
+        }
+        foreach (var memberFunction in s.MemberFunctions) {
+            foreach (var parameter in memberFunction.MemberFunctionParameters)
+                retargetSelf(parameter);
+            if (isPointerToNonGeneric(memberFunction.MemberFunctionReturnType.Type))
+                memberFunction.MemberFunctionReturnType.OverrideType = genericSelfType;
+        }
+        _structs[existingIndex] = s;
+
+        bool isPointerToNonGeneric(Type? type) => type != null && type.IsPointer() && type.GetPointerType() == nonGeneric.StructType;
+
+        void retargetSelf(ProcessedField parameter) {
+            if (parameter.FieldName == "self" && isPointerToNonGeneric(parameter.FieldType))
+                parameter.FieldTypeOverride = genericSelfType;
+        }
+    }
+
+    private (string typeOverride, Type[] typeOverrideTemplates) ProcessStdType(Type fieldType) {
         var pointerCount = 0;
         while (fieldType.IsPointer()) {
             fieldType = fieldType.GetPointerType();
             pointerCount++;
         }
-        var readOnlyNameSpan = fieldType.Name.AsSpan()[3..];
-        Span<char> stdNameSpan = stackalloc char[readOnlyNameSpan.Length + 5];
-        stdNameSpan.Clear();
-        ExporterStatics.StdCppNamespace.AsSpan().CopyTo(stdNameSpan);
-        if (readOnlyNameSpan[^2] == '`') {
-            for (var i = 0; i < readOnlyNameSpan.Length; i++) {
-                if (readOnlyNameSpan[i] == '`') break;
-                stdNameSpan[5 + i] = char.ToLower(readOnlyNameSpan[i]);
-            }
-        } else {
-            if (readOnlyNameSpan.CompareTo(basicString.AsSpan(), StringComparison.InvariantCultureIgnoreCase) != 0) {
-                for (var i = 0; i < readOnlyNameSpan.Length; i++) {
-                    if (readOnlyNameSpan[i] == '`') break;
-                    stdNameSpan[5 + i] = char.ToLower(readOnlyNameSpan[i]);
-                }
-            } else {
-                throw new NotImplementedException("Yell at me to fix this if it happens.");
-            }
-        }
-        var generics = fieldType.GenericTypeArguments;
-        var shouldBePointer = false;
-        foreach (var pointerType in pointerValuesType) {
-            if (!readOnlyNameSpan.StartsWith(pointerType)) continue;
-            shouldBePointer = true;
-            break;
-        }
-        while (stdNameSpan[^1] == '\0') stdNameSpan = stdNameSpan[..^1];
-        if (stdNameSpan is "std::string") return ($"{stdNameSpan}", []);
-        if (stdNameSpan is "std::unorderedmap") stdNameSpan = "std::unordered_map".ToCharArray();
-        var genericsDefine = generics.Select(t => {
-            var pointerCount = 0;
-            while (t.IsPointer()) {
-                t = t.GetPointerType();
-                pointerCount++;
+        var name = fieldType.Name[StdTypePrefix.Length..];
+        if (name.Equals("BasicString", StringComparison.InvariantCultureIgnoreCase))
+            throw new NotImplementedException("A non generic StdBasicString can't be exported.");
+        var backtick = name.IndexOf('`');
+        var stdName = ExporterStatics.StdCppNamespace + (backtick < 0 ? name : name[..backtick]).ToLower();
+        // A pointer to std::string also becomes std::string.
+        if (stdName == "std::string") return (stdName, []);
+        stdName = StdNameOverrides.GetValueOrDefault(stdName, stdName);
+
+        var holdsPointers = StdContainersHoldingPointers.Any(container => name.StartsWith(container, StringComparison.Ordinal));
+        var templateArguments = fieldType.GenericTypeArguments.Select(argument => {
+            var argumentPointerCount = 0;
+            while (argument.IsPointer()) {
+                argument = argument.GetPointerType();
+                argumentPointerCount++;
             }
 
-            if (t is { Namespace: ExporterStatics.StdNamespacePrefix }) {
-                var (typeOverride, requiredTypes) = ProcessStdType(t);
-                return (typeOverride + new string('*', pointerCount), requiredTypes);
+            if (argument is { Namespace: ExporterStatics.StdNamespacePrefix }) {
+                var (typeOverride, requiredTypes) = ProcessStdType(argument);
+                return (typeOverride: typeOverride + new string('*', argumentPointerCount), requiredTypes);
             }
 
-            while (pointerCount > 0) {
-                t = t.MakePointerType();
-                pointerCount--;
-            }
-
-            return (t.FixTypeName(), [shouldBePointer ? t.MakePointerType() : t]);
-        }).Cast<(string typeOverride, Type[] typeOverrideTemplates)>().ToArray();
-        return ($"{stdNameSpan}<{string.Join(',', genericsDefine.Select(t => t.typeOverride))}>{new string('*', pointerCount)}", genericsDefine.SelectMany(t => t.typeOverrideTemplates).ToArray());
+            for (; argumentPointerCount > 0; argumentPointerCount--)
+                argument = argument.MakePointerType();
+            return (typeOverride: argument.FixTypeName(), requiredTypes: new[] { holdsPointers ? argument.MakePointerType() : argument });
+        }).ToArray();
+        return (
+            $"{stdName}<{string.Join(',', templateArguments.Select(t => t.typeOverride))}>{new string('*', pointerCount)}",
+            templateArguments.SelectMany(t => t.requiredTypes).ToArray());
     }
 
-    private static ProcessedField ProcessField(FieldInfo field, int offset) {
-        var fieldUsage = $"{field.DeclaringType!.FixTypeName()} {field.Name}";
-        field.FieldType.VerifyEnumCastSize(fieldUsage);
-        if (field.FieldType is { Namespace: ExporterStatics.StdNamespacePrefix } && !field.FieldType.IsGenericTypeParameterOrPointer()) {
-            if (!field.FieldType.Name.StartsWith("StdLinkedList") && !(field.DeclaringType?.FullName!.Contains("StdLinkedList") ?? false)){
-                var (typeOverride, typeOverrideTemplates) = ProcessStdType(field.FieldType);
-                return new ProcessedField {
-                    FieldType = field.FieldType,
-                    FieldOffset = field.GetFieldOffset() - offset,
-                    FieldName = field.Name,
-                    IsBase = field.IsDirectBase(),
-                    FieldTypeOverride = typeOverride,
-                    FieldTypeOverrideTemplates = typeOverrideTemplates,
-                    Bits = [],
-                    IsUnion = false,
-                    UnionValues = []
-                };
-            }
-            if(!(field.DeclaringType?.FullName!.Contains("StdLinkedList") ?? false)) {
-                _processType.Add(field.FieldType);
-                return new ProcessedField {
-                    FieldType = field.FieldType,
-                    FieldOffset = field.GetFieldOffset() - offset,
-                    FieldName = field.Name,
-                    IsBase = field.IsDirectBase(),
-                    FieldTypeOverride = "StdLinkedList",
-                    FieldTypeOverrideTemplates = field.FieldType.GetGenericArguments(),
-                    Bits = [],
-                    IsUnion = false,
-                    UnionValues = []
-                };
-            }
-            _processType.Add(field.FieldType);
-            return new ProcessedField {
-                FieldType = field.FieldType,
-                FieldOffset = field.GetFieldOffset() - offset,
-                FieldName = field.Name,
-                IsBase = field.IsDirectBase(),
-                FieldTypeOverride = null,
-                FieldTypeOverrideTemplates = null,
-                Bits = [],
-                IsUnion = false,
-                UnionValues = []
-            };
-        }
-        if (field.FieldType is { Namespace: "FFXIVClientStructs.STD.Helper", Name: "Node*" }) {
-            var fieldTypeOverride = $"std::map<{string.Join(',', field.FieldType.GetGenericArguments()[0].GetGenericArguments().Select(t => t.FixTypeName()))}>::iterator";
-            return new ProcessedField {
-                FieldType = field.FieldType,
-                FieldOffset = field.GetFieldOffset() - offset,
-                FieldName = field.Name,
-                IsBase = field.IsDirectBase(),
-                FieldTypeOverride = fieldTypeOverride,
-                Bits = [],
-                IsUnion = false,
-                UnionValues = []
-            };
-        }
-        if (field.FieldType.IsFunctionPointer || field.FieldType.IsUnmanagedFunctionPointer) {
-            _processType.Add(field.FieldType.GetFunctionPointerReturnType());
-            return new ProcessedFunctionField {
-                FieldType = field.FieldType,
-                FieldOffset = field.GetFieldOffset() - offset,
-                FieldName = field.Name,
-                FunctionReturnType = field.FieldType.GetFunctionPointerReturnType(),
-                FunctionParameters = field.FieldType.GetFunctionPointerParameterTypes().Select((p, i) => {
-                    p.VerifyEnumCastSize($"{fieldUsage} parameter {i + 1}");
-                    _processType.Add(p);
-                    return new ProcessedField {
-                        FieldType = p,
-                        FieldOffset = -1,
-                        FieldName = 'a' + (i + 1).ToString(),
-                        Bits = [],
-                        IsUnion = false,
-                        UnionValues = []
-                    };
-                }).ToArray(),
-                Bits = [],
-                IsUnion = false,
-                UnionValues = []
-            };
-        }
-        if (field.FieldType.IsFixedBuffer()) {
-            var arr = field.GetCustomAttributes().Where(t => t.GetType().Name.Contains("FixedSizeArrayAttribute")).ToArray();
-            var size = field.FieldType.StructLayoutAttribute!.Size;
-            if (arr.Length != 0) {
-                var type = arr[0].GetType();
-                size = (int)type.GetProperty("Count")!.GetValue(arr[0])!;
-                var elementType = type.GenericTypeArguments[0];
-                elementType.VerifyEnumCastSize(fieldUsage);
-                _processType.Add(elementType);
-                return new ProcessedFixedField {
-                    FieldType = elementType,
-                    FieldOffset = field.GetFieldOffset() - offset,
-                    FieldName = field.Name,
-                    FixedSize = size,
-                    Bits = [],
-                    IsUnion = false,
-                    UnionValues = []
-                };
-            }
-            var fixedType = field.FieldType.GetFields()[0].FieldType;
-            _processType.Add(fixedType);
-            if (fixedType.IsBaseType())
-                size /= fixedType.SizeOf();
-            var fieldOverrideType = fixedType == typeof(nint) ? field.GetCustomAttribute<CExporterExcelAttribute>()?.SheetName ?? null : null;
-            if (fieldOverrideType != null)
-                fieldOverrideType = $"Component::Exd::Sheets::{fieldOverrideType}*";
-            return new ProcessedFixedField {
-                FieldType = fixedType,
-                FieldOffset = field.GetFieldOffset() - offset,
-                FieldName = field.Name,
-                FixedSize = size,
-                FieldTypeOverride = fieldOverrideType,
-                Bits = [],
-                IsUnion = false,
-                UnionValues = []
-            };
-        }
-        if (field.FieldType.GetCustomAttribute<InlineArrayAttribute>() != null) {
-            var arrLength = field.FieldType.GetCustomAttribute<InlineArrayAttribute>()!.Length;
-            var elementType = field.FieldType.GetGenericArguments()[0];
-            elementType.VerifyEnumCastSize(fieldUsage);
-            var isString = field.GetCustomAttribute<FixedSizeArrayAttribute>()?.IsString ?? false;
-            var fieldOverrideType = elementType == typeof(nint) ? field.GetCustomAttribute<CExporterExcelAttribute>()?.SheetName ?? null : null;
-            Type[] requiredOverrideTypes = [];
-            if (fieldOverrideType != null)
-                fieldOverrideType = $"Component::Exd::Sheets::{fieldOverrideType}*";
-            if (isString && elementType == typeof(byte))
-                fieldOverrideType = "char";
-            if (elementType.IsPointer() && elementType.GetPointerType() is { Namespace: ExporterStatics.StdNamespacePrefix } || elementType is { Namespace: ExporterStatics.StdNamespacePrefix }) {
-                (fieldOverrideType, requiredOverrideTypes) = ProcessStdType(elementType);
-                foreach (var requiredType in requiredOverrideTypes) {
-                    _processType.Add(requiredType);
-                }
-            } else
-                _processType.Add(elementType);
-            return new ProcessedFixedField {
-                FieldType = elementType,
-                FieldOffset = field.GetFieldOffset() - offset,
-                FieldName = field.Name[1].ToString().ToUpper() + field.Name[2..],
-                FixedSize = arrLength,
-                FixedString = isString,
-                FieldTypeOverride = fieldOverrideType,
-                Bits = [],
-                IsUnion = false,
-                UnionValues = [],
-                FieldTypeOverrideTemplates = requiredOverrideTypes
-            };
-        }
-        if (field.GetCustomAttribute<CExporterExcelBeginAttribute>() != null) {
-            var sheetName = field.GetCustomAttribute<CExporterExcelBeginAttribute>()!.SheetName;
-            return new ProcessedField {
-                FieldType = field.FieldType,
-                FieldOffset = field.GetFieldOffset() - offset,
-                FieldName = $"{sheetName}Sheet",
-                FieldTypeOverride = $"Component::Exd::Sheets::{sheetName}",
-                Bits = [],
-                IsUnion = false,
-                UnionValues = []
-            };
-        }
-        if (field.GetCustomAttribute<CExporterExcelAttribute>() != null) {
-            var sheetName = field.GetCustomAttribute<CExporterExcelAttribute>()!.SheetName;
-            return new ProcessedField {
-                FieldType = field.FieldType,
-                FieldOffset = field.GetFieldOffset() - offset,
-                FieldName = field.Name,
-                FieldTypeOverride = $"Component::Exd::Sheets::{sheetName}*",
-                Bits = [],
-                IsUnion = false,
-                UnionValues = []
-            };
-        }
-        if (field.GetCustomAttribute<CExporterTypeForceAttribute>() is { } typeForceAttribute) {
-            return new ProcessedField {
-                FieldType = field.FieldType,
-                FieldOffset = field.GetFieldOffset() - offset,
-                FieldName = field.Name,
-                FieldTypeOverride = typeForceAttribute.TypeName,
-                FieldTypeOverrideCheck = typeForceAttribute.DontCheck,
-                Bits = [],
-                IsUnion = false,
-                UnionValues = []
-            };
-        }
-        if (field.IsBitArray()) {
-            var bitsDefinition = field.GetCustomAttributes().Where(t => t.GetType().Name.Contains("BitFieldAttribute`1")).Select(t => {
-                var attrType = t.GetType();
-                var name = (string)attrType.GetProperty("Name")!.GetValue(t)!;
-                var offset = (int)attrType.GetProperty("Index")!.GetValue(t)!;
-                var size = (int)attrType.GetProperty("Length")!.GetValue(t)!;
-                var type = attrType.GenericTypeArguments[0];
-                _processType.Add(type);
-                return new ProcessedBitField {
-                    Name = name,
-                    Offset = offset,
-                    Size = size,
-                    Type = ExporterStatics.GetBestMatchFromSize(size)
-                };
-            }).OrderBy(bit => bit.Offset).ToArray();
-            var bits = new List<ProcessedBitField>();
-            foreach (var bit in bitsDefinition) {
-                if (bits.Count == 0 && bit.Offset != 0)
-                    bits.Add(new ProcessedBitField {
-                        Name = "UnkBits0",
-                        Offset = 0,
-                        Size = bit.Offset,
-                        Type = ExporterStatics.GetBestMatchFromSize(bit.Offset)
-                    });
-                else if (bit.Offset == 0) {
-                    bits.Add(bit);
-                    continue;
-                }
-                var last = bits.Last();
-                if (last.Offset + last.Size != bit.Offset) {
-                    var newOffset = last.Offset + last.Size;
-                    var size = bit.Offset - newOffset;
+    private void QueueStdType(Type type, out string typeOverride, out Type[] requiredTypes) {
+        (typeOverride, requiredTypes) = ProcessStdType(type);
+        foreach (var requiredType in requiredTypes)
+            _processType.Add(requiredType);
+    }
 
-                    bits.Add(new ProcessedBitField {
-                        Name = $"UnkBits{newOffset}",
-                        Offset = newOffset,
-                        Size = size,
-                        Type = ExporterStatics.GetBestMatchFromSize(size)
-                    });
-                }
-                bits.Add(bit);
-            }
+    // Fields
+
+    private ProcessedField ProcessField(FieldInfo field, int offset) {
+        var fieldUsage = $"{field.DeclaringType!.FixTypeName()} {field.Name}";
+        VerifyEnumCastSize(field.FieldType, fieldUsage);
+        var fieldOffset = field.GetFieldOffset() - offset;
+        return ProcessStdField(field, fieldOffset)
+               ?? ProcessStdMapIteratorField(field, fieldOffset)
+               ?? ProcessFunctionPointerField(field, fieldOffset, fieldUsage)
+               ?? ProcessFixedBufferField(field, fieldOffset)
+               ?? ProcessInlineArrayField(field, fieldOffset, fieldUsage)
+               ?? ProcessExcelField(field, fieldOffset)
+               ?? ProcessTypeForceField(field, fieldOffset)
+               ?? ProcessBitField(field, fieldOffset)
+               ?? ProcessPlainField(field, fieldOffset);
+    }
+
+    private ProcessedField? ProcessStdField(FieldInfo field, int fieldOffset) {
+        if (field.FieldType is not { Namespace: ExporterStatics.StdNamespacePrefix } || field.FieldType.IsGenericTypeParameterOrPointer()) return null;
+        // StdLinkedList and its fields stay as they are.
+        var declaredInLinkedList = field.DeclaringType?.FullName!.Contains("StdLinkedList") ?? false;
+        if (!field.FieldType.Name.StartsWith("StdLinkedList") && !declaredInLinkedList) {
+            var (typeOverride, typeOverrideTemplates) = ProcessStdType(field.FieldType);
             return new ProcessedField {
                 FieldType = field.FieldType,
-                FieldOffset = field.GetFieldOffset() - offset,
+                FieldOffset = fieldOffset,
                 FieldName = field.Name,
                 IsBase = field.IsDirectBase(),
-                Bits = bits.ToArray(),
-                IsUnion = false,
-                UnionValues = []
+                FieldTypeOverride = typeOverride,
+                FieldTypeOverrideTemplates = typeOverrideTemplates
             };
         }
         _processType.Add(field.FieldType);
         return new ProcessedField {
             FieldType = field.FieldType,
-            FieldOffset = field.GetFieldOffset() - offset,
+            FieldOffset = fieldOffset,
             FieldName = field.Name,
             IsBase = field.IsDirectBase(),
-            // template_args only covers generic structs held by value
-            FieldTypeOverride = field.FieldType.IsPointer() ? GetGenericTypeOverride(field.FieldType) : null,
-            Bits = [],
-            IsUnion = false,
-            UnionValues = []
+            FieldTypeOverride = declaredInLinkedList ? null : "StdLinkedList",
+            FieldTypeOverrideTemplates = declaredInLinkedList ? null : field.FieldType.GetGenericArguments()
         };
     }
 
-    private static ProcessedField ProcessParameter(ParameterInfo parameter) {
+    private static ProcessedField? ProcessStdMapIteratorField(FieldInfo field, int fieldOffset) {
+        if (!IsStdMapNodePointer(field.FieldType)) return null;
+        return new ProcessedField {
+            FieldType = field.FieldType,
+            FieldOffset = fieldOffset,
+            FieldName = field.Name,
+            IsBase = field.IsDirectBase(),
+            FieldTypeOverride = StdMapIteratorType(field.FieldType)
+        };
+    }
+
+    private ProcessedField? ProcessFunctionPointerField(FieldInfo field, int fieldOffset, string fieldUsage) {
+        if (!field.FieldType.IsFunctionPointer && !field.FieldType.IsUnmanagedFunctionPointer) return null;
+        _processType.Add(field.FieldType.GetFunctionPointerReturnType());
+        return new ProcessedFunctionField {
+            FieldType = field.FieldType,
+            FieldOffset = fieldOffset,
+            FieldName = field.Name,
+            FunctionReturnType = field.FieldType.GetFunctionPointerReturnType(),
+            FunctionParameters = field.FieldType.GetFunctionPointerParameterTypes().Select((parameter, i) => {
+                VerifyEnumCastSize(parameter, $"{fieldUsage} parameter {i + 1}");
+                _processType.Add(parameter);
+                return new ProcessedField { FieldType = parameter, FieldOffset = -1, FieldName = $"a{i + 1}" };
+            }).ToArray()
+        };
+    }
+
+    private ProcessedField? ProcessFixedBufferField(FieldInfo field, int fieldOffset) {
+        if (!field.FieldType.IsFixedBuffer()) return null;
+        var size = field.FieldType.StructLayoutAttribute!.Size;
+        var elementType = field.FieldType.GetFields()[0].FieldType;
+        _processType.Add(elementType);
+        if (elementType.IsBaseType())
+            size /= elementType.SizeOf();
+        var sheetName = elementType == typeof(nint) ? field.GetCustomAttribute<CExporterExcelAttribute>()?.SheetName : null;
+        return new ProcessedFixedField {
+            FieldType = elementType,
+            FieldOffset = fieldOffset,
+            FieldName = field.Name,
+            FixedSize = size,
+            FieldTypeOverride = sheetName == null ? null : ExcelSheetType(sheetName)
+        };
+    }
+
+    private ProcessedField? ProcessInlineArrayField(FieldInfo field, int fieldOffset, string fieldUsage) {
+        if (field.FieldType.GetCustomAttribute<InlineArrayAttribute>() is not { } inlineArray) return null;
+        var elementType = field.FieldType.GetGenericArguments()[0];
+        VerifyEnumCastSize(elementType, fieldUsage);
+        var isString = field.GetCustomAttribute<FixedSizeArrayAttribute>()?.IsString ?? false;
+        var sheetName = elementType == typeof(nint) ? field.GetCustomAttribute<CExporterExcelAttribute>()?.SheetName : null;
+        var fieldOverrideType = sheetName == null ? null : ExcelSheetType(sheetName);
+        Type[] requiredOverrideTypes = [];
+        if (isString && elementType == typeof(byte))
+            fieldOverrideType = "char";
+        if (elementType.IsPointer() && elementType.GetPointerType() is { Namespace: ExporterStatics.StdNamespacePrefix } || elementType is { Namespace: ExporterStatics.StdNamespacePrefix })
+            QueueStdType(elementType, out fieldOverrideType, out requiredOverrideTypes);
+        else
+            _processType.Add(elementType);
+        return new ProcessedFixedField {
+            FieldType = elementType,
+            FieldOffset = fieldOffset,
+            // _backingField becomes BackingField.
+            FieldName = field.Name[1].ToString().ToUpper() + field.Name[2..],
+            FixedSize = inlineArray.Length,
+            FixedString = isString,
+            FieldTypeOverride = fieldOverrideType,
+            FieldTypeOverrideTemplates = requiredOverrideTypes
+        };
+    }
+
+    private static ProcessedField? ProcessExcelField(FieldInfo field, int fieldOffset) {
+        // The first field of an inline sheet row replaces the full row. Refer to ProcessFields.
+        if (field.GetCustomAttribute<CExporterExcelBeginAttribute>() is { } excelBegin) {
+            return new ProcessedField {
+                FieldType = field.FieldType,
+                FieldOffset = fieldOffset,
+                FieldName = $"{excelBegin.SheetName}Sheet",
+                FieldTypeOverride = ExcelSheetType(excelBegin.SheetName, pointer: false)
+            };
+        }
+        if (field.GetCustomAttribute<CExporterExcelAttribute>() is { } excel) {
+            return new ProcessedField {
+                FieldType = field.FieldType,
+                FieldOffset = fieldOffset,
+                FieldName = field.Name,
+                FieldTypeOverride = ExcelSheetType(excel.SheetName)
+            };
+        }
+        return null;
+    }
+
+    private static ProcessedField? ProcessTypeForceField(FieldInfo field, int fieldOffset) {
+        if (field.GetCustomAttribute<CExporterTypeForceAttribute>() is not { } typeForce) return null;
+        return new ProcessedField {
+            FieldType = field.FieldType,
+            FieldOffset = fieldOffset,
+            FieldName = field.Name,
+            FieldTypeOverride = typeForce.TypeName,
+            FieldTypeOverrideCheck = typeForce.DontCheck
+        };
+    }
+
+    private ProcessedField? ProcessBitField(FieldInfo field, int fieldOffset) {
+        var bitFields = field.GetBitFieldAttributes();
+        if (bitFields.Length == 0) return null;
+        var definedBits = bitFields.Select(attribute => {
+            var attributeType = attribute.GetType();
+            var size = (int)attributeType.GetProperty(nameof(BitFieldAttribute<byte>.Length))!.GetValue(attribute)!;
+            _processType.Add(attributeType.GenericTypeArguments[0]);
+            return new ProcessedBitField {
+                Name = (string)attributeType.GetProperty(nameof(BitFieldAttribute<byte>.Name))!.GetValue(attribute)!,
+                Offset = (int)attributeType.GetProperty(nameof(BitFieldAttribute<byte>.Index))!.GetValue(attribute)!,
+                Size = size,
+                Type = ExporterStatics.GetBestMatchFromSize(size)
+            };
+        }).OrderBy(bit => bit.Offset).ToArray();
+
+        var bits = new List<ProcessedBitField>();
+        foreach (var bit in definedBits) {
+            if (bits.Count == 0 && bit.Offset != 0)
+                bits.Add(unknownBits(0, bit.Offset));
+            else if (bit.Offset == 0) {
+                bits.Add(bit);
+                continue;
+            }
+            var last = bits[^1];
+            var gapStart = last.Offset + last.Size;
+            if (gapStart != bit.Offset)
+                bits.Add(unknownBits(gapStart, bit.Offset - gapStart));
+            bits.Add(bit);
+        }
+        return new ProcessedField {
+            FieldType = field.FieldType,
+            FieldOffset = fieldOffset,
+            FieldName = field.Name,
+            IsBase = field.IsDirectBase(),
+            Bits = [.. bits]
+        };
+
+        static ProcessedBitField unknownBits(int offset, int size) => new() {
+            Name = $"UnkBits{offset}",
+            Offset = offset,
+            Size = size,
+            Type = ExporterStatics.GetBestMatchFromSize(size)
+        };
+    }
+
+    private ProcessedField ProcessPlainField(FieldInfo field, int fieldOffset) {
+        _processType.Add(field.FieldType);
+        return new ProcessedField {
+            FieldType = field.FieldType,
+            FieldOffset = fieldOffset,
+            FieldName = field.Name,
+            IsBase = field.IsDirectBase(),
+            // template_args only covers generic structs held by value
+            FieldTypeOverride = field.FieldType.IsPointer() ? GetGenericTypeOverride(field.FieldType) : null
+        };
+    }
+
+    public ProcessedField[] ProcessFields(FieldInfo[] fields) {
+        var fieldsToProcess = fields.Where(isExportedField).ToArray();
+        while (fieldsToProcess is [var wrapper] && StdTreeWrapperFieldNames.Contains(wrapper.Name)) {
+            fieldsToProcess = wrapper.FieldType.GetFields(ExporterStatics.BindingFlags).Where(isExportedField).ToArray();
+        }
+
+        // The [start, end) index ranges of fieldsToProcess to export.
+        var ranges = new List<(int Start, int End)>();
+        var isExcel = false;
+        var currentField = 0;
+        for (var i = 0; i < fieldsToProcess.Length; i++) {
+            var field = fieldsToProcess[i];
+            if (field.FieldType.ContainsGenericParameters && !field.FieldType.IsGenericTypeParameterOrPointer()) continue;
+            if (field.GetCustomAttribute<CExporterForceAttribute>() != null)
+                _processType.Add(field.FieldType);
+            if (field.GetCustomAttribute<CExporterExcelBeginAttribute>() != null) {
+                isExcel = true;
+                ranges.Add((currentField, i + 1));
+                continue;
+            }
+            if (field.GetCustomAttribute<CExporterExcelEndAttribute>() != null) {
+                if (isExcel)
+                    currentField = i + 1;
+                isExcel = false;
+            }
+        }
+        if (ranges.Count == 0) return fieldsToProcess.Select(f => ProcessField(f, 0)).ToArray();
+        ranges.Add((currentField, fieldsToProcess.Length));
+        return ranges.SelectMany(range => fieldsToProcess[range.Start..range.End].Select(f => ProcessField(f, 0))).ToArray();
+
+        static bool isExportedField(FieldInfo field) =>
+            !ExporterStatics.IgnoredTypeNames.Contains(field.Name)
+            && field.GetCustomAttribute<ObsoleteAttribute>() == null
+            && field.GetCustomAttribute<CExporterIgnoreAttribute>() == null
+            && field.GetCustomAttribute<CExporterUnionAttribute>() == null;
+    }
+
+    // Parameters and return types
+
+    private ProcessedField ProcessParameter(ParameterInfo parameter) {
         return ProcessParameter(
             parameter.ParameterType,
             parameter.Name!,
@@ -378,7 +368,7 @@ public partial class Exporter {
             parameter.GetCustomAttribute<CExporterTypeForceAttribute>());
     }
 
-    private static ProcessedField ProcessVirtualParameter(Type parameter, int i, ParameterInfo[]? parameters, string functionUsage) {
+    private ProcessedField ProcessVirtualParameter(Type parameter, int i, ParameterInfo[]? parameters, string functionUsage) {
         var parameterInfo = i == 0 ? null : parameters?[i - 1];
         var name = i == 0 ? "self" : parameterInfo?.Name ?? $"a{i + 1}";
         return ProcessParameter(
@@ -389,9 +379,65 @@ public partial class Exporter {
             parameterInfo?.GetCustomAttribute<CExporterTypeForceAttribute>());
     }
 
+    private ProcessedField ProcessParameter(
+        Type parameterType,
+        string parameterName,
+        string functionUsage,
+        CExporterExcelAttribute? excelAttribute,
+        CExporterTypeForceAttribute? typeForceAttribute) {
+        VerifyEnumCastSize(parameterType, $"{functionUsage} parameter {parameterName}");
+        string? typeOverride;
+        Type[]? typeOverrideTemplates = null;
+
+        if (parameterType is { Namespace: ExporterStatics.StdNamespacePrefix }) {
+            (typeOverride, typeOverrideTemplates) = ProcessStdType(parameterType);
+        } else if (IsStdMapNodePointer(parameterType)) {
+            typeOverride = StdMapIteratorType(parameterType);
+        } else if (excelAttribute != null) {
+            typeOverride = ExcelSheetType(excelAttribute.SheetName);
+        } else if (typeForceAttribute != null) {
+            typeOverride = typeForceAttribute.TypeName;
+        } else {
+            typeOverride = GetGenericTypeOverride(parameterType);
+            _processType.Add(parameterType);
+        }
+
+        return new ProcessedField {
+            FieldType = parameterType,
+            FieldOffset = -1,
+            FieldName = parameterName,
+            FieldTypeOverride = typeOverride,
+            FieldTypeOverrideTemplates = typeOverrideTemplates
+        };
+    }
+
+    private ProcessedMemberFunctionReturn ProcessReturnType(MethodInfo method, bool functionPointerAsInt64) {
+        var returnType = method.ReturnType;
+        string? overrideType = functionPointerAsInt64 && returnType.IsFunctionPointer ? "__int64" : null;
+        var pointerCount = 0;
+        var elementType = returnType;
+        while (elementType.IsPointer()) {
+            pointerCount++;
+            elementType = elementType.GetPointerType();
+        }
+        if (elementType is { Namespace: ExporterStatics.StdNamespacePrefix }) {
+            QueueStdType(elementType, out var stdType, out _);
+            overrideType = stdType + new string('*', pointerCount);
+        } else {
+            overrideType ??= GetGenericTypeOverride(returnType);
+        }
+
+        var processedReturn = new ProcessedMemberFunctionReturn(returnType, overrideType);
+        if (method.GetCustomAttribute<CExporterExcelAttribute>() is { } excelAttribute)
+            processedReturn.OverrideType = ExcelSheetType(excelAttribute.SheetName);
+        else
+            _processType.Add(returnType);
+        return processedReturn;
+    }
+
     /// <summary>
     /// Builds the type name with its generic arguments for constructed non std generic structs (ex. hkArray&lt;hkQsTransformf&gt;*).
-    /// <see cref="Extensions.FixTypeName"/> drops the arguments as fields export them separately through template_args.
+    /// <see cref="TypeExtensions.FixTypeName"/> drops the arguments as fields export them separately through template_args.
     /// </summary>
     private static string? GetGenericTypeOverride(Type type) {
         if (type.IsFunctionPointer || type.IsUnmanagedFunctionPointer) return null;
@@ -407,310 +453,210 @@ public partial class Exporter {
         return $"{type.FixTypeName()}<{string.Join(',', arguments)}>{new string('*', pointerCount)}";
     }
 
-    private static ProcessedField ProcessParameter(
-        Type parameterType,
-        string parameterName,
-        string functionUsage,
-        CExporterExcelAttribute? excelAttribute,
-        CExporterTypeForceAttribute? typeForceAttribute) {
-        parameterType.VerifyEnumCastSize($"{functionUsage} parameter {parameterName}");
-        string? typeOverride = null;
-        Type[]? typeOverrideTemplates = null;
+    // Types
 
-        if (parameterType is { Namespace: ExporterStatics.StdNamespacePrefix }) {
-            (typeOverride, typeOverrideTemplates) = ProcessStdType(parameterType);
-        } else if (parameterType is { Namespace: "FFXIVClientStructs.STD.Helper", Name: "Node*" }) {
-            typeOverride = $"std::map<{string.Join(',', parameterType.GetGenericArguments()[0].GetGenericArguments().Select(t => t.FixTypeName()))}>::iterator";
-        } else if (excelAttribute != null) {
-            typeOverride = $"Component::Exd::Sheets::{excelAttribute.SheetName}*";
-        } else if (typeForceAttribute != null) {
-            typeOverride = typeForceAttribute.TypeName;
-        } else {
-            typeOverride = GetGenericTypeOverride(parameterType);
-            _processType.Add(parameterType);
-        }
-
-        return new ProcessedField {
-            FieldType = parameterType,
-            FieldOffset = -1,
-            FieldName = parameterName,
-            FieldTypeOverride = typeOverride,
-            FieldTypeOverrideTemplates = typeOverrideTemplates,
-            Bits = [],
-            IsUnion = false,
-            UnionValues = []
-        };
-    }
-
-    private static object? PreProcessType(ProcessingType processingType, bool quiet) {
+    private object? PreProcessType(ProcessingType processingType) {
         var (type, overrideType) = processingType;
         if (type.IsFixedBuffer() || type.IsBaseType() || type.IsGenericTypeParameterOrPointer()) return null;
         while (type.IsPointer) type = type.GetElementType()!;
         while (type.IsGenericPointer()) type = type.GenericTypeArguments[0];
 
-        if (type.IsEnumCast()) {
-            if (_enums.Any(t => t.EnumType == type)) return null;
-            var enumType = type.GenericTypeArguments[0];
-            var backingType = type.GenericTypeArguments[1];
-            var processedEnum = new ProcessedEnum {
-                EnumType = type,
-                EnumName = type.GetEnumCastName(),
-                EnumNamespace = type.GetEnumCastNamespace(),
-                IsFlags = enumType.GetCustomAttribute<FlagsAttribute>() != null,
-                EnumValues = enumType.GetFields().Where(t => t.GetCustomAttribute<ObsoleteAttribute>() == null && t.FieldType == enumType && backingType.FitsInBackingType(t.GetRawConstantValue()!)).ToDictionary(f => f.Name, f => f.GetRawConstantValue()!.ToString()!)
-            };
-
-            if (!quiet) Console.WriteLine($"Processed {processedEnum.EnumNamespace.Replace(".", "::")}::{processedEnum.EnumName} with {processedEnum.EnumValues.Count} fields");
-            return processedEnum;
-        } else if (type.IsEnum) {
-            if (_enums.Any(t => t.EnumType == type)) return null;
-            var processedEnum = new ProcessedEnum {
-                EnumType = type,
-                EnumName = type.Name,
-                EnumNamespace = type.GetNamespace(),
-                IsFlags = type.GetCustomAttribute<FlagsAttribute>() != null,
-                EnumValues = type.GetFields().Where(t => t.GetCustomAttribute<ObsoleteAttribute>() == null && t.FieldType == type).ToDictionary(f => f.Name, f => f.GetRawConstantValue()!.ToString()!)
-            };
-
-            if (!quiet) Console.WriteLine($"Processed {processedEnum.EnumNamespace.Replace(".", "::")}::{processedEnum.EnumName} with {processedEnum.EnumValues.Count} fields");
-            return processedEnum;
-        } else if (type.IsStruct()) {
-            while (type.IsPointer) type = type.GetElementType()!;
-            while (type.IsGenericPointer()) type = type.GenericTypeArguments[0];
-            if (type.IsFunctionPointer || type.IsUnmanagedFunctionPointer) {
-                foreach (var functionPointerParameterType in type.GetFunctionPointerParameterTypes()) {
-                    ProcessType(functionPointerParameterType, quiet);
-                    type = type.GetFunctionPointerReturnType();
-                }
-            }
-            if (!type.IsStruct() || type.IsEnum) return null;
-            var size = type.SizeOf();
-            if (type.Name.Contains('`')) {
-                type = type.GetGenericTypeDefinition();
-            }
-            var typeName = type.FixTypeName();
-            var existingIndex = _structs.FindIndex(existing =>
-                existing.StructTypeName == typeName);
-            var templateTypes = type.IsGenericTypeDefinition
-                && !type.GetGenericArguments().GenericSequenceEqual(type.DeclaringType?.GetGenericArguments() ?? [])
-                    ? type.GetGenericArguments().Select(t => t.Name).ToArray()
-                    : [];
-            if (existingIndex >= 0 && (templateTypes.Length == 0 || _structs[existingIndex].TemplateTypes.Length > 0))
-                return null;
-            if (overrideType?.IsInStructList(_structs) ?? false) return null;
-            var vtable = type.GetField("VirtualTable", ExporterStatics.BindingFlags)?.FieldType;
-            var vtableSize = 0;
-            ProcessedVirtualFunction[]? virtualFunctions = null;
-            if (vtable != null) {
-                vtable = vtable.GetElementType()!;
-                var memberFunctions = type.GetMethods(ExporterStatics.BindingFlags).Select(t => Tuple.Create(t.Name, t.GetParameters(), t.ReturnType)).ToArray();
-                virtualFunctions = vtable.GetFields(ExporterStatics.BindingFlags).Where(t => t.GetCustomAttribute<ObsoleteAttribute>() == null && t.GetCustomAttribute<CExporterIgnoreAttribute>() == null).Select(f => {
-                    var parameterTypes = f.FieldType.GetFunctionPointerParameterTypes();
-                    var memberFunction = memberFunctions.FirstOrDefault(t => t.Item1 == f.Name && t.Item2.Length == parameterTypes.Length - 1);
-                    var returnType = f.FieldType.GetFunctionPointerReturnType();
-                    string? returnTypeOverride = null;
-                    Type[] requiredTypes = [];
-                    if (returnType is { Namespace: ExporterStatics.StdNamespacePrefix })
-                        (returnTypeOverride, requiredTypes) = ProcessStdType(returnType);
-                    if (memberFunction?.Item3 != returnType) memberFunction = null;
-                    if (returnTypeOverride != null) {
-                        foreach (var requiredType in requiredTypes) {
-                            _processType.Add(requiredType);
-                        }
-                    } else
-                        _processType.Add(f.FieldType.GetFunctionPointerReturnType());
-                    return new ProcessedVirtualFunction {
-                        VirtualFunctionName = f.Name.GetCorrectedName(),
-                        Offset = f.GetFieldOffset(),
-                        VirtualFunctionReturnType = f.FieldType.GetFunctionPointerReturnType(),
-                        VirtualFunctionParameters = parameterTypes.Select((p, i) => ProcessVirtualParameter(p, i, memberFunction?.Item2, $"{typeName}::{f.Name}")).ToArray(),
-                        VirtualFunctionReturnTypeOverride = returnTypeOverride
-                    };
-                }).ToArray();
-                vtableSize = vtable.StructLayoutAttribute?.Size ?? vtableSize;
-            }
-
-            var memberFunctionClass = type.GetMember("MemberFunctionPointers", ExporterStatics.BindingFlags).FirstOrDefault()?.DeclaringType;
-            ProcessedMemberFunction[] memberFunctionsArray = [];
-            if (memberFunctionClass != null) {
-                var memberFunctions = memberFunctionClass.GetMethods(ExporterStatics.BindingFlags).Where(t => t.GetCustomAttribute<ObsoleteAttribute>() == null && t.GetCustomAttribute<CExporterIgnoreAttribute>() == null).ToArray();
-                foreach (var memberFunction in memberFunctions) {
-                    var memberFunctionAddress = memberFunction.GetCustomAttribute<MemberFunctionAttribute>();
-                    if (memberFunctionAddress == null) continue;
-                    var memberFunctionParameters = memberFunction.GetParameters();
-                    string? memberFunctionOverrideType = null;
-                    if (memberFunction.ReturnType.IsFunctionPointer) {
-                        memberFunctionOverrideType = "__int64";
-                    }
-                    var returnType = memberFunction.ReturnType;
-                    var pointerCount = 0;
-                    while (returnType.IsPointer()) {
-                        pointerCount++;
-                        returnType = returnType.GetPointerType();
-                    }
-                    if (returnType is { Namespace: ExporterStatics.StdNamespacePrefix }) {
-                        (memberFunctionOverrideType, var requiredTypes) = ProcessStdType(returnType);
-                        foreach (var requiredType in requiredTypes) {
-                            _processType.Add(requiredType);
-                        }
-                        memberFunctionOverrideType += new string('*', pointerCount);
-                    } else {
-                        memberFunctionOverrideType ??= GetGenericTypeOverride(memberFunction.ReturnType);
-                    }
-                    var memberFunctionReturnType = new ProcessedMemberFunctionReturn(memberFunction.ReturnType, memberFunctionOverrideType);
-                    if (memberFunction.GetCustomAttribute<CExporterExcelAttribute>() is not { } excelAttribute)
-                        _processType.Add(memberFunctionReturnType.Type);
-                    else
-                        memberFunctionReturnType.OverrideType = $"Component::Exd::Sheets::{excelAttribute.SheetName}*";
-                    memberFunctionsArray =
-                    [
-                        .. memberFunctionsArray,
-                        new ProcessedMemberFunction {
-                            MemberFunctionSignature = memberFunctionAddress!.Signature,
-                            MemberFunctionName = memberFunction.Name.GetCorrectedName(),
-                            MemberFunctionReturnType = memberFunctionReturnType,
-                            MemberFunctionParameters = [
-                                new ProcessedField {
-                                    FieldTypeOverride = memberFunctionClass.FixTypeName() + "*",
-                                    FieldType = memberFunctionClass,
-                                    FieldOffset = -1,
-                                    FieldName = "self",
-                                    Bits = [],
-                                    IsUnion = false,
-                                    UnionValues = []
-                                },
-                                .. memberFunctionParameters.Select(ProcessParameter).ToArray()]
-                        },
-                    ];
-                }
-            }
-
-            var fields = type.GetFields(ExporterStatics.BindingFlags).Where(t => !type.IsInheritance(t)).ToArray();
-            var unionInfoFields = fields.Where(t => t.GetCustomAttribute<ObsoleteAttribute>() == null && t.GetCustomAttribute<CExporterIgnoreAttribute>() == null && t.GetCustomAttribute<CExporterUnionAttribute>() != null)
-                .GroupBy(t => t.GetCustomAttribute<CExporterUnionAttribute>()!.Union)
-                .ToFrozenDictionary(t => t.Key, t => t.GroupBy(k => k.GetCustomAttribute<CExporterUnionAttribute>()!.Struct).OrderBy(k => k.Key).ToFrozenDictionary(k => k.Key, k => k.ToArray()));
-
-            var nestedTypes = ((TypeInfo)type).DeclaredNestedTypes.Where(t => !ExporterStatics.IgnoredTypeNames.Contains(t.Name) && !t.Name.EndsWith("VirtualTable", StringComparison.Ordinal) && t.GetCustomAttribute<ObsoleteAttribute>() == null && t.GetCustomAttribute<CExporterIgnoreAttribute>() == null).ToArray();
-
-            var processedStruct = new ProcessedStruct {
-                StructType = type,
-                IsUnion = type.GetCustomAttribute<CExporterStructUnionAttribute>() != null,
-                StructName = type.Name.IndexOf('`') != -1 ? type.Name[..type.Name.IndexOf('`')] : type.Name,
-                StructNamespace = type.GetNamespace(),
-                StructSize = size,
-                VirtualFunctionSize = vtableSize,
-                Fields = ProcessFields(fields),
-                VirtualFunctions = virtualFunctions,
-                MemberFunctions = memberFunctionsArray,
-                StructTypeOverride = overrideType,
-                TemplateTypes = templateTypes,
-                InlineStructs = nestedTypes.Where(t => t.IsStruct()).Select(t => (ProcessedStruct?)PreProcessType(t, quiet)).Where(t => t != null).ToArray()!,
-                InlineEnums = nestedTypes.Where(t => t.IsEnum).Select(t => (ProcessedEnum?)PreProcessType(t, quiet)).Where(t => t != null).ToArray()!,
-                IsSequential = type.StructLayoutAttribute?.Value == LayoutKind.Sequential,
-                StaticMemberFunctions = null,
-                StaticMembers = null,
-            };
-
-            foreach (var (fieldName, unionInfos) in unionInfoFields) {
-                var processedUnionStructFields = new List<ProcessedFieldUnion>();
-                FieldInfo[] unionFields;
-                if (unionInfos.Count > 1) {
-                    foreach (var unionStructName in unionInfos.Keys.Where(t => t != "")) {
-                        unionFields = unionInfos[unionStructName];
-                        var offsetStart = unionFields[0].GetCustomAttribute<FieldOffsetAttribute>()!.Value;
-                        var unionStructType = $"{type.GetNamespace().Replace(".", "::")}::{type.Name}_union_{unionStructName}";
-                        _structs.Add(new ProcessedStruct {
-                            MemberFunctions = [],
-                            StructName = $"{type.Name}_union_{unionStructName}",
-                            StructNamespace = type.GetNamespace(),
-                            StructSize = unionInfos[""][0].FieldType.SizeOf(),
-                            StructType = type,
-                            TemplateTypes = [],
-                            VirtualFunctionSize = 0,
-                            StructTypeOverride = unionStructType,
-                            Fields = unionFields.Select(t => ProcessField(t, offsetStart)).ToArray(),
-                            IsUnion = false,
-                            InlineStructs = null,
-                            InlineEnums = null,
-                            IsSequential = false,
-                            StaticMemberFunctions = null,
-                            StaticMembers = null,
-                            VirtualFunctions = null,
-                        });
-                        processedUnionStructFields.Add(new ProcessedFieldUnion {
-                            FieldType = unionFields[0].FieldType,
-                            FieldName = unionStructName,
-                            FieldTypeOverride = unionStructType
-                        });
-                    }
-                }
-
-                unionFields = unionInfos[""];
-
-                var unionValues = unionFields.Select(unionField => {
-                    unionField.FieldType.VerifyEnumCastSize($"{typeName} {unionField.Name}");
-                    (string? typeOverride, Type[] typeOverrideTemplates) = (null, []);
-                    if (unionField.FieldType is { Namespace: ExporterStatics.StdNamespacePrefix }) {
-                        (typeOverride, typeOverrideTemplates) = ProcessStdType(unionField.FieldType);
-                        foreach (var requiredType in typeOverrideTemplates) {
-                            _processType.Add(requiredType);
-                        }
-                    } else
-                        _processType.Add(unionField.FieldType);
-
-                    return (new ProcessedFieldUnion {
-                        FieldName = unionField.Name,
-                        FieldType = unionField.FieldType,
-                        FieldTypeOverride = typeOverride,
-                        FieldTypeOverrideTemplates = typeOverrideTemplates
-                    }, typeOverrideTemplates);
-                }).ToArray();
-
-                processedStruct.Fields = [..processedStruct.Fields, new ProcessedField {
-                    Bits = [],
-                    FieldName = fieldName,
-                    FieldOffset = unionFields[0].GetCustomAttribute<FieldOffsetAttribute>()!.Value,
-                    FieldType = unionFields[0].FieldType,
-                    IsUnion = true,
-                    UnionValues = unionValues.Select(t => t.Item1).Concat(processedUnionStructFields).ToArray(),
-                    FieldTypeOverrideTemplates = unionValues.SelectMany(t => t.typeOverrideTemplates).ToArray()
-                }];
-            }
-
-            if (!quiet) Console.WriteLine($"Processed {processedStruct.StructTypeName} with {processedStruct.Fields.Length + (processedStruct.VirtualFunctions?.Length ?? 0) + processedStruct.MemberFunctions.Length} fields and methods");
-            return processedStruct;
-        }
+        if (type.IsEnumCast() || type.IsEnum) return ProcessEnum(type);
+        if (type.IsStruct()) return ProcessStruct(type, overrideType);
         return null;
     }
 
-    public static ProcessedField[] ProcessFields(FieldInfo[] fields) {
-        FieldInfo[] fieldsToProcess = fields.Where(t => !ExporterStatics.IgnoredTypeNames.Contains(t.Name) && t.GetCustomAttribute<ObsoleteAttribute>() == null && t.GetCustomAttribute<CExporterIgnoreAttribute>() == null && t.GetCustomAttribute<CExporterUnionAttribute>() == null).ToArray();
-        int[][] fieldsToUse = [];
-        bool isExcel = false;
-        int currentField = 0;
-        while (fieldsToProcess is [{ Name: "WithOps" }] or [{ Name: "Tree" }]) {
-            fieldsToProcess = fieldsToProcess[0].FieldType.GetFields(ExporterStatics.BindingFlags).Where(t => !ExporterStatics.IgnoredTypeNames.Contains(t.Name) && t.GetCustomAttribute<ObsoleteAttribute>() == null && t.GetCustomAttribute<CExporterIgnoreAttribute>() == null && t.GetCustomAttribute<CExporterUnionAttribute>() == null).ToArray();
-        }
-        for (var i = 0; i < fieldsToProcess.Length; i++) {
-            var field = fieldsToProcess[i];
-            if (field.FieldType.ContainsGenericParameters && !field.FieldType.IsGenericTypeParameterOrPointer()) continue;
-            if (field.GetCustomAttribute<CExporterForceAttribute>() != null)
-                _processType.Add(field.FieldType);
-            if (field.GetCustomAttribute<CExporterExcelBeginAttribute>() != null) {
-                isExcel = true;
-                fieldsToUse = [.. fieldsToUse, [currentField, i + 1]];
-                continue;
-            }
-            if (field.GetCustomAttribute<CExporterExcelEndAttribute>() != null) {
-                if (isExcel)
-                    currentField = i + 1;
+    private ProcessedEnum? ProcessEnum(Type type) {
+        if (_enumTypes.Contains(type)) return null;
+        var isEnumCast = type.IsEnumCast();
+        var enumType = isEnumCast ? type.GenericTypeArguments[0] : type;
+        var backingType = isEnumCast ? type.GenericTypeArguments[1] : null;
+        var processedEnum = new ProcessedEnum {
+            EnumType = type,
+            EnumName = isEnumCast ? type.GetEnumCastName() : type.Name,
+            EnumNamespace = isEnumCast ? type.GetEnumCastNamespace() : type.GetNamespace(),
+            IsFlags = enumType.GetCustomAttribute<FlagsAttribute>() != null,
+            // An EnumCast does not include the values that the backing type cannot hold.
+            EnumValues = enumType.GetFields()
+                .Where(f => f.GetCustomAttribute<ObsoleteAttribute>() == null && f.FieldType == enumType && (backingType == null || backingType.FitsInBackingType(f.GetRawConstantValue()!)))
+                .ToDictionary(f => f.Name, f => f.GetRawConstantValue()!.ToString()!)
+        };
 
-                isExcel = false;
-                continue;
+        _log.Info($"Processed {processedEnum.EnumNamespace.Replace(".", "::")}::{processedEnum.EnumName} with {processedEnum.EnumValues.Count} fields");
+        return processedEnum;
+    }
+
+    private ProcessedStruct? ProcessStruct(Type type, string? overrideType) {
+        var size = type.SizeOf();
+        if (type.Name.Contains('`')) {
+            type = type.GetGenericTypeDefinition();
+        }
+        var typeName = type.FixTypeName();
+        var existingIndex = FindStructIndex(typeName);
+        // The generic parameters of the declaring type are not template types of the nested type.
+        var templateTypes = type.IsGenericTypeDefinition
+            && !type.GetGenericArguments().GenericSequenceEqual(type.DeclaringType?.GetGenericArguments() ?? [])
+                ? type.GetGenericArguments().Select(t => t.Name).ToArray()
+                : [];
+        // A generic definition of an existing non-generic struct continues. Refer to AddOrMergeStruct.
+        if (existingIndex >= 0 && (templateTypes.Length == 0 || _structs[existingIndex].TemplateTypes.Length > 0))
+            return null;
+        if (overrideType != null && FindStructIndex(overrideType) >= 0) return null;
+
+        // Do not change the order of these steps. It sets the order of the enums in the YAML.
+        var virtualFunctions = ProcessVirtualFunctions(type, typeName, out var vtableSize);
+        var memberFunctions = ProcessMemberFunctions(type);
+
+        var fields = type.GetFields(ExporterStatics.BindingFlags).Where(t => !type.IsInheritance(t)).ToArray();
+        // Union name -> (struct name -> fields). The struct name "" holds the direct members of the union.
+        var unionInfoFields = fields.Where(t => t.GetCustomAttribute<ObsoleteAttribute>() == null && t.GetCustomAttribute<CExporterIgnoreAttribute>() == null && t.GetCustomAttribute<CExporterUnionAttribute>() != null)
+            .GroupBy(t => t.GetCustomAttribute<CExporterUnionAttribute>()!.Union)
+            .ToFrozenDictionary(t => t.Key, t => t.GroupBy(k => k.GetCustomAttribute<CExporterUnionAttribute>()!.Struct).OrderBy(k => k.Key).ToFrozenDictionary(k => k.Key, k => k.ToArray()));
+
+        var nestedTypes = ((TypeInfo)type).DeclaredNestedTypes.Where(t => !ExporterStatics.IgnoredTypeNames.Contains(t.Name) && !t.Name.EndsWith("VirtualTable", StringComparison.Ordinal) && t.GetCustomAttribute<ObsoleteAttribute>() == null && t.GetCustomAttribute<CExporterIgnoreAttribute>() == null).ToArray();
+
+        var processedFields = ProcessFields(fields);
+        var inlineStructs = nestedTypes.Where(t => t.IsStruct()).Select(t => (ProcessedStruct?)PreProcessType(t)).OfType<ProcessedStruct>().ToArray();
+        var inlineEnums = nestedTypes.Where(t => t.IsEnum).Select(t => (ProcessedEnum?)PreProcessType(t)).OfType<ProcessedEnum>().ToArray();
+        var processedStruct = new ProcessedStruct {
+            StructType = type,
+            IsUnion = type.GetCustomAttribute<CExporterStructUnionAttribute>() != null,
+            StructName = type.Name.IndexOf('`') != -1 ? type.Name[..type.Name.IndexOf('`')] : type.Name,
+            StructNamespace = type.GetNamespace(),
+            StructSize = size,
+            VirtualFunctionSize = vtableSize,
+            Fields = processedFields,
+            VirtualFunctions = virtualFunctions,
+            MemberFunctions = memberFunctions,
+            StructTypeOverride = overrideType,
+            TemplateTypes = templateTypes,
+            InlineStructs = inlineStructs,
+            InlineEnums = inlineEnums,
+            IsSequential = type.StructLayoutAttribute?.Value == LayoutKind.Sequential,
+            StaticMemberFunctions = null,
+            StaticMembers = null,
+        };
+
+        foreach (var (unionName, unionInfos) in unionInfoFields)
+            AddUnionField(processedStruct, type, typeName, unionName, unionInfos);
+
+        _log.Info($"Processed {processedStruct.StructTypeName} with {processedStruct.Fields.Length + (processedStruct.VirtualFunctions?.Length ?? 0) + processedStruct.MemberFunctions.Length} fields and methods");
+        return processedStruct;
+    }
+
+    private ProcessedVirtualFunction[]? ProcessVirtualFunctions(Type type, string typeName, out int vtableSize) {
+        vtableSize = 0;
+        var vtable = type.GetField("VirtualTable", ExporterStatics.BindingFlags)?.FieldType;
+        if (vtable == null) return null;
+        vtable = vtable.GetElementType()!;
+        // The parameter names come from these methods.
+        var methods = type.GetMethods(ExporterStatics.BindingFlags).Select(t => (t.Name, Parameters: t.GetParameters(), t.ReturnType)).ToArray();
+        var virtualFunctions = vtable.GetFields(ExporterStatics.BindingFlags).Where(t => t.GetCustomAttribute<ObsoleteAttribute>() == null && t.GetCustomAttribute<CExporterIgnoreAttribute>() == null).Select(f => {
+            var parameterTypes = f.FieldType.GetFunctionPointerParameterTypes();
+            var returnType = f.FieldType.GetFunctionPointerReturnType();
+            var method = methods.FirstOrDefault(t => t.Name == f.Name && t.Parameters.Length == parameterTypes.Length - 1);
+            var methodParameters = method.Name != null && method.ReturnType == returnType ? method.Parameters : null;
+            string? returnTypeOverride = null;
+            if (returnType is { Namespace: ExporterStatics.StdNamespacePrefix })
+                QueueStdType(returnType, out returnTypeOverride, out _);
+            else
+                _processType.Add(returnType);
+            return new ProcessedVirtualFunction {
+                VirtualFunctionName = f.Name.GetCorrectedName(),
+                Offset = f.GetFieldOffset(),
+                VirtualFunctionReturnType = returnType,
+                VirtualFunctionParameters = parameterTypes.Select((p, i) => ProcessVirtualParameter(p, i, methodParameters, $"{typeName}::{f.Name}")).ToArray(),
+                VirtualFunctionReturnTypeOverride = returnTypeOverride
+            };
+        }).ToArray();
+        vtableSize = vtable.StructLayoutAttribute?.Size ?? vtableSize;
+        return virtualFunctions;
+    }
+
+    private ProcessedMemberFunction[] ProcessMemberFunctions(Type type) {
+        // The generated MemberFunctionPointers struct is in the type that declares the functions.
+        var memberFunctionClass = type.GetMember("MemberFunctionPointers", ExporterStatics.BindingFlags).FirstOrDefault()?.DeclaringType;
+        if (memberFunctionClass == null) return [];
+        var memberFunctions = new List<ProcessedMemberFunction>();
+        foreach (var method in memberFunctionClass.GetMethods(ExporterStatics.BindingFlags).Where(t => t.GetCustomAttribute<ObsoleteAttribute>() == null && t.GetCustomAttribute<CExporterIgnoreAttribute>() == null)) {
+            var memberFunctionAddress = method.GetCustomAttribute<MemberFunctionAttribute>();
+            if (memberFunctionAddress == null) continue;
+            var returnType = ProcessReturnType(method, functionPointerAsInt64: true);
+            memberFunctions.Add(new ProcessedMemberFunction {
+                MemberFunctionSignature = memberFunctionAddress.Signature,
+                MemberFunctionName = method.Name.GetCorrectedName(),
+                MemberFunctionReturnType = returnType,
+                MemberFunctionParameters = [
+                    new ProcessedField {
+                        FieldTypeOverride = memberFunctionClass.FixTypeName() + "*",
+                        FieldType = memberFunctionClass,
+                        FieldOffset = -1,
+                        FieldName = "self"
+                    },
+                    .. method.GetParameters().Select(ProcessParameter)]
+            });
+        }
+        return [.. memberFunctions];
+    }
+
+    private void AddUnionField(ProcessedStruct processedStruct, Type type, string typeName, string unionName, FrozenDictionary<string, FieldInfo[]> unionInfos) {
+        var unionStructMembers = new List<ProcessedFieldUnion>();
+        if (unionInfos.Count > 1) {
+            foreach (var unionStructName in unionInfos.Keys.Where(t => t != "")) {
+                var structFields = unionInfos[unionStructName];
+                var offsetStart = structFields[0].GetCustomAttribute<FieldOffsetAttribute>()!.Value;
+                var unionStructType = $"{type.GetNamespace().Replace(".", "::")}::{type.Name}_union_{unionStructName}";
+                AddStruct(new ProcessedStruct {
+                    MemberFunctions = [],
+                    StructName = $"{type.Name}_union_{unionStructName}",
+                    StructNamespace = type.GetNamespace(),
+                    StructSize = unionInfos[""][0].FieldType.SizeOf(),
+                    StructType = type,
+                    TemplateTypes = [],
+                    VirtualFunctionSize = 0,
+                    StructTypeOverride = unionStructType,
+                    Fields = structFields.Select(t => ProcessField(t, offsetStart)).ToArray(),
+                    IsUnion = false,
+                    InlineStructs = null,
+                    InlineEnums = null,
+                    IsSequential = false,
+                    StaticMemberFunctions = null,
+                    StaticMembers = null,
+                    VirtualFunctions = null,
+                    IsUnionHelper = true,
+                });
+                unionStructMembers.Add(new ProcessedFieldUnion {
+                    FieldType = structFields[0].FieldType,
+                    FieldName = unionStructName,
+                    FieldTypeOverride = unionStructType
+                });
             }
         }
-        if (fieldsToUse.Length == 0) return fieldsToProcess.Select(f => ProcessField(f, 0)).ToArray();
-        fieldsToUse = [.. fieldsToUse, [currentField, fieldsToProcess.Length]];
-        return fieldsToUse.SelectMany(t => fieldsToProcess[t[0]..t[1]].Select(f => ProcessField(f, 0))).ToArray();
+
+        var unionFields = unionInfos[""];
+        var unionMembers = unionFields.Select(unionField => {
+            VerifyEnumCastSize(unionField.FieldType, $"{typeName} {unionField.Name}");
+            string? typeOverride = null;
+            Type[] typeOverrideTemplates = [];
+            if (unionField.FieldType is { Namespace: ExporterStatics.StdNamespacePrefix })
+                QueueStdType(unionField.FieldType, out typeOverride, out typeOverrideTemplates);
+            else
+                _processType.Add(unionField.FieldType);
+            return new ProcessedFieldUnion {
+                FieldName = unionField.Name,
+                FieldType = unionField.FieldType,
+                FieldTypeOverride = typeOverride,
+                FieldTypeOverrideTemplates = typeOverrideTemplates
+            };
+        }).ToArray();
+
+        processedStruct.Fields = [.. processedStruct.Fields, new ProcessedField {
+            FieldName = unionName,
+            FieldOffset = unionFields[0].GetCustomAttribute<FieldOffsetAttribute>()!.Value,
+            FieldType = unionFields[0].FieldType,
+            IsUnion = true,
+            UnionValues = [.. unionMembers, .. unionStructMembers],
+            FieldTypeOverrideTemplates = unionMembers.SelectMany(t => t.FieldTypeOverrideTemplates!).ToArray()
+        }];
     }
 }

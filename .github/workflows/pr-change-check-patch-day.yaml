@@ -26,11 +26,18 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       - uses: ./.github/composites/update-dotnet
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'NuGet.Config', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
       - name: Install dependencies
-        run: dotnet restore ./FFXIVClientStructs.slnx
+        run: dotnet restore CExporter/CExporter.csproj
       - name: Run CExporter
         working-directory: ./
-        run: dotnet run --project CExporter/CExporter.csproj -c Release
+        # The exporter does not use the XML documentation or the analyzer results.
+        run: dotnet run --project CExporter/CExporter.csproj -c Release --no-restore --property:GenerateDocumentationFile=false --property:RunAnalyzers=false
       - name: Check error txt file for content
         id: check_error
         run: |

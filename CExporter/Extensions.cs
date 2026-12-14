@@ -1,21 +1,27 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using FFXIVClientStructs.Attributes;
 using InteropGenerator.Runtime;
 using InteropGenerator.Runtime.Attributes;
-// ReSharper disable LoopCanBeConvertedToQuery
-// Linq can be a performance hit in most cases
 namespace CExporter;
 
 public static partial class TypeExtensions {
     [GeneratedRegex(@"^`[1-9]\+Node", RegexOptions.Compiled)]
     public static partial Regex StdNodeRegex();
+
+    private static readonly ConcurrentDictionary<Type, string> TypeNameCache = new();
+    private static readonly ConcurrentDictionary<Type, int> SizeCache = new();
+    private static readonly ConcurrentDictionary<Type, int> PackSizeCache = new();
+    private static readonly ConcurrentDictionary<Type, Type[]> InheritsCache = new();
+    private static readonly ConcurrentDictionary<Type, HashSet<(string Name, Type FieldType)>> InstanceFieldCache = new();
 
     extension(Type type) {
         public bool IsFixedBuffer() {
@@ -45,16 +51,18 @@ public static partial class TypeExtensions {
             }
         }
 
-        public Type[] GetInheritsTypes() {
-            const string inheritsAttribute = "InheritsAttribute`1";
-            Type[] inheritances = [];
+        public Type[] GetInheritsTypes() => InheritsCache.GetOrAdd(type, static type => {
+            var inheritances = new List<Type>();
             foreach (var attr in type.GetCustomAttributes()) {
-                if (attr.GetType().Name.Contains(inheritsAttribute)) {
-                    inheritances = [.. inheritances, attr.GetType().GetGenericArguments()[0]];
+                if (attr.GetType().IsInstanceOfGeneric(typeof(InheritsAttribute<>))) {
+                    inheritances.Add(attr.GetType().GetGenericArguments()[0]);
                 }
             }
-            return inheritances;
-        }
+            return [.. inheritances];
+        });
+
+        public bool IsInstanceOfGeneric(Type genericTypeDefinition) =>
+            type.IsGenericType && type.GetGenericTypeDefinition() == genericTypeDefinition;
 
         public bool IsInheritance(FieldInfo field) {
             var inheritances = type.GetInheritsTypes();
@@ -67,16 +75,17 @@ public static partial class TypeExtensions {
         }
 
         public bool IsFieldInType(FieldInfo field) {
+            var fields = InstanceFieldCache.GetOrAdd(type, static type =>
+                type.GetFields(ExporterStatics.BindingFlags).Select(f => (f.Name, f.FieldType)).ToHashSet());
             var nameStrings = field.Name.Split('_');
             var index = Array.IndexOf(nameStrings, type.Name);
-            if (index <= 0) return type.GetFields(ExporterStatics.BindingFlags).Any(f => f.Name == field.Name && f.FieldType == field.FieldType);
+            if (index <= 0) return fields.Contains((field.Name, field.FieldType));
             var name = string.Join("_", nameStrings[(index + 1)..]);
-            return type.GetFields(ExporterStatics.BindingFlags).Any(f => f.Name == name && f.FieldType == field.FieldType) || type.GetFields(ExporterStatics.BindingFlags).Any(f => f.Name == field.Name && f.FieldType == field.FieldType);
+            return fields.Contains((name, field.FieldType)) || fields.Contains((field.Name, field.FieldType));
         }
 
         public string FixTypeName(bool shouldLower = true) {
-            using var builderPooled = StringBuilderPool.Get(500);
-            var builder = builderPooled.Builder;
+            if (TypeNameCache.TryGetValue(type, out var cached)) return cached;
             var name = type switch {
                 _ when type == typeof(void) => "void",
                 _ when type == typeof(char) => "wchar_t",
@@ -99,10 +108,19 @@ public static partial class TypeExtensions {
                 _ when type.IsConstructedGenericType || type.IsGenericTypeDefinition => type.SanitizeName(true),
                 _ => type.SanitizeName()
             };
-            return builder.Append(name).Replace("+", ExporterStatics.Separator).Replace(".", ExporterStatics.Separator).ToString();
+            var fixedName = name.Replace("+", ExporterStatics.Separator).Replace(".", ExporterStatics.Separator);
+            TypeNameCache.TryAdd(type, fixedName);
+            return fixedName;
         }
 
         public int SizeOf() {
+            if (SizeCache.TryGetValue(type, out var cached)) return cached;
+            var size = type.ComputeSizeOf();
+            SizeCache.TryAdd(type, size);
+            return size;
+        }
+
+        private int ComputeSizeOf() {
             return type switch {
                 _ when type == typeof(sbyte) || type == typeof(byte) || type == typeof(bool) => 1,
                 _ when type == typeof(char) || type == typeof(short) || type == typeof(ushort) || type == typeof(Half) => 2,
@@ -197,8 +215,7 @@ public static partial class TypeExtensions {
             if (type.IsGenericPointer())
                 return type.GenericTypeArguments[0].FixTypeName() + "*";
 
-            using var builderPooled = StringBuilderPool.Get(500);
-            var builder = builderPooled.Builder;
+            var builder = new StringBuilder();
             if (name.IndexOf('`') != -1){
 
                 var afterBacktick = name[name.IndexOf('`')..];
@@ -228,6 +245,13 @@ public static partial class TypeExtensions {
             return builder.ToString();
         }
         public int PackSize() {
+            if (PackSizeCache.TryGetValue(type, out var cached)) return cached;
+            var packSize = type.ComputePackSize();
+            PackSizeCache.TryAdd(type, packSize);
+            return packSize;
+        }
+
+        private int ComputePackSize() {
             if (type.GetCustomAttribute<FixedSizeArrayAttribute>() != null) return 1; // FixedSizeArrayAttribute is always packed to 1 as the generated struct gets generated with Pack = 1
             if (!type.IsStruct()) return type.SizeOf();
             var pack = type.StructLayoutAttribute?.Pack ?? 8;
@@ -235,13 +259,6 @@ public static partial class TypeExtensions {
             var fields = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             if (fields.Length == 0) return 1;
             return fields.Max(t => Math.Min(pack, t.FieldType.PackSize()));
-        }
-        public bool IsInStructList(List<ProcessedStruct> structs) {
-            var name = type.FixTypeName();
-            foreach (var str in structs) {
-                if (str.StructTypeName == name) return true;
-            }
-            return false;
         }
 
         public bool ShouldNotExportType() => type.IsPointer() || type.IsPrimitive || type.IsFixedBuffer() || type.IsEnum || type.IsEnumCast() || type.IsBaseType();
@@ -271,16 +288,6 @@ public static partial class TypeExtensions {
             return raw >= min && raw <= max;
         }
 
-        public void VerifyEnumCastSize(string usage) {
-            while (type.IsPointer || type.IsGenericPointer()) type = type.IsPointer ? type.GetElementType()! : type.GenericTypeArguments[0];
-            if (!type.IsEnumCast()) return;
-            var enumType = type.GenericTypeArguments[0];
-            var backingType = type.GenericTypeArguments[1];
-            if (enumType.SizeOf() != backingType.SizeOf()) return;
-            var error = $"{usage} uses EnumCast with a backing type of the same size as {enumType.FixTypeName()}";
-            if (!ExporterStatics.ErrorList.Contains(error)) ExporterStatics.ErrorList.Add(error);
-        }
-
         public bool IsGenericTypeParameterOrPointer() => type.IsGenericTypeParameter || (type.IsPointer() && type.GetPointerType().IsGenericTypeParameterOrPointer());
 
         public bool IsStdDefiniton() => type.Namespace.AsSpan().SequenceEqual(ExporterStatics.StdNamespacePrefix);
@@ -289,8 +296,10 @@ public static partial class TypeExtensions {
 }
 
 public static class FieldInfoExtensions {
+    private static readonly ConcurrentDictionary<Type, Dictionary<FieldInfo, int>> SequentialOffsetCache = new();
+
     extension(FieldInfo info) {
-        
+
         public int GetFieldOffset() {
             var attrs = info.GetCustomAttributes(typeof(FieldOffsetAttribute), false);
             return attrs.Length != 0 ? attrs.Cast<FieldOffsetAttribute>().Single().Value : GetFieldOffsetSequential(info);
@@ -299,33 +308,53 @@ public static class FieldInfoExtensions {
         public int GetFieldOffsetSequential() {
             if (info.DeclaringType is not { } declaring)
                 throw new Exception($"Unable to access declaring type of field {info.Name}");
-            var pack = declaring.StructLayoutAttribute?.Pack ?? 0; // Default to 0 if no pack is specified
-            var fields = declaring.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            var offsets = SequentialOffsetCache.GetOrAdd(declaring, ComputeSequentialOffsets);
+            if (offsets.TryGetValue(info, out var cached)) return cached;
+            // The pass stopped on an exception. Calculate each field to get the same exception.
+            var pack = declaring.StructLayoutAttribute?.Pack ?? 0;
             var offset = 0;
-            foreach (var field in fields) {
-                var fieldPack = field.FieldType.PackSize();
-                if (pack != 0) {
-                    fieldPack = Math.Min(pack, field.FieldType.PackSize());
-                }
-                offset = (offset + fieldPack - 1) / fieldPack * fieldPack;
-                if (field == info) {
-                    return offset;
-                }
+            foreach (var field in declaring.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)) {
+                offset = AlignFieldOffset(offset, field, pack);
+                if (field == info) return offset;
                 offset += field.FieldType.SizeOf();
             }
             throw new Exception("Field not found");
         }
+    }
+
+    private static Dictionary<FieldInfo, int> ComputeSequentialOffsets(Type declaring) {
+        var pack = declaring.StructLayoutAttribute?.Pack ?? 0; // Default to 0 if no pack is specified
+        var offsets = new Dictionary<FieldInfo, int>();
+        var offset = 0;
+        try {
+            foreach (var field in declaring.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)) {
+                offset = AlignFieldOffset(offset, field, pack);
+                offsets[field] = offset;
+                offset += field.FieldType.SizeOf();
+            }
+        } catch {
+            // The size of a subsequent field is not available. The remaining fields use the slow procedure.
+        }
+        return offsets;
+    }
+
+    private static int AlignFieldOffset(int offset, FieldInfo field, int pack) {
+        var fieldPack = field.FieldType.PackSize();
+        if (pack != 0) {
+            fieldPack = Math.Min(pack, fieldPack);
+        }
+        return (offset + fieldPack - 1) / fieldPack * fieldPack;
+    }
+
+    extension(FieldInfo info) {
 
         public bool IsDirectBase() {
             var bases = info.DeclaringType?.GetInheritsTypes() ?? [];
             return bases.Any(b => info.FieldType == b && info.Name == (b.Name == info.DeclaringType?.Name ? b.Name + "Base" : b.Name)) || info.GetCustomAttribute<CExporterBaseTypeAttribute>() != null;
         }
 
-        public bool IsBitArray() {
-            return info.GetCustomAttributes().Any(t => t.GetType().Name.Contains("BitFieldAttribute`1"));
-        }
-
-        public bool IsStdDefinition() => info.FieldType.IsStdDefiniton();
+        public Attribute[] GetBitFieldAttributes() =>
+            info.GetCustomAttributes().Where(t => t.GetType().IsInstanceOfGeneric(typeof(BitFieldAttribute<>))).ToArray();
     }
 }
 public static class Extensions {
@@ -335,13 +364,6 @@ public static class Extensions {
     }
 
     extension(string name) {
-        public bool IsInStructList(List<ProcessedStruct> structs) {
-            foreach (var str in structs) {
-                if (str.StructTypeName == name) return true;
-            }
-            return false;
-        }
-
         public string GetCorrectedName() => name is "Dtor" or "Ctor" ? name.ToLower() : name;
     }
 

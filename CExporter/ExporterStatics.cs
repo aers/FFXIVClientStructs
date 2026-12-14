@@ -20,8 +20,6 @@ public static class ExporterStatics {
 
     public static readonly string[] IgnoredTypeNames = ["MemberFunctionPointers", "StaticAddressPointers", "Addresses", "VirtualTable"];
     public static readonly string[] BaseTypeNames = ["byte", "wchar_t", "char", "float", "double", "bool", "int8_t", "uint8_t", "int16_t", "uint16_t", "int32_t", "uint32_t", "int64_t", "uint64_t"];
-    public static readonly List<string> WarningList = [];
-    public static readonly List<string> ErrorList = [];
 
     public static readonly string Separator = "::";
 #pragma warning restore CA2211
