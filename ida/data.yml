@@ -8517,7 +8517,6 @@ classes:
       0x140431880: ctor
       0x140431FA0: Initialize
 #oldfail       0x1404955D0: CreateBonePhysicsModule
-      0x140439480: LoadAnimation
       0x140439F70: LoadMDLForSlot
       0x14043A340: LoadIMCForSlot
       0x14043A4C0: LoadAllMTRLsFromMDLInSlot
@@ -8548,7 +8547,19 @@ classes:
       0x140434DF0: TransformLookAtModelSpaceToWorldSpace
       0x140434EE0: FindLookAtGroup
       0x140434EC0: SetupLookAtCallbacks
-      0x140437CB0: LoadEquipmentDependentResidentAnimationPacks
+      0x1404392C0: LoadResidentFaceAnimationPacks
+      0x140439410: UnloadResidentFaceAnimationPacks
+      0x140439480: LoadResidentCommonAnimationPacks
+      0x1404396D0: UnloadResidentCommonAnimationPacks
+      0x140437CB0: LoadResidentEquipmentDependentAnimationPacks
+      0x140437E10: UnloadResidentEquipmentDependentAnimationPacks
+      0x140437F10: LoadResidentCommonMountAnimationPacks
+      0x140438020: LoadResidentMountAnimationPacks
+      0x140438150: UnloadResidentMountAnimationPacks
+      0x140438250: LoadResidentCommonOrnamentAnimationPacks
+      0x140438360: LoadResidentOrnamentAnimationPacks
+      0x1408B761A: UnloadResidentOrnamentAnimationPacks
+      0x140437BF0: UnloadAllAnimationPacks
   Client::Graphics::Scene::Human:
     vtbls:
       - ea: 0x142179DE0
