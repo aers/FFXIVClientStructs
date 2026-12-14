@@ -31,10 +31,10 @@ public class ProcessedField {
     public required Type FieldType;
     public required string FieldName;
     public required int FieldOffset;
-    public required bool IsUnion;
-    public required ProcessedFieldUnion[] UnionValues;
+    public bool IsUnion;
+    public ProcessedFieldUnion[] UnionValues = [];
     public bool IsBase;
-    public required ProcessedBitField[] Bits;
+    public ProcessedBitField[] Bits = [];
     public virtual int FieldSize => FieldType.SizeOf();
 }
 
@@ -76,22 +76,23 @@ public class ProcessedStruct {
     public required ProcessedEnum[]? InlineEnums;
     public required bool IsSequential;
     [YamlIgnore]
-    public string StructTypeName => StructTypeOverride ?? StructType.FixTypeName();
+    public bool IsUnionHelper;
     [YamlIgnore]
-    private string[] _dependencyNames = [];
+    private string? _structTypeName;
+    [YamlIgnore]
+    public string StructTypeName => _structTypeName ??= StructTypeOverride ?? StructType.FixTypeName();
+    [YamlIgnore]
+    private string[]? _dependencyNames;
     [YamlIgnore]
     public string[] DependencyNames {
         get {
-            if (_dependencyNames.Length == 0) {
+            if (_dependencyNames == null) {
                 var unionMembers = Fields.SelectMany(unionField => unionField.UnionValues.Select(unionValue => new ProcessedField {
                     FieldType = unionValue.FieldType,
                     FieldTypeOverride = unionValue.FieldTypeOverride,
                     FieldTypeOverrideTemplates = unionValue.FieldTypeOverrideTemplates,
                     FieldName = unionValue.FieldName,
-                    FieldOffset = unionField.FieldOffset,
-                    Bits = [],
-                    IsUnion = false,
-                    UnionValues = []
+                    FieldOffset = unionField.FieldOffset
                 }));
                 _dependencyNames = Fields
                     .Concat(unionMembers)
