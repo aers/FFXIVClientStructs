@@ -6,6 +6,7 @@ using FFXIVClientStructs.FFXIV.Client.Graphics.Physics;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Render;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Vfx;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
+using FFXIVClientStructs.FFXIV.Client.System.Resource;
 using FFXIVClientStructs.FFXIV.Client.System.Resource.Handle;
 using FFXIVClientStructs.FFXIV.Common.Math;
 
@@ -590,11 +591,23 @@ public unsafe partial struct CharacterBase {
     [StructLayout(LayoutKind.Explicit, Size = 0x100)]
     public partial struct SkeletonAnimationContainer { // tentative name
         [FieldOffset(0)] public SkeletonResourceHandle* PartialSkeleton;
-        [FieldOffset(0x8)] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector1; // not well-understood yet
-        [FieldOffset(0x20)] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector2;
-        [FieldOffset(0x38)] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector3;
-
+        [FieldOffset(0x8), Obsolete("Use PapVectors instead.")] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector1; // not well-understood yet
+        [FieldOffset(0x20), Obsolete("Use PapVectors instead.")] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector2;
+        [FieldOffset(0x38), Obsolete("Use PapVectors instead.")] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector3;
+        // One layer for the main skeleton, one layer for the face
+        [FieldOffset(0x8), FixedSizeArray] internal FixedSizeArray2<SkeletonLayerAnimationContainer> _papVectors;
         [FieldOffset(0xF8)] public ResourceHandle* AnimationExchangeTable;
+    }
+
+    [StructLayout(LayoutKind.Explicit, Size = 0x78)]
+    public partial struct SkeletonLayerAnimationContainer {
+        [FieldOffset(0x00)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> CommonAnimationPacks;
+        [FieldOffset(0x18)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> WeaponDependentAnimationPacks;
+        [FieldOffset(0x30)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> TransientAnimationPacks;
+        [FieldOffset(0x48)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> MountAnimationPacks;
+        [FieldOffset(0x60)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> OrnamentAnimationPacks;
+
+        public Span<StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool>> AllAnimationPackVectors => MemoryMarshal.CreateSpan(ref CommonAnimationPacks, 5);
     }
 
     [GenerateInterop]
