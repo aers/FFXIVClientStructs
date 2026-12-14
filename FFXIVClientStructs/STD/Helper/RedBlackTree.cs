@@ -534,11 +534,11 @@ public unsafe struct RedBlackTree<T, TKey, TKeyExtractor>
         public static void FreeNode(Node* node)
             => FreeNode<IStaticMemorySpace.Default>(node);
 
-        public static void FreeNode<TMemorySpace>(Node* node)
+        public static unsafe void FreeNode<TMemorySpace>(Node* node)
         where TMemorySpace : IStaticMemorySpace {
             if (!node->_Isnil)
                 StdOps<T>.StaticDispose(ref node->_Myval);
-            TMemorySpace.Free(node, (ulong)Marshal.SizeOf<Node>());
+            TMemorySpace.Free(node, (ulong)sizeof(Node));
         }
     }
 
