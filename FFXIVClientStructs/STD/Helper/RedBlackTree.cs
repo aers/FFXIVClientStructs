@@ -47,23 +47,33 @@ public unsafe struct RedBlackTree<T, TKey, TKeyExtractor>
     readonly bool IEquatable<RedBlackTree<T, TKey, TKeyExtractor>>.Equals(RedBlackTree<T, TKey, TKeyExtractor> other) => Equals(other);
     public readonly override bool Equals(object? obj) => obj is RedBlackTree<T, TKey, TKeyExtractor> t && Equals(t);
 
-    public void EraseHead() {
+    [Obsolete("Use the overload with a specific static memory space.")]
+    public void EraseHead()
+        => EraseHead<IStaticMemorySpace.Default>();
+
+    public void EraseHead<TMemorySpace>()
+        where TMemorySpace : IStaticMemorySpace {
         if (Head is null)
             return;
-        EraseTree(Head->_Parent);
-        Node.FreeNode(Head);
+        EraseTree<TMemorySpace>(Head->_Parent);
+        Node.FreeNode<TMemorySpace>(Head);
         Head = null;
         LongCount = 0;
     }
 
-    public void EraseTree(Node* where) {
+    [Obsolete("Use the overload with a specific static memory space.")]
+    public void EraseTree(Node* where)
+        => EraseTree<IStaticMemorySpace.Default>(where);
+
+    public void EraseTree<TMemorySpace>(Node* where)
+        where TMemorySpace : IStaticMemorySpace {
         while (!where->_Isnil) {
-            EraseTree(where->_Right);
+            EraseTree<TMemorySpace>(where->_Right);
             var w = where;
             var wl = where->_Left;
             where->_Left = where;
             where = wl;
-            Node.FreeNode(w);
+            Node.FreeNode<TMemorySpace>(w);
         }
     }
 
@@ -226,7 +236,13 @@ public unsafe struct RedBlackTree<T, TKey, TKeyExtractor>
         return erasedNode;
     }
 
-    public void ExtractAndErase(Node* node) => Node.FreeNode(Extract(node));
+    [Obsolete("Use the overload with a specific static memory space.")]
+    public void ExtractAndErase(Node* node)
+        => ExtractAndErase<IStaticMemorySpace.Default>(node);
+    
+    public void ExtractAndErase<TMemorySpace>(Node* node)
+        where TMemorySpace : IStaticMemorySpace 
+        => Node.FreeNode<TMemorySpace>(Extract(node));
 
     public readonly FindResult FindUpperBound(in TKey key) {
         if (Head is null)
@@ -514,10 +530,15 @@ public unsafe struct RedBlackTree<T, TKey, TKeyExtractor>
             return Max(_Left);
         }
 
-        public static void FreeNode(Node* node) {
+        [Obsolete("Use the overload with a specific static memory space.")]
+        public static void FreeNode(Node* node)
+            => FreeNode<IStaticMemorySpace.Default>(node);
+
+        public static void FreeNode<TMemorySpace>(Node* node)
+        where TMemorySpace : IStaticMemorySpace {
             if (!node->_Isnil)
                 StdOps<T>.StaticDispose(ref node->_Myval);
-            IMemorySpace.Free(node);
+            TMemorySpace.Free(node, (ulong)Marshal.SizeOf<Node>());
         }
     }
 
@@ -550,13 +571,18 @@ public unsafe struct RedBlackTree<T, TKey, TKeyExtractor>
             return !_current->_Isnil;
         }
 
-        public bool DeleteAndMoveNext() {
+        [Obsolete("Use the overload with a specific static memory space.")]
+        public bool DeleteAndMoveNext()
+            => DeleteAndMoveNext<IStaticMemorySpace.Default>();
+
+        public bool DeleteAndMoveNext<TMemorySpace>()
+            where TMemorySpace : IStaticMemorySpace {
             var what = _current;
             if (what is null || what->_Isnil)
                 return false;
 
             var next = MoveNext();
-            _owner->ExtractAndErase(what);
+            _owner->ExtractAndErase<TMemorySpace>(what);
             return next;
         }
 
