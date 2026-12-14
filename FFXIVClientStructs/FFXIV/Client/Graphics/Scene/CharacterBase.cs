@@ -103,6 +103,9 @@ public unsafe partial struct CharacterBase {
     [FieldOffset(0x3D0)] public PartialAnimationPackResourceHandle* FacePapHandle; // located with ResolvePapPath(..., "resident/face") if the AnimationWorkTableResourceHandle's flags for this character type have the right bit.
     [FieldOffset(0x3D8), FixedSizeArray] internal FixedSizeArray5<SkeletonAnimationContainer> _skeletonAnimationContainers; // tentative name
 
+    [FieldOffset(0x8D8)] public StdMap<TransientAnimationPack, Pointer<PartialAnimationPackResourceHandle>, MemoryPool> LoadedTransientAnimations;
+    [FieldOffset(0x8E8)] public StdMap<TransientAnimationPack, Pointer<PartialAnimationPackResourceHandle>, MemoryPool> LoadingTransientAnimations;
+
     [FieldOffset(0x900)] public WeaponTypeCode PrimaryWeaponType; // The weapon types of the currently loaded set of resident weapon-dependent animation packs. Not meant to be changed without calling the corresponding function.
     [FieldOffset(0x904)] public WeaponTypeCode SecondaryWeaponType;
 
@@ -617,6 +620,20 @@ public unsafe partial struct CharacterBase {
         [FieldOffset(0x18), FixedSizeArray] internal FixedSizeArray10<Pointer<MaterialResourceHandle>> _materialResourceHandles;
         [FieldOffset(0x68)] public MaterialResourceHandle* SkinMaterialResourceHandle;
         [FieldOffset(0xD0)] public StagingAreaFlags Flags;
+    }
+
+    /// <summary>
+    /// An animation pack that can be arbitrarily loaded and unloaded at any time.
+    /// </summary>
+    [StructLayout(LayoutKind.Explicit, Size = 0x20)]
+    public struct TransientAnimationPack {
+        [FieldOffset(0x00)] public uint SelfHash;
+        [FieldOffset(0x04)] public uint PapNameHash;
+        [FieldOffset(0x08)] public uint AnimationModelId;
+        [FieldOffset(0x0C)] public uint AnimationVariant;
+        [FieldOffset(0x10)] public WeaponTypeCode PrimaryWeaponType;
+        [FieldOffset(0x14)] public WeaponTypeCode SecondaryWeaponType;
+        [FieldOffset(0x18)] public AnimationPackCategory AnimationPackCategory;
     }
 
     [Flags]
