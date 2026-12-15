@@ -62,6 +62,9 @@ public unsafe partial struct AgentLookingForGroup {
     [MemberFunction("40 55 53 41 54 41 57 48 8D AC 24 ?? ?? ?? ?? B8")]
     public partial void PopulateListingData(Detailed* listingData);
 
+    [MemberFunction("40 53 48 83 EC 20 8B 81 ?? ?? ?? ?? 48 8B D9 80 A1 ?? ?? ?? ?? EF C1 E8 04 A8 01")]
+    public partial void EndRecruitment();
+
     /// <summary>
     /// Populates the UI fields for AddonLookingForGroupCondition with data from <see cref="StoredRecruitmentInfo"/>.
     /// </summary>

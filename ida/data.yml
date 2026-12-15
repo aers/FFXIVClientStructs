@@ -14533,6 +14533,7 @@ classes:
       0x14055BF30: RequestListingsUpdate
       0x14055C290: RequestCategoryListings
       0x14055E510: PopulateListingData
+      0x1405585C0: EndRecruitment
       0x140557B60: PopulateRecruitmentCriteriaPopup
       0x1405690A0: GetDutyName
   Client::UI::Agent::AgentContentsMvp:
