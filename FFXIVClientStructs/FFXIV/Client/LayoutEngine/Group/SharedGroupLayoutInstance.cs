@@ -119,7 +119,6 @@ public unsafe partial struct SharedGroupLayoutInstance {
     /// <param name="slot">0 = Water Type (AquariumWater sheet), 1 = Accessory, 2-5 = Fish (AquariumFish sheet)</param>
     /// <param name="key">The model key to load</param>
     /// <param name="size">Typically the size of the aquarium, but for fish it seems to depend on their size.</param>
-    /// <returns></returns>
     [MemberFunction("E8 ?? ?? ?? ?? EB ?? E8 ?? ?? ?? ?? 8B D7")]
     public partial bool TryLoadAquariumData(uint slot, ushort key, ushort size);
 
