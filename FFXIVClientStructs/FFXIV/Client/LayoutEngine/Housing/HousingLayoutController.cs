@@ -35,7 +35,7 @@ public unsafe struct HousingLayoutController {
     [FieldOffset(0x1E8)] public StdMap<Pointer<SharedGroupLayoutInstance>, Pointer<HousingObject>> FurnitureMap;
 }
 
-public enum LayoutMode : uint {
+public enum LayoutMode {
     None = 0,
     Moving = 1,
     Rotating = 2,
@@ -45,7 +45,7 @@ public enum LayoutMode : uint {
     Removing = 6
 }
 
-public enum FurnitureState : uint {
+public enum FurnitureState {
     None = 0,
     Hovered = 1,
     SoftSelected = 2,
