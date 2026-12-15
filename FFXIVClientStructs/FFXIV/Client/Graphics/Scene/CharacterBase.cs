@@ -296,8 +296,8 @@ public unsafe partial struct CharacterBase {
     /// <param name="outResult">The animation pack that was added or already loading/loaded.</param>
     /// <param name="animationPackCategory">The category of the animation pack to load.</param>
     /// <param name="papName">The name of the animation pack to load according to the <paramref name="animationPackCategory"/>.</param>
-    /// <param name="primaryWeaponType">The weapon type code of the primary weapon the character has equipped, or <see cref="WeaponTypeCode.Empty"/> if they do not have any primary weapon equipped or the <paramref name="animationCategory"/> does not require it.</param>
-    /// <param name="secondaryWeaponType">The weapon type code of the secondary weapon the character has equipped, or <see cref="WeaponTypeCode.Empty"/> if they do not have any secondary weapon equipped or the <paramref name="animationCategory"/> does not require it.</param>
+    /// <param name="primaryWeaponType">The weapon type code of the primary weapon the character has equipped, or <see cref="WeaponTypeCode.Empty"/> if they do not have any primary weapon equipped or the <paramref name="animationPackCategory"/> does not require it.</param>
+    /// <param name="secondaryWeaponType">The weapon type code of the secondary weapon the character has equipped, or <see cref="WeaponTypeCode.Empty"/> if they do not have any secondary weapon equipped or the <paramref name="animationPackCategory"/> does not require it.</param>
     /// <param name="resourceCategory">The resource category of the animation pack to load.</param>
     [MemberFunction("E8 ?? ?? ?? ?? 0F 10 00 0F 11 47 30"), GenerateStringOverloads]
     public partial TransientAnimationPack* LoadTransientAnimationPack(
