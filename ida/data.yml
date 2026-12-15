@@ -24887,6 +24887,7 @@ classes:
         base: Component::GUI::AtkUnitBase
     funcs:
       0x141527C80: ctor
+      0x141529530: SetTab
   Client::UI::AddonWorldTravelFinderStatus: # 700
     vtbls:
       - ea: 0x14228F8F8
