@@ -18,17 +18,17 @@ public unsafe partial struct AddonItemSearchResult {
     [FieldOffset(0x280)] public AtkTextNode* HitsMessage;
     [FieldOffset(0x288)] public AtkTextNode* ErrorMessage;
     [FieldOffset(0x290)] public AtkTextNode* CurrentGil;
-    [FieldOffset(0x298)] public ItemSearchResultItem* ListItems;
+    [FieldOffset(0x298)] public ResultItem* ListItems;
     [FieldOffset(0x2A0)] public int ListItemsCount;
 
     /// <summary>
     /// Contains data for the ListItemRenderer, most of the data is in string form.
     /// </summary>
-    public Span<ItemSearchResultItem> ListItemsSpan => new(ListItems, ListItemsCount);
+    public Span<ResultItem> ListItemsSpan => new(ListItems, ListItemsCount);
 
     [GenerateInterop]
     [StructLayout(LayoutKind.Explicit, Size = 0x40)]
-    public partial struct ItemSearchResultItem {
+    public partial struct ResultItem {
         [FieldOffset(0x04)] public uint TownIconId;
         [FieldOffset(0x08)] public CStringPointer Price;
         [FieldOffset(0x10)] public CStringPointer TotalPrice;
