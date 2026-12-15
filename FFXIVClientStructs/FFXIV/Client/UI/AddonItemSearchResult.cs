@@ -25,18 +25,18 @@ public unsafe partial struct AddonItemSearchResult {
     /// Contains data for the ListItemRenderer, most of the data is in string form.
     /// </summary>
     public Span<ItemSearchResultItem> ListItemsSpan => new(ListItems, (int) ListItemCount);
-}
 
-[GenerateInterop]
-[StructLayout(LayoutKind.Explicit, Size = 0x40)]
-public unsafe partial struct ItemSearchResultItem {
-    [FieldOffset(0x04)] public uint CityStateIconId;
-    [FieldOffset(0x08)] public CStringPointer Price;
-    [FieldOffset(0x10)] public CStringPointer TotalPrice;
-    [FieldOffset(0x18)] public CStringPointer TotalPriceWithFee;
-    [FieldOffset(0x20)] public CStringPointer Quantity;
-    [FieldOffset(0x28)] public CStringPointer Retainer;
-    [FieldOffset(0x30)] private ulong UnkId; // Large id value, doesn't seem to match PlayerContentId
-    [FieldOffset(0x38)] public byte MateriaCount;
-    [FieldOffset(0x39)] public bool IsHq;
+    [GenerateInterop]
+    [StructLayout(LayoutKind.Explicit, Size = 0x40)]
+    public partial struct ItemSearchResultItem {
+        [FieldOffset(0x04)] public uint CityStateIconId;
+        [FieldOffset(0x08)] public CStringPointer Price;
+        [FieldOffset(0x10)] public CStringPointer TotalPrice;
+        [FieldOffset(0x18)] public CStringPointer TotalPriceWithFee;
+        [FieldOffset(0x20)] public CStringPointer Quantity;
+        [FieldOffset(0x28)] public CStringPointer Retainer;
+        [FieldOffset(0x30)] public CStringPointer Town;
+        [FieldOffset(0x38)] public byte MateriaCount;
+        [FieldOffset(0x39)] public bool IsHq;
+    }
 }
