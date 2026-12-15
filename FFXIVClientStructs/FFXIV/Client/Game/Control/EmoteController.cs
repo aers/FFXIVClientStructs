@@ -18,10 +18,14 @@ public unsafe partial struct EmoteController {
     [FieldOffset(0x21)] public byte CPoseState;
 
     /// <param name="poseType">The pose type to look up, one of <see cref="PoseType"/> values.</param>
-    /// <param name="poseIdx">Used as <c>poseIdx - 1</c> in the emote array for <see cref="poseType"/>, 0 resets to the base pose, see <see cref="PoseTypeInfoList"/>.</param>
+    /// <param name="poseIdx">Used as <c>poseIdx - 1</c> in the emote array for <paramref name="poseType"/>, 0 resets to the base pose, see <see cref="PoseTypeInfoList"/>.</param>
     /// <param name="options">Options that get forwarded to downstream methods, can be null.</param>
     [MemberFunction("E8 ?? ?? ?? ?? 66 89 7B ?? EB")]
     public partial void SetPose(int poseType, byte poseIdx, PlayEmoteOption* options = null);
+
+    // TODO: remove, use EnumCast<PoseType, int> above instead
+    public void SetPose(PoseType poseType, byte poseIdx, PlayEmoteOption* options = null)
+        => SetPose((int)poseType, poseIdx, options);
 
     [MemberFunction("E8 ?? ?? ?? ?? 84 C0 75 ?? 48 39 5D")]
     public partial bool IsEmoting(); // EmoteId != 0

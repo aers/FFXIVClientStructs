@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-slim
     if: github.repository_owner == 'aers'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 2
-      - uses: ./.github/composites/update-dotnet
+      - uses: ./.github/composites/setup-dotnet
       - name: Restore
         run: dotnet restore ./FFXIVClientStructs.slnx
       - name: Run CExporter

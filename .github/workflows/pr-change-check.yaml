@@ -22,10 +22,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - uses: ./.github/composites/update-dotnet
+      - uses: ./.github/composites/setup-dotnet
       - name: Install dependencies
         run: dotnet restore ./FFXIVClientStructs.slnx
       - name: Run CExporter
@@ -48,7 +48,7 @@ jobs:
           else
             : > ./pr-check/errors.txt
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pr-check-exporter
           path: ./pr-check/
@@ -56,7 +56,7 @@ jobs:
       - name: Exit with error
         if: steps.check_error.outputs.error == 'true'
         run: exit 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: structs.yml
           path: ./ida/ffxiv_structs.yml
@@ -66,7 +66,7 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.pull_request.base.ref == 'main'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
@@ -79,12 +79,12 @@ jobs:
           git checkout ${{ github.event.pull_request.head.sha }}
           git merge ${{ github.event.pull_request.base.ref }} --no-edit
           git status
-      - uses: ./.github/composites/update-dotnet
+      - uses: ./.github/composites/setup-dotnet
       - name: Install dependencies for PR branch
         run: dotnet restore ./FFXIVClientStructs.slnx
       - name: Build PR branch
         run: dotnet build FFXIVClientStructs/FFXIVClientStructs.csproj --output ida/cs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cs-pr
           path: ida/cs/FFXIVClientStructs.dll
@@ -94,15 +94,15 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event.pull_request.base.ref == 'main'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.ref }}
-      - uses: ./.github/composites/update-dotnet
+      - uses: ./.github/composites/setup-dotnet
       - name: Install dependencies for Main branch
         run: dotnet restore ./FFXIVClientStructs.slnx
       - name: Build Main branch
         run: dotnet build FFXIVClientStructs/FFXIVClientStructs.csproj --output ida/cs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cs-main
           path: ida/cs/FFXIVClientStructs.dll
@@ -113,15 +113,15 @@ jobs:
     needs: [build-pr, build-main, test]
     if: github.event.pull_request.base.ref == 'main'
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         ref: ${{ github.event.pull_request.base.ref }}
-    - uses: ./.github/composites/update-dotnet
-    - uses: actions/download-artifact@v4
+    - uses: ./.github/composites/setup-dotnet
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: cs-pr
         path: ida/cs-pr
-    - uses: actions/download-artifact@v4
+    - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
         name: cs-main
         path: ida/cs-main
@@ -144,7 +144,7 @@ jobs:
         else
           : > ./pr-check/errors.txt
         fi
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: pr-check-compat
         path: ./pr-check/
