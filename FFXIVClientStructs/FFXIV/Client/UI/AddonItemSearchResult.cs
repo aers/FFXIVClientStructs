@@ -29,7 +29,7 @@ public unsafe partial struct AddonItemSearchResult {
     [GenerateInterop]
     [StructLayout(LayoutKind.Explicit, Size = 0x40)]
     public partial struct ItemSearchResultItem {
-        [FieldOffset(0x04)] public uint CityStateIconId;
+        [FieldOffset(0x04)] public uint TownIconId;
         [FieldOffset(0x08)] public CStringPointer Price;
         [FieldOffset(0x10)] public CStringPointer TotalPrice;
         [FieldOffset(0x18)] public CStringPointer TotalPriceWithFee;
