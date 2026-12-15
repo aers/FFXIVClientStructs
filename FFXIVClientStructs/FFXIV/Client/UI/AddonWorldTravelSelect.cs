@@ -14,7 +14,7 @@ public unsafe partial struct AddonWorldTravelSelect {
     [FieldOffset(0x28C)] public int TabIndex;
 
     [FieldOffset(0x240)] private AtkComponentTreeList* UnkTreeList;
-    
+
     [FieldOffset(0x2B0)] public AtkComponentDropDownList* DCSelectDropDown;
     [FieldOffset(0x2B8)] public AtkComponentButton* DCSelectPrevButton;
     [FieldOffset(0x2C0)] public AtkComponentButton* DCSelectNextButton;
