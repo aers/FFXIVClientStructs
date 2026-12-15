@@ -8,7 +8,7 @@ namespace FFXIVClientStructs.FFXIV.Client.LayoutEngine.Housing;
 /// <summary>
 /// Manager for all things related to Layout Editing mode in housing.
 /// </summary>
-[StructLayout(LayoutKind.Explicit)]
+[StructLayout(LayoutKind.Explicit, Size = 0x240)]
 public unsafe struct HousingLayoutController {
     [FieldOffset(0x0)] public LayoutMode LayoutMode;
     [FieldOffset(0x4)] public LayoutMode PreviousMode;
