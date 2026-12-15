@@ -10922,6 +10922,9 @@ classes:
       0x140707920: PlayTimeline
       0x140707A20: StopTimeline
       0x140707AF0: IsTimelinePlaying
+      0x140701210: TryLoadMaterial
+      0x1407014B0: TryLoadSubMaterial
+      0x140701AF0: TryLoadAquariumData
       0x1407994F0: GetObjectStainColorByIndex # static
   Client::LayoutEngine::Layer::TreasureLayoutInstance:
     vtbls:
