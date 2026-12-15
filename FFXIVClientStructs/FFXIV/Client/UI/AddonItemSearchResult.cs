@@ -19,12 +19,12 @@ public unsafe partial struct AddonItemSearchResult {
     [FieldOffset(0x288)] public AtkTextNode* ErrorMessage;
     [FieldOffset(0x290)] public AtkTextNode* CurrentGil;
     [FieldOffset(0x298)] public ItemSearchResultItem* ListItems;
-    [FieldOffset(0x2A0)] public uint ListItemCount;
+    [FieldOffset(0x2A0)] public int ListItemsCount;
 
     /// <summary>
     /// Contains data for the ListItemRenderer, most of the data is in string form.
     /// </summary>
-    public Span<ItemSearchResultItem> ListItemsSpan => new(ListItems, (int) ListItemCount);
+    public Span<ItemSearchResultItem> ListItemsSpan => new(ListItems, ListItemsCount);
 
     [GenerateInterop]
     [StructLayout(LayoutKind.Explicit, Size = 0x40)]
