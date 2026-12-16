@@ -97,21 +97,21 @@ public unsafe partial struct SharedGroupLayoutInstance {
     public partial bool IsTimelineIndexValid(uint index);
 
     /// <summary>
-    /// Tries to load a "material", in this case being wallpapers, paintings, fish prints, and even plants.
+    /// Tries to apply a decoration, in this case being wallpapers, paintings, fish prints, or even plants.
     /// </summary>
     /// <param name="slot">The child slot to load the material, usually zero unless this is for farmland</param>
     /// <param name="key">The model key to load, this is found via VaseFlower (a bit of a misnomer), or GardeningSeed sheets</param>
     [MemberFunction("E8 ?? ?? ?? ?? 8B D7 45 33 C9")]
-    public partial bool TryLoadMaterial(long slot, ushort key);
+    public partial bool TryApplyDecoration(long slot, ushort key);
 
     /// <summary>
-    /// Tries to load variant materials, such as flowers or plants. Only observed on flower items, but could be used elsewhere.
+    /// Tries to apply a variant to a loaded decoration such as flowers or plants. Only observed on flower items, but could be used elsewhere.
     /// </summary>
     /// <param name="slot">Slot 0-8 to load the sub material</param>
     /// <param name="type">The type of material to load. 4 == flowers</param>
     /// <param name="variant">The variant to load, 0-8 for flower colors.</param>
     [MemberFunction("E8 ?? ?? ?? ?? 41 0F B6 47 ?? 0F AB F8")]
-    public partial bool TryLoadSubMaterial(uint slot, ushort type, ushort variant);
+    public partial bool TryApplyDecorationVariant(uint slot, ushort type, ushort variant);
 
     /// <summary>
     /// Tries to load aquarium data
@@ -120,7 +120,7 @@ public unsafe partial struct SharedGroupLayoutInstance {
     /// <param name="key">The model key to load</param>
     /// <param name="size">Typically the size of the aquarium, but for fish it seems to depend on their size.</param>
     [MemberFunction("E8 ?? ?? ?? ?? EB ?? E8 ?? ?? ?? ?? 8B D7")]
-    public partial bool TryLoadAquariumData(uint slot, ushort key, ushort size);
+    public partial bool TryApplyAquariumDecoration(uint slot, ushort key, ushort size);
 
     /// <summary>
     /// Attempts to set the stain on the models in this group.
