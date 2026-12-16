@@ -105,13 +105,13 @@ public unsafe partial struct SharedGroupLayoutInstance {
     public partial bool TryApplyDecoration(long slot, ushort key);
 
     /// <summary>
-    /// Tries to apply a variant to a loaded decoration such as flowers or plants. Only observed on flower items, but could be used elsewhere.
+    /// Tries to apply a variant to a loaded decoration such as flowers or plants.
     /// </summary>
     /// <param name="slot">Slot 0-8 to load the sub material</param>
-    /// <param name="type">The type of variant to load. 4 == flowers</param>
+    /// <param name="growthStage">The stage of growth, from 1-4</param>
     /// <param name="variant">The variant to load, 0-8 for flower colors.</param>
     [MemberFunction("E8 ?? ?? ?? ?? 41 0F B6 47 ?? 0F AB F8")]
-    public partial bool TryApplyDecorationVariant(uint slot, ushort type, ushort variant);
+    public partial bool TryApplyDecorationVariant(uint slot, ushort growthStage, ushort variant);
 
     /// <summary>
     /// Tries to load aquarium data
