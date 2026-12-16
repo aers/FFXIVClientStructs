@@ -107,7 +107,7 @@ public unsafe partial struct SharedGroupLayoutInstance {
     /// <summary>
     /// Tries to apply a variant to a loaded decoration such as flowers or plants.
     /// </summary>
-    /// <param name="slot">Slot 0-8 to load the sub material</param>
+    /// <param name="slot">Child slot 0-8</param>
     /// <param name="growthStage">The stage of growth, from 1-4</param>
     /// <param name="variant">The variant to load, 0-8 for flower colors.</param>
     [MemberFunction("E8 ?? ?? ?? ?? 41 0F B6 47 ?? 0F AB F8")]
