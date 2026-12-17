@@ -74,8 +74,12 @@ public unsafe partial struct CharacterBase {
     [FieldOffset(0x358)] public void* EID; // Client::System::Resource::Handle::ElementIdResourceHandle - EID file for base skeleton
 
     [FieldOffset(0x360)] public void** IMCArray; // array of Client::System::Resource::Handle::ImageChangeDataResourceHandle ptrs size = SlotCount - IMC file for model in slot
-    [FieldOffset(0x368)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> AnimationsToLoad; // Corresponds to bit 0 in AnimationLoadInProgressBits
-
+    [FieldOffset(0x368), Obsolete] public StdVector<Pointer<PartialAnimationPackResourceHandle>> AnimationsToLoad;
+    [FieldOffset(0x368)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentCommonAnimationsToLoad; // bt_common paps
+    [FieldOffset(0x380)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentWeaponDependentAnimationsToLoad; // bt_XXX_XXX paps
+    [FieldOffset(0x398)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentMountAnimationsToLoad; // mt_xXXXX paps
+    [FieldOffset(0x3B0)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentOrnamentAnimationsToLoad; // ot_xXXXX paps
+    [FieldOffset(0x3C8)] public int IsLoadingResidentFaceAnimations; // -1 if loading, 0 if not
     [FieldOffset(0x3D0)] public PartialAnimationPackResourceHandle* FacePapHandle; // located with ResolvePapPath(..., "resident/face") if the AnimationWorkTableResourceHandle's flags for this character type have the right bit.
     [FieldOffset(0x3D8), FixedSizeArray] internal FixedSizeArray5<SkeletonAnimationContainer> _skeletonAnimationContainers; // tentative name
 
