@@ -136,6 +136,7 @@ public unsafe struct BgObjectAnimationData {
     [FieldOffset(0x118)] public AnimationControllerHandle* AnimationControllerHandle;
 }
 
+[Flags]
 public enum BgObjectRenderFlags {
     None = 0,
     UseHousingSSAO = 1 << 25
