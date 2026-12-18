@@ -18,9 +18,16 @@ public unsafe partial struct BgObject {
     [FieldOffset(0xA8)] public BgObjectStainBuffer* StainBuffer;
     [FieldOffset(0xB0)] internal Transform* CachedTransform;
     [FieldOffset(0xB8)] public BgObjectAnimationData* LoadedAnimationData; // Not null even if no skeleton or animation were found
-
+    
+    /// <summary>
+    /// Affects brightness of the sun coming through windows.
+    /// </summary>
+    [FieldOffset(0xCD)] public byte SunBrightness;
+    
     [FieldOffset(0xCE)] public byte ColorIntensity;
     [FieldOffset(0xD0)] public ByteColor Color;
+    
+    [FieldOffset(0xD4)] public BgObjectRenderFlags RenderFlags;
 
     /// <summary>
     /// Loads the skeleton and animation for this BgObject, if any.
@@ -131,4 +138,9 @@ public unsafe struct BgObjectAnimationData {
     [FieldOffset(0x108)] public ResourceHandle* AsyncPapResourceHandle; // TODO: use PartialAnimationPackResourceHandle*
     [FieldOffset(0x110)] public Render.Skeleton* RenderSkeleton;
     [FieldOffset(0x118)] public AnimationControllerHandle* AnimationControllerHandle;
+}
+
+public enum BgObjectRenderFlags {
+    None = 0,
+    UseHousingSSAO = 1 << 25
 }
