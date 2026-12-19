@@ -6382,6 +6382,15 @@ classes:
     funcs:
       0x140310B70: GetFinalAnimationPack
       0x140312330: MakeAnimationPackPath
+      0x1403106E0: LoadAnimationPack
+      0x140310DB0: FindFolderOffset
+      0x14030EA50: LoadCommonResidentAnimationPacks
+      0x14030F530: LoadWeaponDependentResidentAnimationPacks
+      0x140311950: LoadAnimationPacksWithPredicate
+      0x140310F30: LoadAnimationPacksInFolderWithPredicate
+      0x14030FC00: LoadHumanResidentAnimationPacks
+      0x14030FA40: LoadMountResidentAnimationPacks
+      0x14030FB30: LoadOrnamentResidentAnimationPacks
   Client::System::Resource::Handle::PapLoadTableResourceHandleFactory:
     vtbls:
       - ea: 0x14215DDB0
@@ -8508,7 +8517,6 @@ classes:
       0x140431880: ctor
       0x140431FA0: Initialize
 #oldfail       0x1404955D0: CreateBonePhysicsModule
-      0x140439480: LoadAnimation
       0x140439F70: LoadMDLForSlot
       0x14043A340: LoadIMCForSlot
       0x14043A4C0: LoadAllMTRLsFromMDLInSlot
@@ -8539,6 +8547,24 @@ classes:
       0x140434DF0: TransformLookAtModelSpaceToWorldSpace
       0x140434EE0: FindLookAtGroup
       0x140434EC0: SetupLookAtCallbacks
+      0x1404392C0: LoadResidentFaceAnimationPacks
+      0x140439410: UnloadResidentFaceAnimationPacks
+      0x140439480: LoadResidentCommonAnimationPacks
+      0x1404396D0: UnloadResidentCommonAnimationPacks
+      0x140437CB0: LoadResidentEquipmentDependentAnimationPacks
+      0x140437E10: UnloadResidentEquipmentDependentAnimationPacks
+      0x140437F10: LoadResidentCommonMountAnimationPacks
+      0x140438020: LoadResidentMountAnimationPacks
+      0x140438150: UnloadResidentMountAnimationPacks
+      0x140438250: LoadResidentCommonOrnamentAnimationPacks
+      0x140438360: LoadResidentOrnamentAnimationPacks
+      0x1408B761A: UnloadResidentOrnamentAnimationPacks
+      0x140437BF0: UnloadAllAnimationPacks
+      0x140438570: LoadTransientAnimationPack
+      0x140438D60: IsTransientAnimationPackLoaded
+      0x140438F00: HasTransientAnimationPack
+      0x140438FD0: UnloadTransientAnimationPack
+      0x140439130: UnloadAllTransientAnimationPacks
   Client::Graphics::Scene::Human:
     vtbls:
       - ea: 0x142179DE0
@@ -8580,6 +8606,7 @@ classes:
       0x14044C980: ctor
       0x14079A2B0: Create
       0x14044C9F0: Initialize
+      0x14044CD00: GetWeaponTypeCode
   Client::Graphics::Scene::Monster:
     vtbls:
       - ea: 0x14217A848

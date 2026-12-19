@@ -5,6 +5,8 @@ using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Physics;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Render;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Vfx;
+using FFXIVClientStructs.FFXIV.Client.System.Memory;
+using FFXIVClientStructs.FFXIV.Client.System.Resource;
 using FFXIVClientStructs.FFXIV.Client.System.Resource.Handle;
 using FFXIVClientStructs.FFXIV.Common.Math;
 
@@ -21,6 +23,15 @@ namespace FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
 public unsafe partial struct CharacterBase {
     public const int PathBufferSize = 260;
     public const int MaterialsPerSlot = 10;
+
+    [Flags]
+    public enum ResidentAnimationTypeFlags : uint {
+        Common = 1 << 0,
+        WeaponDependent = 1 << 1,
+        // Not sure if bit 2 is ever used, face animations use 0x3C8 instead
+        Mount = 1 << 3,
+        Ornament = 1 << 4,
+    }
 
     [FieldOffset(0x90)] public StateFlag StateFlags;
     [FieldOffset(0x9C)] public int SlotCount; // model slots
@@ -56,8 +67,19 @@ public unsafe partial struct CharacterBase {
     [FieldOffset(0x2E8)] public float WetnessDepth;    // Set to ~character height in GPose and higher values when swimming or diving.
     [FieldOffset(0x2EC)] public float ForcedWetness;   // Set by vfunc 51 when using GPose, gets set to 0 in UpdateWetness every frame.
 
-    [FieldOffset(0x2F0)] public uint AnimationLoadInProgressBits; // Whether animations are loading and should be polled each PopulateAnimationsFromStaging to see if they are done. Each bit is a different kind of animation.
-    [FieldOffset(0x2F4)] public uint AnimationLoadDoneBits; // Whether animations are not loading (finished or there aren't any). Each bit is a different kind of animation.
+    [FieldOffset(0x2F0), Obsolete] public uint AnimationLoadInProgressBits;
+    /// <summary>
+    /// Which types of resident animation packs are still loading.
+    /// </summary>
+    /// <remarks>
+    /// This is used to poll the animation packs in PopulateAnimationsFromStaging to see if they are done.
+    /// </remarks>
+    [FieldOffset(0x2F0)] public ResidentAnimationTypeFlags ResidentAnimationPacksLoadingBits;
+    [FieldOffset(0x2F4), Obsolete] public uint AnimationLoadDoneBits;
+    /// <summary>
+    /// Which types of resident animation packs have finished any required loading.
+    /// </summary>
+    [FieldOffset(0x2F4)] public ResidentAnimationTypeFlags ResidentAnimationPacksDoneBits;
     // next few fields are used temporarily when loading the render object and cleared after load
     [FieldOffset(0x2F8)] public uint HasModelInSlotLoaded; // tracks which slots have loaded models into staging
 
@@ -72,10 +94,20 @@ public unsafe partial struct CharacterBase {
     [FieldOffset(0x358)] public void* EID; // Client::System::Resource::Handle::ElementIdResourceHandle - EID file for base skeleton
 
     [FieldOffset(0x360)] public void** IMCArray; // array of Client::System::Resource::Handle::ImageChangeDataResourceHandle ptrs size = SlotCount - IMC file for model in slot
-    [FieldOffset(0x368)] public StdVector<Pointer<PartialAnimationPackResourceHandle>> AnimationsToLoad; // Corresponds to bit 0 in AnimationLoadInProgressBits
-
+    [FieldOffset(0x368), Obsolete] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> AnimationsToLoad;
+    [FieldOffset(0x368)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentCommonAnimationsToLoad; // bt_common paps
+    [FieldOffset(0x380)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentWeaponDependentAnimationsToLoad; // bt_XXX_XXX paps
+    [FieldOffset(0x398)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentMountAnimationsToLoad; // mt_xXXXX paps
+    [FieldOffset(0x3B0)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentOrnamentAnimationsToLoad; // ot_xXXXX paps
+    [FieldOffset(0x3C8)] public int IsLoadingResidentFaceAnimations; // -1 if loading, 0 if not
     [FieldOffset(0x3D0)] public PartialAnimationPackResourceHandle* FacePapHandle; // located with ResolvePapPath(..., "resident/face") if the AnimationWorkTableResourceHandle's flags for this character type have the right bit.
     [FieldOffset(0x3D8), FixedSizeArray] internal FixedSizeArray5<SkeletonAnimationContainer> _skeletonAnimationContainers; // tentative name
+
+    [FieldOffset(0x8D8)] public StdMap<TransientAnimationPack, Pointer<PartialAnimationPackResourceHandle>, MemoryPool> LoadedTransientAnimations;
+    [FieldOffset(0x8E8)] public StdMap<TransientAnimationPack, Pointer<PartialAnimationPackResourceHandle>, MemoryPool> LoadingTransientAnimations;
+
+    [FieldOffset(0x900)] public WeaponTypeCode PrimaryWeaponType; // The weapon types of the currently loaded set of resident weapon-dependent animation packs. Not meant to be changed without calling the corresponding function.
+    [FieldOffset(0x904)] public WeaponTypeCode SecondaryWeaponType;
 
     [FieldOffset(0x920)] public uint MaterialAnimationLoadInProgressBits; // For each index in MaterialAnimationPacks (if non null), if the corresponding bit is set here, the animation pack will be put into place when loaded.
 
@@ -144,6 +176,15 @@ public unsafe partial struct CharacterBase {
     /// <param name="slot">The slot to set up.</param>
     [MemberFunction("89 54 24 ?? 55 56 41 56 48 81 EC")]
     public partial nint SetupSlotModel(uint slot); // TODO: change return type to void
+
+    /// <summary>
+    /// Sets the weapon type codes used to determine what animations to load for this character, and then reloads the weapon-dependent resident animation packs.
+    /// </summary>
+    /// <param name="primaryWeaponType">The new primary weapon type.</param>
+    /// <param name="secondaryWeaponType">The new secondary weapon type.</param>
+    /// <returns>The number of equipment dependent resident animation packs that are now loading.</returns>
+    [MemberFunction("E8 ?? ?? ?? ?? 48 8B 07 80 A0")]
+    public partial long LoadEquipmentDependentResidentAnimationPacks(WeaponTypeCode primaryWeaponType, WeaponTypeCode secondaryWeaponType);
 
     /// <summary>
     /// Returns whether the given look-at group is currently enabled.
@@ -250,11 +291,59 @@ public unsafe partial struct CharacterBase {
     public partial void SetupLookAtCallbacks(void* callbackParameter, void* prepareGroupCallback, void* finishedCallback);
 
     /// <summary>
+    /// Begins loading a transient animation pack if it is not already loading or loaded on this character.
+    /// </summary>
+    /// <param name="outResult">The animation pack that was added or already loading/loaded.</param>
+    /// <param name="animationPackCategory">The category of the animation pack to load.</param>
+    /// <param name="papName">The name of the animation pack to load according to the <paramref name="animationPackCategory"/>.</param>
+    /// <param name="primaryWeaponType">The weapon type code of the primary weapon the character has equipped, or <see cref="WeaponTypeCode.Empty"/> if they do not have any primary weapon equipped or the <paramref name="animationPackCategory"/> does not require it.</param>
+    /// <param name="secondaryWeaponType">The weapon type code of the secondary weapon the character has equipped, or <see cref="WeaponTypeCode.Empty"/> if they do not have any secondary weapon equipped or the <paramref name="animationPackCategory"/> does not require it.</param>
+    /// <param name="resourceCategory">The resource category of the animation pack to load.</param>
+    [MemberFunction("E8 ?? ?? ?? ?? 0F 10 00 0F 11 47 30"), GenerateStringOverloads]
+    public partial TransientAnimationPack* LoadTransientAnimationPack(
+        TransientAnimationPack* outResult,
+        AnimationPackCategory animationPackCategory,
+        CStringPointer papName,
+        WeaponTypeCode primaryWeaponType,
+        WeaponTypeCode secondaryWeaponType,
+        ResourceCategory resourceCategory);
+
+    /// <summary>
+    /// Checks whether the given transient animation pack is successfully loaded on this character.
+    /// </summary>
+    /// <param name="transientAnimationPack">The transient animation pack to check for.</param>
+    [MemberFunction("E8 ?? ?? ?? ?? 84 C0 40 0F B6 FF 41 0F 44 FF 48 83 C3 1C")]
+    public partial bool IsTransientAnimationPackLoaded(TransientAnimationPack* transientAnimationPack);
+
+    /// <summary>
+    /// Checks whether the given transient animation pack is currently loading or is loaded on this character.
+    /// </summary>
+    /// <param name="transientAnimationPack">The transient animation pack to check for.</param>
+    [MemberFunction("E8 ?? ?? ?? ?? 84 C0 74 15 48 8B D3")]
+    public partial bool HasTransientAnimationPack(TransientAnimationPack* transientAnimationPack);
+
+    /// <summary>
+    /// Unloads the given transient animation pack, if it is loading or loaded on this character.
+    /// </summary>
+    /// <param name="transientAnimationPack">The transient animation pack to unload.</param>
+    [MemberFunction("E8 ?? ?? ?? ?? 48 83 C3 1C 48 83 EF 01")]
+    public partial void UnloadTransientAnimationPack(TransientAnimationPack* transientAnimationPack);
+
+    /// <summary>
+    /// Unloads all the transient animation packs on this character.
+    /// </summary>
+    [MemberFunction("48 89 5C 24 ?? 57 41 56 41 57 48 83 EC 20 48 8B 91")]
+    public partial void UnloadAllTransientAnimationPacks();
+
+    /// <summary>
     /// Begins playing the specified animation, adding to the given animation controller handle or creating a new one as needed.
     /// </summary>
     /// <remarks>
     /// <para>
     /// The animation must exist in a partial animation pack that this character has already finished loading.
+    /// </para>
+    /// <para>
+    /// Animation packs beyond the resident ones loaded at creation can be loaded using <see cref="LoadTransientAnimationPack(TransientAnimationPack*, AnimationPackCategory, CStringPointer, WeaponTypeCode, WeaponTypeCode, ResourceCategory)"/>.
     /// </para>
     /// <para>
     /// This does not stop any previous animation(s) that are already playing.
@@ -553,11 +642,23 @@ public unsafe partial struct CharacterBase {
     [StructLayout(LayoutKind.Explicit, Size = 0x100)]
     public partial struct SkeletonAnimationContainer { // tentative name
         [FieldOffset(0)] public SkeletonResourceHandle* PartialSkeleton;
-        [FieldOffset(0x8)] public StdVector<Pointer<ResourceHandle>> PapVector1; // not well-understood yet
-        [FieldOffset(0x20)] public StdVector<Pointer<ResourceHandle>> PapVector2;
-        [FieldOffset(0x38)] public StdVector<Pointer<ResourceHandle>> PapVector3;
-
+        [FieldOffset(0x8), Obsolete("Use PapVectors instead.")] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector1; // not well-understood yet
+        [FieldOffset(0x20), Obsolete("Use PapVectors instead.")] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector2;
+        [FieldOffset(0x38), Obsolete("Use PapVectors instead.")] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector3;
+        // One layer for the main skeleton, one layer for the face
+        [FieldOffset(0x8), FixedSizeArray] internal FixedSizeArray2<SkeletonLayerAnimationContainer> _papVectors;
         [FieldOffset(0xF8)] public ResourceHandle* AnimationExchangeTable;
+    }
+
+    [StructLayout(LayoutKind.Explicit, Size = 0x78)]
+    public partial struct SkeletonLayerAnimationContainer {
+        [FieldOffset(0x00)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> CommonAnimationPacks;
+        [FieldOffset(0x18)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> WeaponDependentAnimationPacks;
+        [FieldOffset(0x30)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> TransientAnimationPacks;
+        [FieldOffset(0x48)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> MountAnimationPacks;
+        [FieldOffset(0x60)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> OrnamentAnimationPacks;
+
+        public Span<StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool>> AllAnimationPackVectors => MemoryMarshal.CreateSpan(ref CommonAnimationPacks, 5);
     }
 
     [GenerateInterop]
@@ -567,6 +668,20 @@ public unsafe partial struct CharacterBase {
         [FieldOffset(0x18), FixedSizeArray] internal FixedSizeArray10<Pointer<MaterialResourceHandle>> _materialResourceHandles;
         [FieldOffset(0x68)] public MaterialResourceHandle* SkinMaterialResourceHandle;
         [FieldOffset(0xD0)] public StagingAreaFlags Flags;
+    }
+
+    /// <summary>
+    /// An animation pack that can be arbitrarily loaded and unloaded at any time.
+    /// </summary>
+    [StructLayout(LayoutKind.Explicit, Size = 0x20)]
+    public struct TransientAnimationPack {
+        [FieldOffset(0x00)] public uint SelfHash;
+        [FieldOffset(0x04)] public uint PapNameHash;
+        [FieldOffset(0x08)] public uint AnimationModelId;
+        [FieldOffset(0x0C)] public uint AnimationVariant;
+        [FieldOffset(0x10)] public WeaponTypeCode PrimaryWeaponType;
+        [FieldOffset(0x14)] public WeaponTypeCode SecondaryWeaponType;
+        [FieldOffset(0x18)] public AnimationPackCategory AnimationPackCategory;
     }
 
     [Flags]

@@ -1,4 +1,5 @@
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
+using FFXIVClientStructs.FFXIV.Client.Graphics.Animation;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Client.System.Resource.Handle;
@@ -36,6 +37,9 @@ public unsafe partial struct Weapon : ICreatable<Weapon> {
 
     [MemberFunction("E8 ?? ?? ?? ?? 49 8B 16 48 8B 0D ?? ?? ?? ??")]
     public partial bool Initialize(WeaponCreateInfo* weaponData);
+
+    [MemberFunction("E8 ?? ?? ?? ?? 8B F8 48 8B 4E 08")]
+    public partial WeaponTypeCode GetWeaponTypeCode();
 
     [StructLayout(LayoutKind.Explicit, Size = 0x20)]
     public struct ChangedWeaponData {

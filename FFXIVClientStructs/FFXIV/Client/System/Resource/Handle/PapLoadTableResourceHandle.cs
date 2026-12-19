@@ -1,3 +1,5 @@
+using FFXIVClientStructs.FFXIV.Client.Graphics.Animation;
+
 namespace FFXIVClientStructs.FFXIV.Client.System.Resource.Handle;
 
 // Client::System::Resource::Handle::PapLoadTableResourceHandle
@@ -93,8 +95,8 @@ public unsafe partial struct PapLoadTableResourceHandle {
         /// <summary>
         /// The character type and model ID that this entry affects.
         /// </summary>
-        [BitField<ushort>(nameof(CharacterType), sizeof(ushort), sizeof(ushort))] // 0: human, 1: monster, 2: demihuman, 3: weapon, different order from ModelType
-        [BitField<ushort>(nameof(ModelId), 0, sizeof(ushort))]
+        [BitField<ushort>(nameof(CharacterType), 16, 16)] // 0: human, 1: monster, 2: demihuman, 3: weapon, different order from ModelType
+        [BitField<ushort>(nameof(ModelId), 0, 16)]
         [FieldOffset(0x0)] public uint AnimationModelId;
 
         /// <summary>
@@ -127,8 +129,8 @@ public unsafe partial struct PapLoadTableResourceHandle {
         /// <summary>
         /// The character type and model ID of the animation pack being redirected to.
         /// </summary>
-        [BitField<ushort>(nameof(CharacterType), sizeof(ushort), sizeof(ushort))] // 0: human, 1: monster, 2: demihuman, 3: weapon, different order from ModelType
-        [BitField<ushort>(nameof(ModelId), 0, sizeof(ushort))]
+        [BitField<ushort>(nameof(CharacterType), 16, 16)] // 0: human, 1: monster, 2: demihuman, 3: weapon, different order from ModelType
+        [BitField<ushort>(nameof(ModelId), 0, 16)]
         [FieldOffset(0x0)] public uint AnimationModelId;
 
         /// <summary>
@@ -151,7 +153,7 @@ public unsafe partial struct PapLoadTableResourceHandle {
     [FieldOffset(0xD8)] private RedirectEntry* _redirectEntriesPtr;
     [FieldOffset(0xE0)] public byte* PapFolderData;
     [FieldOffset(0xE8)] public byte* PapNameData;
-    //[FieldOffset(0xF0)] looks like a StdMap or StdSet, except neither quite line up how I'd expect. Maps string hashes to their offset in the PapFolderNameData.
+    [FieldOffset(0xF0)] public StdMap<uint, ushort> FolderHashToOffset;
 
     public Span<AnimationEntry> AnimationEntries
         => new(_animationEntriesPtr, Header->AnimationEntryCount);
@@ -167,6 +169,14 @@ public unsafe partial struct PapLoadTableResourceHandle {
 
     public CStringPointer GetPapName(uint offset)
         => new(&PapNameData[offset]);
+
+    /// <summary>
+    /// Searches for the name of an animation pack root folder in the list of known folders.
+    /// </summary>
+    /// <param name="papFolder">The name of the folder to search for.</param>
+    /// <returns>The offset of the folder in <see cref="PapFolderData"/>, or <see cref="ushort.MaxValue"/> if it was not present.</returns>
+    [MemberFunction("40 57 48 8B FA"), GenerateStringOverloads]
+    public partial ushort FindFolderOffset(CStringPointer papFolder);
 
     /// <summary>
     /// Determines the final animation pack to use for a certain animation to be played by a specific model.
@@ -196,4 +206,31 @@ public unsafe partial struct PapLoadTableResourceHandle {
     [Obsolete("Incorrect parameter type. Use overload with byte* buffer.", true)]
     public void MakeAnimationPackPath(char* buffer, nint bufferLength, uint animationModelId, uint animationVariant, CStringPointer folder, CStringPointer name)
         => MakeAnimationPackPath((byte*)buffer, bufferLength, animationModelId, animationVariant, folder, name);
+
+    /// <summary>
+    /// Loads a single animation pack.
+    /// </summary>
+    /// <remarks>
+    /// Animation pack categories <see cref="AnimationPackCategory.FullPath"/> and <see cref="AnimationPackCategory.FullPath2"/> treat <paramref name="animationPackName"/> as a full path to a <c>.pap</c> resource,
+    /// and animation pack categories <see cref="AnimationPackCategory.Common"/> and <see cref="AnimationPackCategory.WeaponDependent"/> treat <paramref name="animationPackName"/> as an extensionless path relative to the <c>bt_common</c> and <c>bt_XXX_XXX</c> animation directories, respectively.
+    /// <br />
+    /// Other animation pack categories are not supported.
+    /// </remarks>
+    /// <param name="animationModelId">The character type and model ID of the animation pack.</param>
+    /// <param name="animationVariant">The animation variant of the animation pack.</param>
+    /// <param name="primaryWeaponType">The weapon type code of the primary weapon the character has equipped, or <see cref="WeaponTypeCode.Empty"/> if they do not have any primary weapon equipped or the <paramref name="animationPackCategory"/> does not require it.</param>
+    /// <param name="secondaryWeaponType">The weapon type code of the secondary weapon the character has equipped, or <see cref="WeaponTypeCode.Empty"/> if they do not have any secondary weapon equipped or the <paramref name="animationPackCategory"/> does not require it.</param>
+    /// <param name="animationPackCategory">The category of animation pack to load, which determines how to resolve <paramref name="animationPackName"/> to a path among other things.</param>
+    /// <param name="animationPackName">The name of the animation pack, which is handled differently based on the <paramref name="animationPackCategory"/>.</param>
+    /// <param name="resourceCategory">The resource category of the animation pack to load.</param>
+    /// <returns>The resource handle of the loaded animation pack.</returns>
+    [MemberFunction("48 83 EC 68 44 8B 94 24")]
+    public partial PartialAnimationPackResourceHandle* LoadAnimationPack(
+        uint animationModelId,
+        int animationVariant,
+        WeaponTypeCode primaryWeaponType,
+        WeaponTypeCode secondaryWeaponType,
+        AnimationPackCategory animationPackCategory,
+        CStringPointer animationPackName,
+        ResourceCategory resourceCategory);
 }
