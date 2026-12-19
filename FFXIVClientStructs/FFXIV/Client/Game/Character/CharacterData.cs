@@ -54,6 +54,9 @@ public unsafe partial struct CharacterData {
     /// </remarks>
     [FieldOffset(0x38)] public GameObjectId CombatTaggerId;
 
+    [BitField<bool>(nameof(IsLovmMinionSelected), 0)]
+    [FieldOffset(0x40)] public byte LovmFlags;
+
     [VirtualFunction(0)]
     public partial CharacterData* Dtor(byte freeFlags);
 

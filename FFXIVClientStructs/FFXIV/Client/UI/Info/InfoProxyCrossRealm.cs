@@ -1,4 +1,5 @@
 using FFXIVClientStructs.FFXIV.Client.Game.Network;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
 namespace FFXIVClientStructs.FFXIV.Client.UI.Info;
 
@@ -9,6 +10,17 @@ namespace FFXIVClientStructs.FFXIV.Client.UI.Info;
 [Inherits<InfoProxyInterface>]
 [StructLayout(LayoutKind.Explicit, Size = 0x1A58)]
 public unsafe partial struct InfoProxyCrossRealm {
+    [FieldOffset(0x30)] private ushort ListingsReceived; // caps at 100
+    /// <remarks> Index of the first listing on the next page, -1 if none </remarks>
+    [FieldOffset(0x32)] private short NextPageStart;
+    /// <remarks> Index of the first listing on the previous page, -1 if none </remarks>
+    [FieldOffset(0x34)] private short PrevPageStart;
+    /// <remarks> PrevPageStart from before the current request, restored if the response doesn't have one </remarks>
+    [FieldOffset(0x36)] private short LastPrevPageStart;
+
+    [FieldOffset(0x440)] public ListingFilter Filter;
+    [FieldOffset(0x480)] public int PageSize; // 1 .. 100
+    [FieldOffset(0x484)] public byte PageIndex;
     [FieldOffset(0x485)] public byte LocalPlayerGroupIndex;
     [FieldOffset(0x486)] public byte GroupCount;
 
@@ -16,8 +28,15 @@ public unsafe partial struct InfoProxyCrossRealm {
     [FieldOffset(0x489)] public bool IsInAllianceRaid;
     [FieldOffset(0x48A)] public bool IsPartyLeader;
     [FieldOffset(0x48B)] public bool IsInCrossRealmParty;
+    /// <remarks> <see cref="ReceiveListing"/> drops the next listings packet and clears this </remarks>
+    [FieldOffset(0x48C)] public bool DiscardNextListingPacket;
+    [FieldOffset(0x48D)] public bool WaitingForListings;
+    [FieldOffset(0x48E)] private bool WaitingForNameSearch;
 
     [FieldOffset(0x498), FixedSizeArray] internal FixedSizeArray6<CrossRealmGroup> _crossRealmGroups;
+
+    [FieldOffset(0x1A50)] private ushort RequestSequence;
+    [FieldOffset(0x1A52)] private ushort LastRequestSequence;
 
     [MemberFunction("E8 ?? ?? ?? ?? F6 D8 1A C0")]
     public static partial bool IsCrossRealmParty();
@@ -54,6 +73,30 @@ public unsafe partial struct InfoProxyCrossRealm {
 
     [MemberFunction("40 53 41 57 48 83 EC 28 48 8B D9 4C 8B FA 48 8B 0D")]
     public partial void ReceiveListing(ServerIpcSegment<CrossRealmListingSegmentPacket>* packet);
+
+    [MemberFunction("0F B7 51 34 66 85 D2 78 ?? 0F B6 81 ?? ?? ?? ?? 84 C0 74 ?? FE C8")]
+    public partial bool RequestPrevPage();
+
+    /// <summary> Requests the page starting at listing <paramref name="start"/> using <see cref="Filter"/> and <see cref="PageSize"/>. </summary>
+    [MemberFunction("48 89 5C 24 ?? 55 56 57 48 8D AC 24 ?? ?? ?? ?? 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 85 ?? ?? ?? ?? 48 8B D9 0F BF F2")]
+    public partial bool SendListingsRequest(short start);
+
+    [StructLayout(LayoutKind.Explicit, Size = 0x40)]
+    public struct ListingFilter {
+        /// <remarks> 0 for the All tab, otherwise 1 &lt;&lt; tab </remarks>
+        [FieldOffset(0x04)] public AgentLookingForGroup.DutyCategory Category;
+
+        // I only took a brief look at these
+        [FieldOffset(0x10)] private ulong Jobs;
+        [FieldOffset(0x18)] private ushort MinItemLevel;
+        [FieldOffset(0x1A)] private byte Languages;
+        [FieldOffset(0x1B)] private byte SearchArea;
+
+        [FieldOffset(0x20)] private uint Duty1;
+        [FieldOffset(0x28)] private uint Duty2;
+        [FieldOffset(0x30)] private uint Duty3;
+        [FieldOffset(0x38)] private uint Duty4;
+    }
 }
 
 [GenerateInterop]
