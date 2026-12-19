@@ -4153,6 +4153,29 @@ enums:
     "Sphere": 2
     "Cylinder": 3
     "Plane": 4
+- type: Client::LayoutEngine::Housing::LayoutMode
+  name: LayoutMode
+  underlying: int
+  namespace: Client.LayoutEngine.Housing
+  flags: False
+  values:
+    "None": 0
+    "Moving": 1
+    "Rotating": 2
+    "Storing": 3
+    "Placing": 4
+    "Staining": 5
+    "Removing": 6
+- type: Client::LayoutEngine::Housing::FurnitureState
+  name: FurnitureState
+  underlying: int
+  namespace: Client.LayoutEngine.Housing
+  flags: False
+  values:
+    "None": 0
+    "Hovered": 1
+    "SoftSelected": 2
+    "Active": 3
 - type: Client::LayoutEngine::Group::SGDoorActionController::DoorState
   name: DoorState
   underlying: int
@@ -4163,6 +4186,27 @@ enums:
     "Open": 1
     "Closing": 2
     "Closed": 3
+- type: Client::LayoutEngine::Group::HousingItemCategory
+  name: HousingItemCategory
+  underlying: byte
+  namespace: Client.LayoutEngine.Group
+  flags: False
+  values:
+    "None": 0
+    "Chair": 12
+    "Table": 13
+    "Floor": 14
+    "Wall": 15
+    "Rug": 16
+    "Yard": 17
+- type: Client::LayoutEngine::Group::SharedGroupSnapFlags
+  name: SharedGroupSnapFlags
+  underlying: byte
+  namespace: Client.LayoutEngine.Group
+  flags: True
+  values:
+    "None": 0
+    "NeedsSnap": 8
 - type: Client::LayoutEngine::Group::SharedGroupStainFlags
   name: SharedGroupStainFlags
   underlying: int
@@ -4171,6 +4215,11 @@ enums:
   values:
     "None": 0
     "StainModified": 1
+    "Phased": 64
+    "WallSurface": 256
+    "TableSurface": 512
+    "Tabletop": 1024
+    "WallMount": 2048
 - type: Client::Graphics::Scene::ObjectType
   name: ObjectType
   underlying: int
@@ -4188,6 +4237,14 @@ enums:
     "EnvLocation": 8
     "Decal": 9
     "CullingBox": 10
+- type: Client::Graphics::Scene::BgObjectRenderFlags
+  name: BgObjectRenderFlags
+  underlying: int
+  namespace: Client.Graphics.Scene
+  flags: True
+  values:
+    "None": 0
+    "UseHousingSSAO": 33554432
 - type: Client::Graphics::Scene::CharacterBase::ModelType
   name: ModelType
   underlying: byte
@@ -38183,6 +38240,18 @@ structs:
     name: Size
     offset: 8
   member_functions: []
+- type: StdMap<Client::LayoutEngine::Group::SharedGroupLayoutInstance*, Client::Game::Object::HousingObject*>
+  name: StdMap`2
+  namespace: ''
+  union: False
+  fields:
+  - type: RedBlackTree::Node<StdPair<Client::LayoutEngine::Group::SharedGroupLayoutInstance*, Client::Game::Object::HousingObject*>>*
+    name: Head
+    offset: 0
+  - type: __int64
+    name: LongCount
+    offset: 8
+  member_functions: []
 - type: StdMap<Client::LayoutEngine::InstanceType, StdMap<unsigned __int64, Client::LayoutEngine::ILayoutInstance*>*>
   name: StdMap`2
   namespace: ''
@@ -38769,6 +38838,18 @@ structs:
     offset: 0
   - type: __int64
     name: LongCount
+    offset: 8
+  member_functions: []
+- type: StdPair<Client::LayoutEngine::Group::SharedGroupLayoutInstance*, Client::Game::Object::HousingObject*>
+  name: StdPair`2
+  namespace: ''
+  union: False
+  fields:
+  - type: Client::LayoutEngine::Group::SharedGroupLayoutInstance*
+    name: Item1
+    offset: 0
+  - type: Client::Game::Object::HousingObject*
+    name: Item2
     offset: 8
   member_functions: []
 - type: StdPair<Client::LayoutEngine::InstanceType, StdMap<unsigned __int64, Client::LayoutEngine::ILayoutInstance*>*>
@@ -67630,6 +67711,30 @@ structs:
     name: Myval
     offset: 16
   member_functions: []
+- type: RedBlackTree::Node<StdPair<Client::LayoutEngine::Group::SharedGroupLayoutInstance*, Client::Game::Object::HousingObject*>>
+  name: Node
+  namespace: Helper
+  union: False
+  fields:
+  - type: RedBlackTree::Node<StdPair<Client::LayoutEngine::Group::SharedGroupLayoutInstance*, Client::Game::Object::HousingObject*>>*
+    name: _Left
+    offset: 0
+  - type: RedBlackTree::Node<StdPair<Client::LayoutEngine::Group::SharedGroupLayoutInstance*, Client::Game::Object::HousingObject*>>*
+    name: _Parent
+    offset: 8
+  - type: RedBlackTree::Node<StdPair<Client::LayoutEngine::Group::SharedGroupLayoutInstance*, Client::Game::Object::HousingObject*>>*
+    name: _Right
+    offset: 16
+  - type: Helper::RedBlackTreeNodeColor
+    name: _Color
+    offset: 24
+  - type: char
+    name: _Isnil
+    offset: 25
+  - type: StdPair<Client::LayoutEngine::Group::SharedGroupLayoutInstance*, Client::Game::Object::HousingObject*>
+    name: _Myval
+    offset: 32
+  member_functions: []
 - type: RedBlackTree::Node<StdPair<Client::LayoutEngine::InstanceType, StdMap<unsigned __int64, Client::LayoutEngine::ILayoutInstance*>*>>
   name: Node
   namespace: Helper
@@ -74693,12 +74798,18 @@ structs:
   union: False
   size: 224
   fields:
+  - type: Client::LayoutEngine::Group::HousingItemCategory
+    name: HousingItemCategory
+    offset: 0
   - type: byte
     name: DefaultStainIndex
     offset: 1
   - type: byte
     name: ChosenStainIndex
     offset: 2
+  - type: Client::LayoutEngine::Group::SharedGroupSnapFlags
+    name: SnapFlags
+    offset: 3
   - type: Client::LayoutEngine::Node::ChildNodeContainer
     name: ChildNodeContainer
     offset: 24
@@ -77285,6 +77396,9 @@ structs:
   - type: __int64
     name: CutscenePrefetchResource
     offset: 56
+  - type: Client::LayoutEngine::Housing::HousingLayoutController*
+    name: HousingLayoutController
+    offset: 64
   - type: __int64
     name: MillisecondsSinceLastUpdate
     offset: 104
@@ -123499,11 +123613,17 @@ structs:
     name: LoadedAnimationData
     offset: 184
   - type: byte
+    name: EmissiveIntensity
+    offset: 205
+  - type: byte
     name: ColorIntensity
     offset: 206
   - type: Client::Graphics::ByteColor
     name: Color
     offset: 208
+  - type: Client::Graphics::Scene::BgObjectRenderFlags
+    name: RenderFlags
+    offset: 212
   virtual_functions:
   - name: dtor
     offset: 0
@@ -134693,6 +134813,9 @@ structs:
   - type: __int16
     name: HousingFurnitureIndex
     offset: 430
+  - type: byte
+    name: ChosenStainIndex
+    offset: 432
   virtual_functions:
   - name: GetGameObjectId
     offset: 8
@@ -135543,6 +135666,68 @@ structs:
     offset: 272
   virtual_functions: []
   member_functions: []
+- type: Client::LayoutEngine::Housing::HousingLayoutController
+  name: HousingLayoutController
+  namespace: Client.LayoutEngine.Housing
+  union: False
+  size: 576
+  fields:
+  - type: Client::LayoutEngine::Housing::LayoutMode
+    name: LayoutMode
+    offset: 0
+  - type: Client::LayoutEngine::Housing::LayoutMode
+    name: PreviousMode
+    offset: 4
+  - type: Client::LayoutEngine::Housing::FurnitureState
+    name: FurnitureState
+    offset: 8
+  - type: Client::LayoutEngine::Group::SharedGroupLayoutInstance*
+    name: HoveredInstance
+    offset: 16
+  - type: Client::LayoutEngine::Group::SharedGroupLayoutInstance*
+    name: SelectedInstance
+    offset: 24
+  - type: Client::LayoutEngine::Housing::HousingLayoutController*
+    name: Self
+    offset: 144
+  - type: Common::Math::Vector3
+    name: UnkB0
+    offset: 176
+  - type: Common::Math::Vector3
+    name: UnkD0
+    offset: 208
+  - type: Common::Math::Vector3
+    name: UnkE0
+    offset: 224
+  - type: Client::LayoutEngine::Transform
+    name: Unk0F0
+    offset: 240
+  - type: Client::LayoutEngine::Transform
+    name: SavedTransform
+    offset: 288
+  - type: char
+    name: UpdatePending
+    offset: 394
+  - type: Common::Math::Vector2
+    name: MouseScreenPos
+    offset: 416
+  - type: Common::Math::Vector2
+    name: Unk1B0
+    offset: 432
+  - type: Common::Math::Vector2
+    name: Unk1C0
+    offset: 448
+  - type: StdMap<Client::LayoutEngine::Group::SharedGroupLayoutInstance*, Client::Game::Object::HousingObject*>
+    name: FurnitureMap
+    offset: 488
+  member_functions: []
+  static_member_functions:
+  - signature: E9 ?? ?? ?? ?? 48 83 C4 ?? 41 5C C3
+    return_type: void
+    name: SnapFurniture
+    parameters:
+    - type: char
+      name: onlySnapDirtyFurniture
 - type: Client::LayoutEngine::Layer::ChairMarkerLayoutInstance
   name: ChairMarkerLayoutInstance
   namespace: Client.LayoutEngine.Layer
@@ -168037,6 +168222,40 @@ structs:
       name: this
     - type: unsigned int
       name: index
+  - signature: E8 ?? ?? ?? ?? 8B D7 45 33 C9
+    return_type: char
+    name: TryApplyDecoration
+    parameters:
+    - type: Client::LayoutEngine::Group::SharedGroupLayoutInstance*
+      name: this
+    - type: __int64
+      name: slot
+    - type: unsigned __int16
+      name: key
+  - signature: E8 ?? ?? ?? ?? 41 0F B6 47 ?? 0F AB F8
+    return_type: char
+    name: TryApplyDecorationVariant
+    parameters:
+    - type: Client::LayoutEngine::Group::SharedGroupLayoutInstance*
+      name: this
+    - type: unsigned int
+      name: slot
+    - type: unsigned __int16
+      name: growthStage
+    - type: unsigned __int16
+      name: variant
+  - signature: E8 ?? ?? ?? ?? EB ?? E8 ?? ?? ?? ?? 8B D7
+    return_type: char
+    name: TryApplyAquariumDecoration
+    parameters:
+    - type: Client::LayoutEngine::Group::SharedGroupLayoutInstance*
+      name: this
+    - type: unsigned int
+      name: slot
+    - type: unsigned __int16
+      name: key
+    - type: unsigned __int16
+      name: size
   static_member_functions:
   - signature: 33 C0 81 F9 ?? ?? ?? ?? 0F 42 C1
     return_type: Client::Graphics::ByteColor*

@@ -8,8 +8,9 @@ namespace FFXIVClientStructs.FFXIV.Client.LayoutEngine.Housing;
 /// <summary>
 /// Manager for all things related to Layout Editing mode in housing.
 /// </summary>
+[GenerateInterop]
 [StructLayout(LayoutKind.Explicit, Size = 0x240)]
-public unsafe struct HousingLayoutController {
+public unsafe partial struct HousingLayoutController {
     [FieldOffset(0x0)] public LayoutMode LayoutMode;
     [FieldOffset(0x4)] public LayoutMode PreviousMode;
     [FieldOffset(0x8)] public FurnitureState FurnitureState;
@@ -33,6 +34,9 @@ public unsafe struct HousingLayoutController {
     [FieldOffset(0x1C0)] private Vector2 Unk1C0;
     
     [FieldOffset(0x1E8)] public StdMap<Pointer<SharedGroupLayoutInstance>, Pointer<HousingObject>> FurnitureMap;
+
+    [MemberFunction("E9 ?? ?? ?? ?? 48 83 C4 ?? 41 5C C3")]
+    public partial void SnapFurniture(bool onlySnapDirtyFurniture);
 }
 
 public enum LayoutMode {

@@ -10798,6 +10798,9 @@ classes:
   Client::LayoutEngine::Housing::HousingEventListener:
     vtbls:
       - ea: 0x14218DDB0
+  Client::LayoutEngine::Housing::HousingLayoutController:
+    funcs:
+      0x14072FA90: SnapFurniture
   Client::LayoutEngine::Housing::HousingObjectLayoutInstance:
     vtbls:
       - ea: 0x14218DE98

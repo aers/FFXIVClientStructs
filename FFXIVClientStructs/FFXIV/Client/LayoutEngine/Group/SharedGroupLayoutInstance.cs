@@ -147,10 +147,15 @@ public unsafe partial struct SharedGroupLayoutInstance {
 
 [StructLayout(LayoutKind.Explicit, Size = 0xE0)]
 public partial struct SharedGroupStainInfo {
+    /// <summary> Matches the column in HousingFurniture / HousingYardObject. Used by snapping functions to determine how to snap. </summary>
+    [FieldOffset(0x00)] public HousingItemCategory HousingItemCategory;
+    
     /// <summary>
     /// The stain to use if <see cref="ChosenStainIndex"/> is zero.
     /// </summary>
     [FieldOffset(0x01)] public byte DefaultStainIndex;
+
+    [FieldOffset(0x03)] public SharedGroupSnapFlags SnapFlags;
 
     /// <summary>
     /// The stain that has been specified to be used for the group, or zero to use the <see cref="DefaultStainIndex"/>.
@@ -166,6 +171,24 @@ public partial struct SharedGroupStainInfo {
     [FieldOffset(0xC4)] public SharedGroupStainFlags Flags;
 }
 
+public enum HousingItemCategory : byte
+{
+    None = 0,
+    Chair = 12,
+    Table = 13,
+    Floor = 14,
+    Wall = 15,
+    Rug = 16,
+    Yard = 17,
+}
+
+[Flags]
+public enum SharedGroupSnapFlags : byte
+{
+    None = 0,
+    NeedsSnap = 1 << 3
+}
+
 [Flags]
 public enum SharedGroupStainFlags {
     None = 0,
@@ -175,8 +198,18 @@ public enum SharedGroupStainFlags {
     /// </summary>
     StainModified = 1 << 0,
     
-    /// <summary>
-    /// This is set when the instance's collision gets disabled, when the player is far enough away this is removed.
-    /// </summary>
-    Phased = 1 << 6
+    /// <summary> This is set when the instance's collision gets disabled, when the player is far enough away this is removed. </summary>
+    Phased = 1 << 6,
+    
+    /// <summary> <see cref="WallMount"/> items snap onto this </summary>
+    WallSurface = 1 << 8,
+    
+    /// <summary> <see cref="Tabletop"/> items snap onto this </summary>
+    TableSurface = 1 << 9,
+    
+    /// <summary> Snaps onto <see cref="TableSurface"/> items </summary>
+    Tabletop = 1 << 10,
+    
+    /// <summary> Snaps onto <see cref="WallSurface"/> items </summary>
+    WallMount = 1 << 11
 }
