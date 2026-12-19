@@ -175,7 +175,7 @@ public enum HousingItemCategory : byte {
     None = 0,
     Chair = 12,
     Table = 13,
-    Floor = 14,
+    Tabletop = 14,
     Wall = 15,
     Rug = 16,
     Yard = 17,
