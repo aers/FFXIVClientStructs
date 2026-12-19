@@ -95830,6 +95830,12 @@ structs:
     parameters:
     - type: Animation::Rig::hkaPose*
       name: this
+  - signature: E8 ?? ?? ?? ?? 48 8B E8 8B 58
+    return_type: Common::Base::Container::Array::hkArray<Common::Base::Math::QsTransform::hkQsTransformf>*
+    name: AccessUnsyncedPoseModelSpace
+    parameters:
+    - type: Animation::Rig::hkaPose*
+      name: this
   - signature: 48 8B 01 4C 8B C9 4C 8B 41 08
     return_type: void
     name: SetToReferencePose
