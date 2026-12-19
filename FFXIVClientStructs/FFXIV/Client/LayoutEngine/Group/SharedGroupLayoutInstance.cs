@@ -97,6 +97,32 @@ public unsafe partial struct SharedGroupLayoutInstance {
     public partial bool IsTimelineIndexValid(uint index);
 
     /// <summary>
+    /// Tries to apply a decoration, in this case being wallpapers, paintings, fish prints, or even plants.
+    /// </summary>
+    /// <param name="slot">The child slot to load the decoration, usually zero unless this is for farmland</param>
+    /// <param name="key">The model key to load, this is found via VaseFlower (a bit of a misnomer), or GardeningSeed sheets</param>
+    [MemberFunction("E8 ?? ?? ?? ?? 8B D7 45 33 C9")]
+    public partial bool TryApplyDecoration(long slot, ushort key);
+
+    /// <summary>
+    /// Tries to apply a variant to a loaded decoration such as flowers or plants.
+    /// </summary>
+    /// <param name="slot">Child slot 0-8</param>
+    /// <param name="growthStage">The stage of growth, from 1-4</param>
+    /// <param name="variant">The variant to load, 0-8 for flower colors.</param>
+    [MemberFunction("E8 ?? ?? ?? ?? 41 0F B6 47 ?? 0F AB F8")]
+    public partial bool TryApplyDecorationVariant(uint slot, ushort growthStage, ushort variant);
+
+    /// <summary>
+    /// Tries to load aquarium data
+    /// </summary>
+    /// <param name="slot">0 = Water Type (AquariumWater sheet), 1 = Accessory, 2-5 = Fish (AquariumFish sheet)</param>
+    /// <param name="key">The model key to load</param>
+    /// <param name="size">Typically the size of the aquarium, but for fish it seems to depend on their size.</param>
+    [MemberFunction("E8 ?? ?? ?? ?? EB ?? E8 ?? ?? ?? ?? 8B D7")]
+    public partial bool TryApplyAquariumDecoration(uint slot, ushort key, ushort size);
+
+    /// <summary>
     /// Attempts to set the stain on the models in this group.
     /// </summary>
     /// <param name="stainIndex">
@@ -121,10 +147,15 @@ public unsafe partial struct SharedGroupLayoutInstance {
 
 [StructLayout(LayoutKind.Explicit, Size = 0xE0)]
 public partial struct SharedGroupStainInfo {
+    /// <summary> Matches the column in HousingFurniture / HousingYardObject. Used by snapping functions to determine how to snap. </summary>
+    [FieldOffset(0x00)] public HousingItemCategory HousingItemCategory;
+    
     /// <summary>
     /// The stain to use if <see cref="ChosenStainIndex"/> is zero.
     /// </summary>
     [FieldOffset(0x01)] public byte DefaultStainIndex;
+
+    [FieldOffset(0x03)] public SharedGroupSnapFlags SnapFlags;
 
     /// <summary>
     /// The stain that has been specified to be used for the group, or zero to use the <see cref="DefaultStainIndex"/>.
@@ -140,6 +171,22 @@ public partial struct SharedGroupStainInfo {
     [FieldOffset(0xC4)] public SharedGroupStainFlags Flags;
 }
 
+public enum HousingItemCategory : byte {
+    None = 0,
+    Chair = 12,
+    Table = 13,
+    Tabletop = 14,
+    Wall = 15,
+    Rug = 16,
+    Yard = 17,
+}
+
+[Flags]
+public enum SharedGroupSnapFlags : byte {
+    None = 0,
+    NeedsSnap = 1 << 3
+}
+
 [Flags]
 public enum SharedGroupStainFlags {
     None = 0,
@@ -148,4 +195,19 @@ public enum SharedGroupStainFlags {
     /// If this bit is set, the next call to <see cref="SharedGroupLayoutInstance.ReapplyStain"/> will apply the stain color.
     /// </summary>
     StainModified = 1 << 0,
+    
+    /// <summary> This is set when the instance's collision gets disabled, when the player is far enough away this is removed. </summary>
+    Phased = 1 << 6,
+    
+    /// <summary> <see cref="WallMount"/> items snap onto this </summary>
+    WallSurface = 1 << 8,
+    
+    /// <summary> <see cref="Tabletop"/> items snap onto this </summary>
+    TableSurface = 1 << 9,
+    
+    /// <summary> Snaps onto <see cref="TableSurface"/> items </summary>
+    Tabletop = 1 << 10,
+    
+    /// <summary> Snaps onto <see cref="WallSurface"/> items </summary>
+    WallMount = 1 << 11
 }

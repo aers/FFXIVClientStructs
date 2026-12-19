@@ -14,6 +14,8 @@ public unsafe partial struct HousingObject {
 
     /// <remarks> Index in <see cref="HousingFurnitureManager.FurnitureMemory"/> of either <see cref="IndoorTerritory"/> or <see cref="OutdoorTerritory"/> depending on <see cref="HousingObjectId.Type"/>. </remarks>
     [FieldOffset(0x1AE)] public short HousingFurnitureIndex;
+    
+    [FieldOffset(0x1B0)] public byte ChosenStainIndex;
 }
 
 [StructLayout(LayoutKind.Explicit, Size = 0x04)]
