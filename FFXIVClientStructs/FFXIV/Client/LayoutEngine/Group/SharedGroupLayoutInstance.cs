@@ -171,8 +171,7 @@ public partial struct SharedGroupStainInfo {
     [FieldOffset(0xC4)] public SharedGroupStainFlags Flags;
 }
 
-public enum HousingItemCategory : byte
-{
+public enum HousingItemCategory : byte {
     None = 0,
     Chair = 12,
     Table = 13,
@@ -183,8 +182,7 @@ public enum HousingItemCategory : byte
 }
 
 [Flags]
-public enum SharedGroupSnapFlags : byte
-{
+public enum SharedGroupSnapFlags : byte {
     None = 0,
     NeedsSnap = 1 << 3
 }
