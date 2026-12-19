@@ -98,7 +98,7 @@ public unsafe partial struct hkaPose {
 
     [MemberFunction("E8 ?? ?? ?? ?? 48 8B E8 8B 58")]
     public partial hkArray<hkQsTransformf>* AccessUnsyncedPoseModelSpace();
-    
+
     // [MemberFunction("")]
     // public partial hkArray<float>* GetFloatSlotValues();
 
