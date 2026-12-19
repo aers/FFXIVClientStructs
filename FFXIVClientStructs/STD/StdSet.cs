@@ -54,7 +54,7 @@ public unsafe struct StdSet<T, TMemorySpace>
     }
 
     /// <inheritdoc/>
-    public void Clear() => Tree.EraseHead();
+    public void Clear() => Tree.EraseHead<TMemorySpace>();
 
     /// <inheritdoc/>
     public readonly bool Contains(in T item) {
@@ -75,7 +75,7 @@ public unsafe struct StdSet<T, TMemorySpace>
     }
 
     /// <inheritdoc/>
-    public void Dispose() => Tree.EraseHead();
+    public void Dispose() => Tree.EraseHead<TMemorySpace>();
 
     /// <inheritdoc cref="object.Equals(object?)"/>
     public readonly bool Equals(in StdSet<T, TMemorySpace> other) => Tree.Equals(other.Tree);
@@ -98,7 +98,7 @@ public unsafe struct StdSet<T, TMemorySpace>
         using var enumerator = GetEnumerator();
         for (var state = enumerator.MoveNext(); state;) {
             state = otherSet.Contains(enumerator.Current)
-                ? enumerator.DeleteAndMoveNext()
+                ? enumerator.DeleteAndMoveNext<TMemorySpace>()
                 : enumerator.MoveNext();
         }
     }
@@ -118,7 +118,7 @@ public unsafe struct StdSet<T, TMemorySpace>
         using var enumerator = GetEnumerator();
         for (var state = enumerator.MoveNext(); state;) {
             state = !otherSet.Contains(enumerator.Current)
-                ? enumerator.DeleteAndMoveNext()
+                ? enumerator.DeleteAndMoveNext<TMemorySpace>()
                 : enumerator.MoveNext();
         }
     }
@@ -164,7 +164,7 @@ public unsafe struct StdSet<T, TMemorySpace>
         var b = Tree.FindLowerBound(item).Bound;
         if (b is null || !StdOps<T>.ContentEquals(b->_Myval, item))
             return false;
-        Tree.ExtractAndErase(b);
+        Tree.ExtractAndErase<TMemorySpace>(b);
         return true;
     }
 
@@ -185,7 +185,7 @@ public unsafe struct StdSet<T, TMemorySpace>
         using var enumerator = GetEnumerator();
         for (var state = enumerator.MoveNext(); state;) {
             state = otherSet.Remove(enumerator.Current)
-                ? enumerator.DeleteAndMoveNext()
+                ? enumerator.DeleteAndMoveNext<TMemorySpace>()
                 : enumerator.MoveNext();
         }
 

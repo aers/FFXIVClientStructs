@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Diagnostics.CodeAnalysis;
+using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.STD.Helper;
 
 namespace FFXIVClientStructs.STD.ContainerInterface;
@@ -208,7 +209,9 @@ public unsafe interface IStdMap<TKey, TValue>
         readonly object IEnumerator.Current => Current;
 
         public bool MoveNext() => _enumerator.MoveNext();
-        public bool DeleteAndMoveNext() => _enumerator.DeleteAndMoveNext();
+        [Obsolete("Use the overload with a specific static memory space.")]
+        public bool DeleteAndMoveNext() => DeleteAndMoveNext<IStaticMemorySpace.Default>();
+        public bool DeleteAndMoveNext<TMemorySpace>() where TMemorySpace : IStaticMemorySpace => _enumerator.DeleteAndMoveNext<TMemorySpace>();
         public void Reset() => _enumerator.Reset();
         public void Dispose() => _enumerator.Dispose();
 
@@ -270,7 +273,9 @@ public unsafe interface IStdMap<TKey, TValue>
         readonly object IEnumerator.Current => Current;
 
         public bool MoveNext() => _enumerator.MoveNext();
-        public bool DeleteAndMoveNext() => _enumerator.DeleteAndMoveNext();
+        [Obsolete("Use the overload with a specific static memory space.")]
+        public bool DeleteAndMoveNext() => DeleteAndMoveNext<IStaticMemorySpace.Default>();
+        public bool DeleteAndMoveNext<TMemorySpace>() where TMemorySpace : IStaticMemorySpace => _enumerator.DeleteAndMoveNext<TMemorySpace>();
         public void Reset() => _enumerator.Reset();
         public void Dispose() => _enumerator.Dispose();
 
@@ -289,7 +294,9 @@ public unsafe interface IStdMap<TKey, TValue>
         readonly object IEnumerator.Current => Current;
 
         public bool MoveNext() => _enumerator.MoveNext();
-        public bool DeleteAndMoveNext() => _enumerator.DeleteAndMoveNext();
+        [Obsolete("Use the overload with a specific static memory space.")]
+        public bool DeleteAndMoveNext() => DeleteAndMoveNext<IStaticMemorySpace.Default>();
+        public bool DeleteAndMoveNext<TMemorySpace>() where TMemorySpace : IStaticMemorySpace => _enumerator.DeleteAndMoveNext<TMemorySpace>();
         public void Reset() => _enumerator.Reset();
         public void Dispose() => _enumerator.Dispose();
     }

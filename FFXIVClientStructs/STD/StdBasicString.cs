@@ -725,7 +725,7 @@ public unsafe struct StdBasicString<T, TEncoding, TMemorySpace>
                 data.CopyTo(new Span<T>(p, BufSize));
             Debug.Assert(count < BufSize, "count < BufSize");
             BufferBytes[count] = 0;
-            IMemorySpace.Free(oldPtr, (nuint)((prevCapacity + 1) * sizeof(T)));
+            TMemorySpace.Free(oldPtr, (nuint)((prevCapacity + 1) * sizeof(T)));
             return BufSize;
         }
 
@@ -740,7 +740,7 @@ public unsafe struct StdBasicString<T, TEncoding, TMemorySpace>
         newAlloc[count] = default;
 
         if (IsLargeMode)
-            IMemorySpace.Free(oldPtr, (nuint)((prevCapacity + 1) * sizeof(T)));
+            TMemorySpace.Free(oldPtr, (nuint)((prevCapacity + 1) * sizeof(T)));
 
         ULongCapacity = (ulong)newCapacity;
         *(T**)Unsafe.AsPointer(ref BufferBytes[0]) = newAlloc;
