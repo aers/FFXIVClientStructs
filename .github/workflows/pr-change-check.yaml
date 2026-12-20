@@ -41,7 +41,7 @@ jobs:
           fi
       - name: Save check result
         run: |
-          mkdir -p ./pr-check
+          mkdir -p ./pr-check/exporter
           echo "${{ github.event.pull_request.number }}" > ./pr-check/exporter/pr-number
           if [ -f ./ida/errors.txt ]; then
             cp ./ida/errors.txt ./pr-check/exporter/errors.txt
@@ -137,7 +137,7 @@ jobs:
         fi
     - name: Save check result
       run: |
-        mkdir -p ./pr-check
+        mkdir -p ./pr-check/compat
         echo "${{ github.event.pull_request.number }}" > ./pr-check/compat/pr-number
         if [ -f ./ida/errors.txt ]; then
           cp ./ida/errors.txt ./pr-check/compat/errors.txt
