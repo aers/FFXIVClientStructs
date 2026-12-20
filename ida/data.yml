@@ -10279,6 +10279,7 @@ classes:
       0x14069B9D0: SetItemRendererDragDropEnabled
       0x14069BB40: SetDragDropPayloadData
       0x14069BBB0: CancelDragDrop
+      0x14069BC40: RebuildRendererNodes
       0x14069E430: HandleFocusStop
       0x14069E660: HandleFocusStart
       0x14069E7F0: HandleMouseDown
