@@ -26,7 +26,7 @@ public unsafe partial struct CharacterBase {
     public const int MaterialsPerSlot = 10;
 
     [Flags]
-    public enum ResidentAnimationTypeFlags : uint {
+    public enum ResidentAnimationTypeFlags {
         Common = 1 << 0,
         WeaponDependent = 1 << 1,
         // Not sure if bit 2 is ever used, face animations use 0x3C8 instead
