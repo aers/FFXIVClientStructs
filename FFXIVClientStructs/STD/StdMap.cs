@@ -152,10 +152,10 @@ public unsafe struct StdMap<TKey, TValue, TMemorySpace>
     }
 
     /// <inheritdoc/>
-    public void Clear() => Tree.EraseHead();
+    public void Clear() => Tree.EraseHead<TMemorySpace>();
 
     /// <inheritdoc/>
-    public void Dispose() => Tree.EraseHead();
+    public void Dispose() => Tree.EraseHead<TMemorySpace>();
 
     /// <inheritdoc/>
     public readonly bool ContainsKey(in TKey key) => Tree.FindLowerBound(key).KeyEquals(key);
@@ -170,7 +170,7 @@ public unsafe struct StdMap<TKey, TValue, TMemorySpace>
         if (!loc.KeyEquals(key))
             return false;
 
-        Tree.ExtractAndErase(loc.Bound);
+        Tree.ExtractAndErase<TMemorySpace>(loc.Bound);
         return true;
     }
 
@@ -180,7 +180,7 @@ public unsafe struct StdMap<TKey, TValue, TMemorySpace>
         if (!loc.KeyEquals(key) || !StdOps<TValue>.ContentEquals(value, loc.Bound->_Myval.Item2))
             return false;
 
-        Tree.ExtractAndErase(loc.Bound);
+        Tree.ExtractAndErase<TMemorySpace>(loc.Bound);
         return true;
     }
 

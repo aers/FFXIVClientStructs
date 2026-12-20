@@ -1,4 +1,5 @@
 using FFXIVClientStructs.FFXIV.Client.Graphics.Animation;
+using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Client.System.Resource.Handle;
 using FFXIVClientStructs.Havok.Animation.Playback;
 using FFXIVClientStructs.Havok.Animation.Playback.SampleAndBlend;
@@ -22,9 +23,12 @@ public unsafe partial struct PartialSkeleton {
     [FieldOffset(0x188)] public SkeletonParamResourceHandle* SkeletonParamResourceHandle;
     [FieldOffset(0x188), Obsolete("Use SkeletonParamResourceHandle")] public void* SkeletonParameterResourceHandle;
     [FieldOffset(0x190)] public SkeletonResourceHandle* SkeletonResourceHandle;
-    [FieldOffset(0x198)] public StdSet<Pointer<AnimationController>> AnimationControllers; // Includes easing & eased out
-    [FieldOffset(0x1A8)] public StdSet<Pointer<AnimationController>> AnimationControllersEasingOut;
-    [FieldOffset(0x1B8)] public StdSet<Pointer<AnimationController>> AnimationControllersEasedOut;
+    [FieldOffset(0x198), Obsolete("Use AnimationControllersFixed")] public StdSet<Pointer<AnimationController>> AnimationControllers; // Includes easing & eased out
+    [FieldOffset(0x1A8), Obsolete("Use AnimationControllersEasingOutFixed")] public StdSet<Pointer<AnimationController>> AnimationControllersEasingOut;
+    [FieldOffset(0x1B8), Obsolete("Use AnimationControllersEasedOutFixed")] public StdSet<Pointer<AnimationController>> AnimationControllersEasedOut;
+    [FieldOffset(0x198)] public StdSet<Pointer<AnimationController>, MemoryPool> AnimationControllersFixed; // Includes easing & eased out // TODO: Replace AnimationControllers
+    [FieldOffset(0x1A8)] public StdSet<Pointer<AnimationController>, MemoryPool> AnimationControllersEasingOutFixed; // TODO: Replace AnimationControllersEasingOut
+    [FieldOffset(0x1B8)] public StdSet<Pointer<AnimationController>, MemoryPool> AnimationControllersEasedOutFixed; // TODO: Replace AnimationControllersEasedOut
 
     public hkaAnimatedSkeleton* GetHavokAnimatedSkeleton(int index) {
         if (index is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(index));

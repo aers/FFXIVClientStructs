@@ -1,3 +1,5 @@
+using FFXIVClientStructs.STD.Helper;
+
 namespace FFXIVClientStructs.FFXIV.Client.System.Memory;
 
 // Client::System::Memory::MemoryPool
@@ -17,10 +19,16 @@ namespace FFXIVClientStructs.FFXIV.Client.System.Memory;
 /// </remarks>
 [GenerateInterop]
 [StructLayout(LayoutKind.Explicit, Size = 1)]
-public unsafe partial struct MemoryPool {
+public unsafe partial struct MemoryPool : IStaticMemorySpace {
     [MemberFunction("E8 ?? ?? ?? ?? 4C 6B F3")]
     public static partial void* Alloc(ulong size);
 
+    static void* IStaticMemorySpace.Allocate(nuint size, nuint alignment)
+        => Alloc(size);
+
     [MemberFunction("E8 ?? ?? ?? ?? 48 3B 77")]
     public static partial void Free(void* pointer);
+
+    static void IStaticMemorySpace.Free(void* ptr, ulong size)
+        => Free(ptr);
 }
