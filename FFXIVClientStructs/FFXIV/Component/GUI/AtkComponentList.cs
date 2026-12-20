@@ -201,6 +201,16 @@ public unsafe partial struct AtkComponentList : ICreatable<AtkComponentList> {
     [MemberFunction("E8 ?? ?? ?? ?? 44 39 64 24 ?? 74 ?? 48 8B 83")]
     public partial void CancelDragDrop();
 
+    /// <summary>
+    /// Rebuilds this lists Renderer Nodes to the newNodeCount.
+    /// Most often newNodeCount is set to "this->NumVisibleItems + 2 * NumVisibleRows - 1"
+    /// </summary>
+    /// <param name="newNodeCount">The amount of nodes after rebuilding.</param>
+    /// <param name="categoryNodeId">The base node id of the CategoryItemRenderer. If 0, takes the base node id of <see cref="FirstAtkComponentListItemRenderer"/>.</param>
+    /// <param name="startingNodeId">The base node id of the first new node. If 0, takes the base node id of <see cref="FirstAtkComponentListItemRenderer"/>.</param>
+    [MemberFunction("40 53 56 57 41 55 41 56 48 83 EC ?? 33 FF")]
+    public partial void RebuildRendererNodes(uint newNodeCount, uint categoryNodeId = 0, uint startingNodeId = 0);
+
     [MemberFunction("E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 45 8B CE 89 7C 24")]
     public partial bool HandleMouseDown(AtkEvent* atkEvent, AtkEventData.AtkMouseData* data);
 
