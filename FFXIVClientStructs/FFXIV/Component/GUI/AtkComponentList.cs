@@ -225,6 +225,13 @@ public unsafe partial struct AtkComponentList : ICreatable<AtkComponentList> {
     [MemberFunction("E8 ?? ?? ?? ?? 48 8B 44 24 ?? 83 FB")]
     public partial void PopulateAtkListItemData(AtkEventData.AtkListItemData* dst, AtkEventData.AtkMouseData* src, uint selectedIndex, AtkEventType eventType);
 
+    /// <summary>
+    /// Rebuilds this lists Renderer Nodes to the newNodeCount.
+    /// Most often newNodeCount is set to "this->NumVisibleItems + 2 * NumVisibleRows - 1"
+    /// </summary>
+    [MemberFunction("40 53 56 57 41 55 41 56 48 83 EC ?? 33 FF")]
+    public partial void RebuildRendererNodes(uint newNodeCount, uint a3 = 0, uint a4 = 0);
+
     [StructLayout(LayoutKind.Explicit, Size = 0x18)]
     public struct ListItem {
         /// <remarks> Used by <see cref="AtkComponentDropDownList"/>. </remarks>
