@@ -9,6 +9,7 @@ using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Client.System.Resource;
 using FFXIVClientStructs.FFXIV.Client.System.Resource.Handle;
 using FFXIVClientStructs.FFXIV.Common.Math;
+using FFXIVClientStructs.STD.Helper;
 
 namespace FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
 
@@ -94,7 +95,7 @@ public unsafe partial struct CharacterBase {
     [FieldOffset(0x358)] public void* EID; // Client::System::Resource::Handle::ElementIdResourceHandle - EID file for base skeleton
 
     [FieldOffset(0x360)] public void** IMCArray; // array of Client::System::Resource::Handle::ImageChangeDataResourceHandle ptrs size = SlotCount - IMC file for model in slot
-    [FieldOffset(0x368), Obsolete] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> AnimationsToLoad;
+    [FieldOffset(0x368), Obsolete] public StdVector<Pointer<PartialAnimationPackResourceHandle>> AnimationsToLoad;
     [FieldOffset(0x368)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentCommonAnimationsToLoad; // bt_common paps
     [FieldOffset(0x380)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentWeaponDependentAnimationsToLoad; // bt_XXX_XXX paps
     [FieldOffset(0x398)] public StdVector<Pointer<PartialAnimationPackResourceHandle>, MemoryPool> ResidentMountAnimationsToLoad; // mt_xXXXX paps
@@ -642,11 +643,11 @@ public unsafe partial struct CharacterBase {
     [StructLayout(LayoutKind.Explicit, Size = 0x100)]
     public partial struct SkeletonAnimationContainer { // tentative name
         [FieldOffset(0)] public SkeletonResourceHandle* PartialSkeleton;
-        [FieldOffset(0x8), Obsolete("Use PapVectors instead.")] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector1; // not well-understood yet
-        [FieldOffset(0x20), Obsolete("Use PapVectors instead.")] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector2;
-        [FieldOffset(0x38), Obsolete("Use PapVectors instead.")] public StdVector<Pointer<ResourceHandle>, MemoryPool> PapVector3;
+        [FieldOffset(0x8), Obsolete("Use LayerAnimationContainers instead.")] public StdVector<Pointer<ResourceHandle>> PapVector1; // not well-understood yet
+        [FieldOffset(0x20), Obsolete("Use LayerAnimationContainers instead.")] public StdVector<Pointer<ResourceHandle>> PapVector2;
+        [FieldOffset(0x38), Obsolete("Use LayerAnimationContainers instead.")] public StdVector<Pointer<ResourceHandle>> PapVector3;
         // One layer for the main skeleton, one layer for the face
-        [FieldOffset(0x8), FixedSizeArray] internal FixedSizeArray2<SkeletonLayerAnimationContainer> _papVectors;
+        [FieldOffset(0x8), FixedSizeArray] internal FixedSizeArray2<SkeletonLayerAnimationContainer> _layerAnimationContainers;
         [FieldOffset(0xF8)] public ResourceHandle* AnimationExchangeTable;
     }
 

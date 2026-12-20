@@ -14,7 +14,8 @@ namespace FFXIVClientStructs.FFXIV.Client.Graphics.Animation;
 public unsafe partial struct AnimationControllerHandle {
     [FieldOffset(0x10)] public float PrePausePlaySpeed; // The average play speed of all the controllers when this handle was paused.
     [FieldOffset(0x14)] public bool IsPaused;
-    [FieldOffset(0x18)] public StdSet<Pointer<AnimationController>, MemoryPool> Controllers;
+    [FieldOffset(0x18), Obsolete("Use ControllersFixed instead")] public StdSet<Pointer<AnimationController>> Controllers; // TODO: Remove in favor of ControllersFixed
+    [FieldOffset(0x18)] public StdSet<Pointer<AnimationController>, MemoryPool> ControllersFixed;
 
     [MemberFunction("48 89 5C 24 ?? 57 48 83 EC 40 F3 0F 10 49")]
     public partial void SetInitialParameters(PlayAnimationParams* playParams);
