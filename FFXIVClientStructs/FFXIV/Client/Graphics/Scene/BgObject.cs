@@ -23,7 +23,7 @@ public unsafe partial struct BgObject {
     [FieldOffset(0xCE)] public byte ColorIntensity;
     [FieldOffset(0xD0)] public ByteColor Color;
     
-    [FieldOffset(0xD4)] public BgObjectRenderFlags RenderFlags;
+    [FieldOffset(0xD6)] public BgObjectRenderFlags RenderFlags;
 
     /// <summary>
     /// Loads the skeleton and animation for this BgObject, if any.
@@ -137,7 +137,8 @@ public unsafe struct BgObjectAnimationData {
 }
 
 [Flags]
-public enum BgObjectRenderFlags {
+public enum BgObjectRenderFlags : ushort {
     None = 0,
-    UseHousingSSAO = 1 << 25
+    TransformModified = 1 << 5,
+    UseHousingSSAO = 1 << 9
 }
