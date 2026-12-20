@@ -102,7 +102,7 @@ public unsafe partial struct SharedGroupLayoutInstance {
     /// <param name="slot">The child slot to load the decoration, usually zero unless this is for farmland</param>
     /// <param name="key">The model key to load, this is found via VaseFlower (a bit of a misnomer), or GardeningSeed sheets</param>
     [MemberFunction("E8 ?? ?? ?? ?? 8B D7 45 33 C9")]
-    public partial bool TryApplyDecoration(long slot, ushort key);
+    public partial bool TryApplyDecoration(uint slot, ushort key);
 
     /// <summary>
     /// Tries to apply a variant to a loaded decoration such as flowers or plants.
