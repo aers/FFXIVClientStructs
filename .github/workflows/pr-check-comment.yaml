@@ -32,11 +32,12 @@ jobs:
             const path = require('path');
 
             const readResult = (name) => {
-              const numberFile = 'pr-number';
-              const errorsFile = 'errors.txt';
+              const dir = path.join('pr-check', name);
+              const numberFile = path.join(dir, 'pr-number');
               if (!fs.existsSync(numberFile)) {
                 return null;
               }
+              const errorsFile = path.join(dir, 'errors.txt');
               return {
                 prNumber: fs.readFileSync(numberFile, 'utf8').trim(),
                 errors: fs.existsSync(errorsFile) ? fs.readFileSync(errorsFile, 'utf8') : ''
