@@ -24,6 +24,9 @@ jobs:
           path: ./pr-check
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
+          merge-multiple: true
+      - name: Display structure of downloaded files
+        run: ls -R pr-check
       - name: Update PR comment and labels
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -44,8 +47,8 @@ jobs:
               };
             };
 
-            const exporter = readResult('pr-check-exporter');
-            const compat = readResult('pr-check-compat');
+            const exporter = readResult('exporter');
+            const compat = readResult('compat');
             if (!exporter) {
               core.info('No exporter result found, nothing to report.');
               return;

@@ -41,12 +41,12 @@ jobs:
           fi
       - name: Save check result
         run: |
-          mkdir -p ./pr-check
-          echo "${{ github.event.pull_request.number }}" > ./pr-check/pr-number
+          mkdir -p ./pr-check/exporter
+          echo "${{ github.event.pull_request.number }}" > ./pr-check/exporter/pr-number
           if [ -f ./ida/errors.txt ]; then
-            cp ./ida/errors.txt ./pr-check/errors.txt
+            cp ./ida/errors.txt ./pr-check/exporter/errors.txt
           else
-            : > ./pr-check/errors.txt
+            : > ./pr-check/exporter/errors.txt
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

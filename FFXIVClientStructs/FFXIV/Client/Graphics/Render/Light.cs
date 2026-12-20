@@ -94,6 +94,14 @@ public enum LightShape : uint {
     /// A light that emits from its location in a parallelogram along its positive Z axis.
     /// </summary>
     FlatLight = 4,
+
+    /// <summary>
+    /// A light that emits from its location in a line along its X axis.
+    /// </summary>
+    /// <remarks>
+    /// Only scalable along the X axis.
+    /// </remarks>
+    LineLight = 5,
 }
 
 /// <summary>

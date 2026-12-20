@@ -165,7 +165,7 @@ public unsafe partial struct RaptureAtkModule {
         [FieldOffset(0x24C)] public bool IsPrefix;
         [FieldOffset(0x24D)] public bool IsDirty;
 
-        public bool IsPrefixTitle => IsPrefix;
+        [Obsolete("Use IsPrefix")] public bool IsPrefixTitle => IsPrefix;
     }
 
     // Client::UI::RaptureAtkModule::ItemCache
