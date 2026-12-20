@@ -9,7 +9,7 @@ namespace FFXIVClientStructs.FFXIV.Client.Graphics.Animation;
 /// <summary>
 /// Used for determining how animation packs are located, among other things.
 /// </summary>
-public enum AnimationPackCategory : int {
+public enum AnimationPackCategory {
     /// <summary>
     /// Animation packs that are loaded from the character's <c>bt_common</c> folder regardless of what weapons the character is using.
     /// </summary>
