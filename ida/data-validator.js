@@ -42,13 +42,13 @@ try {
             }
             if (classI.hasOwnProperty('funcs') && classI["funcs"])
                 Object.keys(classI.funcs).forEach(subkey => {
-                    if (!isNumeric(subkey) || typeof classI.funcs[subkey] !== 'string') {
+                    if (!isNumeric(subkey) || typeof classI.funcs[subkey] !== 'string' || parseInt(subkey) % 0x10 != 0) {
                         errors.push(`Invalid value for classes.${key}.funcs.${toHex(subkey)}: !isNumeric:${!isNumeric(subkey)}; typeof:${typeof classI.funcs[subkey]}`);
                     }
                 });
             if (classI.hasOwnProperty('instances') && classI["instances"])
                 classI.instances.forEach((instance, i) => {
-                    if (instance.hasOwnProperty('ea') && !isNumeric(instance.ea))
+                    if (instance.hasOwnProperty('ea') && !isNumeric(instance.ea)) // unable to be checked against due to structs allignment ranging from 1 through 8 bytes based on internal layout
                         errors.push(`Invalid value for classes.${key}.instances.${i}.ea: ${instance.ea}`);
                     else if (!instance.hasOwnProperty('ea'))
                         errors.push(`Missing value for classes.${key}.instances.${i}.ea`);
@@ -57,7 +57,7 @@ try {
                 });
             if (classI.hasOwnProperty('vtbls') && classI["vtbls"])
                 classI.vtbls.forEach((vtbl, i) => {
-                    if (vtbl.hasOwnProperty('ea') && !isNumeric(vtbl.ea))
+                    if (vtbl.hasOwnProperty('ea') && (!isNumeric(vtbl.ea) || parseInt(vtbl.ea) % 8 != 0))
                         errors.push(`Invalid value for classes.${key}.vtbls.${i}.ea: ${vtbl.ea}`);
                     else if (!vtbl.hasOwnProperty('ea'))
                         errors.push(`Missing value for classes.${key}.vtbls.${i}.ea`);
