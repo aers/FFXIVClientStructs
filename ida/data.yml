@@ -8558,7 +8558,7 @@ classes:
       0x140438150: UnloadResidentMountAnimationPacks
       0x140438250: LoadResidentCommonOrnamentAnimationPacks
       0x140438360: LoadResidentOrnamentAnimationPacks
-      0x1408B761A: UnloadResidentOrnamentAnimationPacks
+      0x140438470: UnloadResidentOrnamentAnimationPacks
       0x140437BF0: UnloadAllAnimationPacks
       0x140438570: LoadTransientAnimationPack
       0x140438D60: IsTransientAnimationPackLoaded
