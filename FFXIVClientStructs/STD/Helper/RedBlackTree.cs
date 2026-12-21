@@ -239,9 +239,9 @@ public unsafe struct RedBlackTree<T, TKey, TKeyExtractor>
     [Obsolete("Use the overload with a specific static memory space.")]
     public void ExtractAndErase(Node* node)
         => ExtractAndErase<IStaticMemorySpace.Default>(node);
-    
+
     public void ExtractAndErase<TMemorySpace>(Node* node)
-        where TMemorySpace : IStaticMemorySpace 
+        where TMemorySpace : IStaticMemorySpace
         => Node.FreeNode<TMemorySpace>(Extract(node));
 
     public readonly FindResult FindUpperBound(in TKey key) {

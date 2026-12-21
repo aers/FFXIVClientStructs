@@ -1,4 +1,4 @@
-﻿using FFXIVClientStructs.FFXIV.Client.Game.Object;
+using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.LayoutEngine.Group;
 using FFXIVClientStructs.FFXIV.Common.Math;
 
@@ -14,25 +14,25 @@ public unsafe partial struct HousingLayoutController {
     [FieldOffset(0x0)] public LayoutMode LayoutMode;
     [FieldOffset(0x4)] public LayoutMode PreviousMode;
     [FieldOffset(0x8)] public FurnitureState FurnitureState;
-    
+
     [FieldOffset(0x10)] public SharedGroupLayoutInstance* HoveredInstance;
     [FieldOffset(0x18)] public SharedGroupLayoutInstance* SelectedInstance;
-    
+
     [FieldOffset(0x90)] private HousingLayoutController* Self;
-    
+
     [FieldOffset(0xB0)] private Vector3 UnkB0;
     [FieldOffset(0xD0)] private Vector3 UnkD0;
     [FieldOffset(0xE0)] private Vector3 UnkE0;
-    
+
     [FieldOffset(0x0F0)] private Transform Unk0F0;
     [FieldOffset(0x120)] public Transform SavedTransform;
-    
+
     [FieldOffset(0x18A)] public bool UpdatePending;
-    
+
     [FieldOffset(0x1A0)] public Vector2 MouseScreenPos; // Only updated while LayoutMode != None
     [FieldOffset(0x1B0)] private Vector2 Unk1B0;
     [FieldOffset(0x1C0)] private Vector2 Unk1C0;
-    
+
     [FieldOffset(0x1E8)] public StdMap<Pointer<SharedGroupLayoutInstance>, Pointer<HousingObject>> FurnitureMap;
 
     [MemberFunction("E9 ?? ?? ?? ?? 48 83 C4 ?? 41 5C C3")]

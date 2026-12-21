@@ -149,7 +149,7 @@ public unsafe partial struct SharedGroupLayoutInstance {
 public partial struct SharedGroupStainInfo {
     /// <summary> Matches the column in HousingFurniture / HousingYardObject. Used by snapping functions to determine how to snap. </summary>
     [FieldOffset(0x00)] public HousingItemCategory HousingItemCategory;
-    
+
     /// <summary>
     /// The stain to use if <see cref="ChosenStainIndex"/> is zero.
     /// </summary>
@@ -195,19 +195,19 @@ public enum SharedGroupStainFlags {
     /// If this bit is set, the next call to <see cref="SharedGroupLayoutInstance.ReapplyStain"/> will apply the stain color.
     /// </summary>
     StainModified = 1 << 0,
-    
+
     /// <summary> This is set when the instance's collision gets disabled, when the player is far enough away this is removed. </summary>
     Phased = 1 << 6,
-    
+
     /// <summary> <see cref="WallMount"/> items snap onto this </summary>
     WallSurface = 1 << 8,
-    
+
     /// <summary> <see cref="Tabletop"/> items snap onto this </summary>
     TableSurface = 1 << 9,
-    
+
     /// <summary> Snaps onto <see cref="TableSurface"/> items </summary>
     Tabletop = 1 << 10,
-    
+
     /// <summary> Snaps onto <see cref="WallSurface"/> items </summary>
     WallMount = 1 << 11
 }
