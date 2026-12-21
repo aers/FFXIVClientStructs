@@ -3654,6 +3654,18 @@ enums:
     "SqpackTest": 18
     "Debug": 19
     "MaxCount": 20
+- type: Client::Graphics::Animation::AnimationPackCategory
+  name: AnimationPackCategory
+  underlying: int
+  namespace: Client.Graphics.Animation
+  flags: False
+  values:
+    "Common": 0
+    "WeaponDependent": 1
+    "FullPath": 2
+    "Facial": 3
+    "Facial2": 4
+    "FullPath2": 5
 - type: Client::System::Resource::Handle::ResourceHandleType::HandleCategory
   name: HandleCategory
   underlying: unsigned __int16
@@ -4195,7 +4207,7 @@ enums:
     "None": 0
     "Chair": 12
     "Table": 13
-    "Floor": 14
+    "Tabletop": 14
     "Wall": 15
     "Rug": 16
     "Yard": 17
@@ -4239,12 +4251,12 @@ enums:
     "CullingBox": 10
 - type: Client::Graphics::Scene::BgObjectRenderFlags
   name: BgObjectRenderFlags
-  underlying: int
+  underlying: byte
   namespace: Client.Graphics.Scene
   flags: True
   values:
     "None": 0
-    "UseHousingSSAO": 33554432
+    "UseHousingSSAO": 2
 - type: Client::Graphics::Scene::CharacterBase::ModelType
   name: ModelType
   underlying: byte
@@ -4269,6 +4281,16 @@ enums:
     "ReaperEyes": 16777216
     "VieraEarsHidden": 2147483648
     "VieraEarsChanging": 4294967296
+- type: Client::Graphics::Scene::CharacterBase::ResidentAnimationTypeFlags
+  name: ResidentAnimationTypeFlags
+  underlying: int
+  namespace: Client.Graphics.Scene
+  flags: True
+  values:
+    "Common": 1
+    "WeaponDependent": 2
+    "Mount": 8
+    "Ornament": 16
 - type: Client::Game::Object::ObjectHighlightColor
   name: ObjectHighlightColor
   underlying: byte
@@ -16356,6 +16378,15 @@ structs:
     name: EaseTime
     offset: 4
   member_functions: []
+- type: Client::Graphics::Animation::WeaponTypeCode
+  name: WeaponTypeCode
+  namespace: Client.Graphics.Animation
+  union: False
+  fields:
+  - type: unsigned int
+    name: <Value>P
+    offset: 0
+  member_functions: []
 - type: Client::Graphics::ByteColor
   name: ByteColor
   namespace: Client.Graphics
@@ -21525,17 +21556,17 @@ structs:
     name: AnimationModelId
     offset: 0
     bits:
-    - type: byte
+    - type: unsigned __int16
       offset: 0
-      size: 2
+      size: 16
       name: UnkBits0
-    - type: byte
-      offset: 2
-      size: 2
+    - type: unsigned __int16
+      offset: 16
+      size: 16
       name: CharacterType
-    - type: byte
+    - type: unsigned __int16
       offset: 0
-      size: 2
+      size: 16
       name: ModelId
   - type: unsigned __int16
     name: AnimationVariant
@@ -21559,17 +21590,17 @@ structs:
     name: AnimationModelId
     offset: 0
     bits:
-    - type: byte
+    - type: unsigned __int16
       offset: 0
-      size: 2
+      size: 16
       name: UnkBits0
-    - type: byte
-      offset: 2
-      size: 2
+    - type: unsigned __int16
+      offset: 16
+      size: 16
       name: CharacterType
-    - type: byte
+    - type: unsigned __int16
       offset: 0
-      size: 2
+      size: 16
       name: ModelId
   - type: unsigned __int16
     name: AnimationVariant
@@ -38274,6 +38305,18 @@ structs:
     name: Size
     offset: 8
   member_functions: []
+- type: StdMap<Client::Graphics::Scene::CharacterBase::TransientAnimationPack, Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+  name: StdMap`3
+  namespace: ''
+  union: False
+  fields:
+  - type: RedBlackTree::Node<StdPair<Client::Graphics::Scene::CharacterBase::TransientAnimationPack, Client::System::Resource::Handle::PartialAnimationPackResourceHandle*>>*
+    name: Head
+    offset: 0
+  - type: __int64
+    name: LongCount
+    offset: 8
+  member_functions: []
 - type: StdMap<Client::LayoutEngine::Group::SharedGroupLayoutInstance*, Client::Game::Object::HousingObject*>
   name: StdMap`2
   namespace: ''
@@ -38862,6 +38905,18 @@ structs:
     name: LongCount
     offset: 8
   member_functions: []
+- type: StdMap<unsigned int, unsigned __int16>
+  name: StdMap`2
+  namespace: ''
+  union: False
+  fields:
+  - type: RedBlackTree::Node<StdPair<unsigned int, unsigned __int16>>*
+    name: Head
+    offset: 0
+  - type: __int64
+    name: LongCount
+    offset: 8
+  member_functions: []
 - type: StdMap<unsigned int, unsigned int>
   name: StdMap`2
   namespace: ''
@@ -39270,6 +39325,18 @@ structs:
     name: Item2
     offset: 4
   member_functions: []
+- type: StdPair<unsigned int, unsigned __int16>
+  name: StdPair`2
+  namespace: ''
+  union: False
+  fields:
+  - type: unsigned int
+    name: Item1
+    offset: 0
+  - type: unsigned __int16
+    name: Item2
+    offset: 4
+  member_functions: []
 - type: StdPair<unsigned int, unsigned int>
   name: StdPair`2
   namespace: ''
@@ -39294,8 +39361,8 @@ structs:
     name: LongCount
     offset: 8
   member_functions: []
-- type: StdSet<Client::Graphics::Animation::AnimationController*>
-  name: StdSet`1
+- type: StdSet<Client::Graphics::Animation::AnimationController*, Client::System::Memory::MemoryPool>
+  name: StdSet`2
   namespace: ''
   union: False
   fields:
@@ -39984,6 +40051,21 @@ structs:
     name: Last
     offset: 8
   - type: Client::System::Input::PadDevice::GamepadDevice*
+    name: End
+    offset: 16
+  member_functions: []
+- type: StdVector<Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+  name: StdVector`2
+  namespace: ''
+  union: False
+  fields:
+  - type: Client::System::Resource::Handle::PartialAnimationPackResourceHandle**
+    name: First
+    offset: 0
+  - type: Client::System::Resource::Handle::PartialAnimationPackResourceHandle**
+    name: Last
+    offset: 8
+  - type: Client::System::Resource::Handle::PartialAnimationPackResourceHandle**
     name: End
     offset: 16
   member_functions: []
@@ -50776,27 +50858,55 @@ structs:
     offset: 112
   virtual_functions: []
   member_functions: []
-- type: Client::Graphics::Scene::CharacterBase::SkeletonAnimationContainer
-  name: SkeletonAnimationContainer
+- type: Client::Graphics::Scene::CharacterBase::SkeletonLayerAnimationContainer
+  name: SkeletonLayerAnimationContainer
   namespace: Client.Graphics.Scene
   union: False
-  size: 256
+  size: 120
   fields:
-  - type: Client::System::Resource::Handle::SkeletonResourceHandle*
-    name: PartialSkeleton
+  - type: StdVector<Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+    name: CommonAnimationPacks
     offset: 0
-  - type: StdVector<Client::System::Resource::Handle::ResourceHandle*>
-    name: PapVector1
+  - type: StdVector<Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+    name: WeaponDependentAnimationPacks
+    offset: 24
+  - type: StdVector<Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+    name: TransientAnimationPacks
+    offset: 48
+  - type: StdVector<Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+    name: MountAnimationPacks
+    offset: 72
+  - type: StdVector<Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+    name: OrnamentAnimationPacks
+    offset: 96
+  member_functions: []
+- type: Client::Graphics::Scene::CharacterBase::TransientAnimationPack
+  name: TransientAnimationPack
+  namespace: Client.Graphics.Scene
+  union: False
+  size: 32
+  fields:
+  - type: unsigned int
+    name: SelfHash
+    offset: 0
+  - type: unsigned int
+    name: PapNameHash
+    offset: 4
+  - type: unsigned int
+    name: AnimationModelId
     offset: 8
-  - type: StdVector<Client::System::Resource::Handle::ResourceHandle*>
-    name: PapVector2
-    offset: 32
-  - type: StdVector<Client::System::Resource::Handle::ResourceHandle*>
-    name: PapVector3
-    offset: 56
-  - type: Client::System::Resource::Handle::ResourceHandle*
-    name: AnimationExchangeTable
-    offset: 248
+  - type: unsigned int
+    name: AnimationVariant
+    offset: 12
+  - type: Client::Graphics::Animation::WeaponTypeCode
+    name: PrimaryWeaponType
+    offset: 16
+  - type: Client::Graphics::Animation::WeaponTypeCode
+    name: SecondaryWeaponType
+    offset: 20
+  - type: Client::Graphics::Animation::AnimationPackCategory
+    name: AnimationPackCategory
+    offset: 24
   member_functions: []
 - type: Client::Graphics::Scene::WeaponCreateInfo
   name: WeaponCreateInfo
@@ -68456,6 +68566,30 @@ structs:
     name: _Myval
     offset: 28
   member_functions: []
+- type: RedBlackTree::Node<StdPair<unsigned int, unsigned __int16>>
+  name: Node
+  namespace: Helper
+  union: False
+  fields:
+  - type: RedBlackTree::Node<StdPair<unsigned int, unsigned __int16>>*
+    name: _Left
+    offset: 0
+  - type: RedBlackTree::Node<StdPair<unsigned int, unsigned __int16>>*
+    name: _Parent
+    offset: 8
+  - type: RedBlackTree::Node<StdPair<unsigned int, unsigned __int16>>*
+    name: _Right
+    offset: 16
+  - type: Helper::RedBlackTreeNodeColor
+    name: _Color
+    offset: 24
+  - type: char
+    name: _Isnil
+    offset: 25
+  - type: StdPair<unsigned int, unsigned __int16>
+    name: _Myval
+    offset: 28
+  member_functions: []
 - type: RedBlackTree::Node<StdPair<unsigned int, unsigned int>>
   name: Node
   namespace: Helper
@@ -72963,8 +73097,8 @@ structs:
   - type: char
     name: IsPaused
     offset: 20
-  - type: StdSet<Client::Graphics::Animation::AnimationController*>
-    name: Controllers
+  - type: StdSet<Client::Graphics::Animation::AnimationController*, Client::System::Memory::MemoryPool>
+    name: ControllersFixed
     offset: 24
   virtual_functions:
   - name: dtor
@@ -74498,28 +74632,6 @@ structs:
     name: BoneIndex
     offset: 32
   member_functions: []
-- type: Client::Graphics::Scene::BgObjectAnimationData
-  name: BgObjectAnimationData
-  namespace: Client.Graphics.Scene
-  union: False
-  size: 288
-  fields:
-  - type: Client::Graphics::Scene::CharacterBase::SkeletonAnimationContainer
-    name: SkeletonAnimationContainer
-    offset: 0
-  - type: Client::System::Resource::Handle::SkeletonResourceHandle*
-    name: AsyncSkeletonResourceHandle
-    offset: 256
-  - type: Client::System::Resource::Handle::ResourceHandle*
-    name: AsyncPapResourceHandle
-    offset: 264
-  - type: Client::Graphics::Render::Skeleton*
-    name: RenderSkeleton
-    offset: 272
-  - type: Client::Graphics::Animation::AnimationControllerHandle*
-    name: AnimationControllerHandle
-    offset: 280
-  member_functions: []
 - type: Client::Graphics::Scene::BgObjectStainBuffer
   name: BgObjectStainBuffer
   namespace: Client.Graphics.Scene
@@ -74571,6 +74683,24 @@ structs:
       name: this
     - type: char*
       name: materialResourcePath
+- type: Client::Graphics::Scene::CharacterBase::SkeletonAnimationContainer
+  name: SkeletonAnimationContainer
+  namespace: Client.Graphics.Scene
+  union: False
+  size: 256
+  fields:
+  - type: Client::System::Resource::Handle::SkeletonResourceHandle*
+    name: PartialSkeleton
+    offset: 0
+  - type: Client::Graphics::Scene::CharacterBase::SkeletonLayerAnimationContainer
+    name: LayerAnimationContainers
+    offset: 8
+    size: 2
+    is_string: False
+  - type: Client::System::Resource::Handle::ResourceHandle*
+    name: AnimationExchangeTable
+    offset: 248
+  member_functions: []
 - type: Client::Graphics::Scene::Human::DrawData
   name: DrawData
   namespace: Client.Graphics.Scene
@@ -95669,6 +95799,18 @@ structs:
     name: Wetness
     offset: 64
   member_functions: []
+- type: StdPair<Client::Graphics::Scene::CharacterBase::TransientAnimationPack, Client::System::Resource::Handle::PartialAnimationPackResourceHandle*>
+  name: StdPair`2
+  namespace: ''
+  union: False
+  fields:
+  - type: Client::Graphics::Scene::CharacterBase::TransientAnimationPack
+    name: Item1
+    offset: 0
+  - type: Client::System::Resource::Handle::PartialAnimationPackResourceHandle*
+    name: Item2
+    offset: 32
+  member_functions: []
 - type: StdPair<Client::System::String::Utf8String, Component::Text::MacroEncoder::MacroCodeDescription>
   name: StdPair`2
   namespace: ''
@@ -99328,6 +99470,28 @@ structs:
       name: this
     - type: Common::Math::AxisAlignedBounds*
       name: outBounds
+- type: Client::Graphics::Scene::BgObjectAnimationData
+  name: BgObjectAnimationData
+  namespace: Client.Graphics.Scene
+  union: False
+  size: 288
+  fields:
+  - type: Client::Graphics::Scene::CharacterBase::SkeletonAnimationContainer
+    name: SkeletonAnimationContainer
+    offset: 0
+  - type: Client::System::Resource::Handle::SkeletonResourceHandle*
+    name: AsyncSkeletonResourceHandle
+    offset: 256
+  - type: Client::System::Resource::Handle::ResourceHandle*
+    name: AsyncPapResourceHandle
+    offset: 264
+  - type: Client::Graphics::Render::Skeleton*
+    name: RenderSkeleton
+    offset: 272
+  - type: Client::Graphics::Animation::AnimationControllerHandle*
+    name: AnimationControllerHandle
+    offset: 280
+  member_functions: []
 - type: Client::Graphics::Scene::DrawObject
   name: DrawObject
   namespace: Client.Graphics.Scene
@@ -111562,6 +111726,30 @@ structs:
     name: Value
     offset: 16
   member_functions: []
+- type: RedBlackTree::Node<StdPair<Client::Graphics::Scene::CharacterBase::TransientAnimationPack, Client::System::Resource::Handle::PartialAnimationPackResourceHandle*>>
+  name: Node
+  namespace: Helper
+  union: False
+  fields:
+  - type: RedBlackTree::Node<StdPair<Client::Graphics::Scene::CharacterBase::TransientAnimationPack, Client::System::Resource::Handle::PartialAnimationPackResourceHandle*>>*
+    name: _Left
+    offset: 0
+  - type: RedBlackTree::Node<StdPair<Client::Graphics::Scene::CharacterBase::TransientAnimationPack, Client::System::Resource::Handle::PartialAnimationPackResourceHandle*>>*
+    name: _Parent
+    offset: 8
+  - type: RedBlackTree::Node<StdPair<Client::Graphics::Scene::CharacterBase::TransientAnimationPack, Client::System::Resource::Handle::PartialAnimationPackResourceHandle*>>*
+    name: _Right
+    offset: 16
+  - type: Helper::RedBlackTreeNodeColor
+    name: _Color
+    offset: 24
+  - type: char
+    name: _Isnil
+    offset: 25
+  - type: StdPair<Client::Graphics::Scene::CharacterBase::TransientAnimationPack, Client::System::Resource::Handle::PartialAnimationPackResourceHandle*>
+    name: _Myval
+    offset: 32
+  member_functions: []
 - type: RedBlackTree::Node<StdPair<Client::System::String::Utf8String, Component::Text::MacroEncoder::MacroCodeDescription>>
   name: Node
   namespace: Helper
@@ -123663,7 +123851,7 @@ structs:
     offset: 208
   - type: Client::Graphics::Scene::BgObjectRenderFlags
     name: RenderFlags
-    offset: 212
+    offset: 215
   virtual_functions:
   - name: dtor
     offset: 0
@@ -131847,6 +132035,18 @@ structs:
     parameters:
     - type: Component::GUI::AtkComponentList*
       name: this
+  - signature: 40 53 56 57 41 55 41 56 48 83 EC ?? 33 FF
+    return_type: void
+    name: RebuildRendererNodes
+    parameters:
+    - type: Component::GUI::AtkComponentList*
+      name: this
+    - type: unsigned int
+      name: newNodeCount
+    - type: unsigned int
+      name: categoryNodeId
+    - type: unsigned int
+      name: startingNodeId
   - signature: E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 45 8B CE 89 7C 24
     return_type: char
     name: HandleMouseDown
@@ -135760,12 +135960,13 @@ structs:
   - type: StdMap<Client::LayoutEngine::Group::SharedGroupLayoutInstance*, Client::Game::Object::HousingObject*>
     name: FurnitureMap
     offset: 488
-  member_functions: []
-  static_member_functions:
+  member_functions:
   - signature: E9 ?? ?? ?? ?? 48 83 C4 ?? 41 5C C3
     return_type: void
     name: SnapFurniture
     parameters:
+    - type: Client::LayoutEngine::Housing::HousingLayoutController*
+      name: this
     - type: char
       name: onlySnapDirtyFurniture
 - type: Client::LayoutEngine::Layer::ChairMarkerLayoutInstance
@@ -148300,14 +148501,14 @@ structs:
   - type: Client::System::Resource::Handle::SkeletonResourceHandle*
     name: SkeletonResourceHandle
     offset: 400
-  - type: StdSet<Client::Graphics::Animation::AnimationController*>
-    name: AnimationControllers
+  - type: StdSet<Client::Graphics::Animation::AnimationController*, Client::System::Memory::MemoryPool>
+    name: AnimationControllersFixed
     offset: 408
-  - type: StdSet<Client::Graphics::Animation::AnimationController*>
-    name: AnimationControllersEasingOut
+  - type: StdSet<Client::Graphics::Animation::AnimationController*, Client::System::Memory::MemoryPool>
+    name: AnimationControllersEasingOutFixed
     offset: 424
-  - type: StdSet<Client::Graphics::Animation::AnimationController*>
-    name: AnimationControllersEasedOut
+  - type: StdSet<Client::Graphics::Animation::AnimationController*, Client::System::Memory::MemoryPool>
+    name: AnimationControllersEasedOutFixed
     offset: 440
   virtual_functions:
   - name: ControllerEaseInFinished
@@ -153959,146 +154160,6 @@ structs:
     - type: byte
       name: loadResult
   member_functions: []
-- type: Client::System::Resource::Handle::PapLoadTableResourceHandle
-  name: PapLoadTableResourceHandle
-  namespace: Client.System.Resource.Handle
-  union: False
-  size: 256
-  fields:
-  - type: Client::System::Resource::Handle::DefaultResourceHandle
-    name: DefaultResourceHandle
-    offset: 0
-    base: true
-  - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::FileHeader*
-    name: Header
-    offset: 192
-  - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::AnimationEntry*
-    name: _animationEntriesPtr
-    offset: 200
-  - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::ModelEntry*
-    name: _modelEntriesPtr
-    offset: 208
-  - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::RedirectEntry*
-    name: _redirectEntriesPtr
-    offset: 216
-  - type: byte*
-    name: PapFolderData
-    offset: 224
-  - type: byte*
-    name: PapNameData
-    offset: 232
-  virtual_functions:
-  - name: GetUserData
-    offset: 48
-    return_type: byte
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-  - name: GetHandleSize
-    offset: 120
-    return_type: unsigned __int64
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-  - name: GetLength
-    offset: 136
-    return_type: unsigned __int64
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-  - name: GetBlobAlignment
-    offset: 152
-    return_type: unsigned __int64
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-  - name: GetData
-    offset: 184
-    return_type: byte*
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-  - name: Close
-    offset: 200
-    return_type: void
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-  - name: LoadIntoKernel
-    offset: 248
-    return_type: char
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-  - name: Read
-    offset: 256
-    return_type: byte
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-    - type: Client::System::File::FileDescriptor*
-      name: fileDescriptor
-    - type: char
-      name: failedToOpen
-  - name: Load
-    offset: 264
-    return_type: byte
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-    - type: __int64
-      name: contents
-    - type: byte
-      name: lastIOResult
-  - name: Reread
-    offset: 272
-    return_type: byte
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-    - type: Client::System::File::FileDescriptor*
-      name: fileDescriptor
-    - type: char
-      name: failedToOpen
-  - name: LoadDependentResources
-    offset: 320
-    return_type: byte
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-    - type: byte
-      name: loadResult
-  member_functions:
-  - signature: E8 ?? ?? ?? ?? 0F B7 44 24 ?? 4B 8D 0C 64
-    return_type: void
-    name: GetFinalAnimationPack
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::RedirectEntry*
-      name: outAnimationPackInfo
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::ModelEntry*
-      name: model
-    - type: unsigned int
-      name: animationIndex
-  - signature: E8 ?? ?? ?? ?? 48 8D 4D 00 44 89 64 24
-    return_type: void
-    name: MakeAnimationPackPath
-    parameters:
-    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
-      name: this
-    - type: byte*
-      name: buffer
-    - type: __int64
-      name: bufferLength
-    - type: unsigned int
-      name: animationModelId
-    - type: unsigned int
-      name: animationVariant
-    - type: char*
-      name: folder
-    - type: char*
-      name: name
 - type: Client::System::Resource::Handle::PartialAnimationPackResourceHandle
   name: PartialAnimationPackResourceHandle
   namespace: Client.System.Resource.Handle
@@ -162564,6 +162625,177 @@ structs:
     - type: Common::Math::OrientedBounds*
       name: outOrientedBounds
   member_functions: []
+- type: Client::System::Resource::Handle::PapLoadTableResourceHandle
+  name: PapLoadTableResourceHandle
+  namespace: Client.System.Resource.Handle
+  union: False
+  size: 256
+  fields:
+  - type: Client::System::Resource::Handle::DefaultResourceHandle
+    name: DefaultResourceHandle
+    offset: 0
+    base: true
+  - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::FileHeader*
+    name: Header
+    offset: 192
+  - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::AnimationEntry*
+    name: _animationEntriesPtr
+    offset: 200
+  - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::ModelEntry*
+    name: _modelEntriesPtr
+    offset: 208
+  - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::RedirectEntry*
+    name: _redirectEntriesPtr
+    offset: 216
+  - type: byte*
+    name: PapFolderData
+    offset: 224
+  - type: byte*
+    name: PapNameData
+    offset: 232
+  - type: StdMap<unsigned int, unsigned __int16>
+    name: FolderHashToOffset
+    offset: 240
+  virtual_functions:
+  - name: GetUserData
+    offset: 48
+    return_type: byte
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+  - name: GetHandleSize
+    offset: 120
+    return_type: unsigned __int64
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+  - name: GetLength
+    offset: 136
+    return_type: unsigned __int64
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+  - name: GetBlobAlignment
+    offset: 152
+    return_type: unsigned __int64
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+  - name: GetData
+    offset: 184
+    return_type: byte*
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+  - name: Close
+    offset: 200
+    return_type: void
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+  - name: LoadIntoKernel
+    offset: 248
+    return_type: char
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+  - name: Read
+    offset: 256
+    return_type: byte
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+    - type: Client::System::File::FileDescriptor*
+      name: fileDescriptor
+    - type: char
+      name: failedToOpen
+  - name: Load
+    offset: 264
+    return_type: byte
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+    - type: __int64
+      name: contents
+    - type: byte
+      name: lastIOResult
+  - name: Reread
+    offset: 272
+    return_type: byte
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+    - type: Client::System::File::FileDescriptor*
+      name: fileDescriptor
+    - type: char
+      name: failedToOpen
+  - name: LoadDependentResources
+    offset: 320
+    return_type: byte
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+    - type: byte
+      name: loadResult
+  member_functions:
+  - signature: 40 57 48 8B FA
+    return_type: unsigned __int16
+    name: FindFolderOffset
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+    - type: char*
+      name: papFolder
+  - signature: E8 ?? ?? ?? ?? 0F B7 44 24 ?? 4B 8D 0C 64
+    return_type: void
+    name: GetFinalAnimationPack
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::RedirectEntry*
+      name: outAnimationPackInfo
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle::ModelEntry*
+      name: model
+    - type: unsigned int
+      name: animationIndex
+  - signature: E8 ?? ?? ?? ?? 48 8D 4D 00 44 89 64 24
+    return_type: void
+    name: MakeAnimationPackPath
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+    - type: byte*
+      name: buffer
+    - type: __int64
+      name: bufferLength
+    - type: unsigned int
+      name: animationModelId
+    - type: unsigned int
+      name: animationVariant
+    - type: char*
+      name: folder
+    - type: char*
+      name: name
+  - signature: 48 83 EC 68 44 8B 94 24
+    return_type: Client::System::Resource::Handle::PartialAnimationPackResourceHandle*
+    name: LoadAnimationPack
+    parameters:
+    - type: Client::System::Resource::Handle::PapLoadTableResourceHandle*
+      name: this
+    - type: unsigned int
+      name: animationModelId
+    - type: int
+      name: animationVariant
+    - type: Client::Graphics::Animation::WeaponTypeCode
+      name: primaryWeaponType
+    - type: Client::Graphics::Animation::WeaponTypeCode
+      name: secondaryWeaponType
+    - type: Client::Graphics::Animation::AnimationPackCategory
+      name: animationPackCategory
+    - type: char*
+      name: animationPackName
+    - type: Client::System::Resource::ResourceCategory
+      name: resourceCategory
 - type: Client::UI::Agent::AgentEmj::EmjGame::CharaViewContainer
   name: CharaViewContainer
   namespace: Client.UI.Agent
@@ -168268,7 +168500,7 @@ structs:
     parameters:
     - type: Client::LayoutEngine::Group::SharedGroupLayoutInstance*
       name: this
-    - type: __int64
+    - type: unsigned int
       name: slot
     - type: unsigned __int16
       name: key
@@ -171242,766 +171474,6 @@ structs:
     - 6
     is_pointer: True
     return_type: Client::Graphics::Environment::EnvManager
-- type: Client::Graphics::Scene::CharacterBase
-  name: CharacterBase
-  namespace: Client.Graphics.Scene
-  union: False
-  size: 2592
-  fields:
-  - type: Client::Graphics::Scene::DrawObject
-    name: DrawObject
-    offset: 0
-    base: true
-  - type: Client::Graphics::Scene::CharacterBase::StateFlag
-    name: StateFlags
-    offset: 144
-  - type: int
-    name: SlotCount
-    offset: 156
-  - type: Client::Graphics::Render::Skeleton*
-    name: Skeleton
-    offset: 160
-  - type: Client::Graphics::Render::Model**
-    name: Models
-    offset: 168
-  - type: Client::Graphics::Vfx::VfxResourceInstance**
-    name: VfxResourceInstances
-    offset: 176
-  - type: Client::Graphics::Scene::Attach
-    name: Attach
-    offset: 216
-  - type: __int64
-    name: PostBoneDeformer
-    offset: 336
-  - type: Client::Graphics::Physics::BonePhysicsModule*
-    name: BonePhysicsModule
-    offset: 344
-  - type: Client::Graphics::Physics::BoneKineDriverModule*
-    name: BoneKineDriverModule
-    offset: 352
-  - type: Client::Graphics::Render::ModelRenderer::Callback
-    name: RenderModelCallback
-    offset: 376
-  - type: Client::Graphics::Render::ModelRenderer::Callback
-    name: RenderMaterialCallback
-    offset: 408
-  - type: Client::Graphics::Render::ModelRenderer::Callback
-    name: UnkCallback3
-    offset: 440
-  - type: float
-    name: VfxScale
-    offset: 548
-  - type: Client::Graphics::Kernel::ConstantBuffer*
-    name: CharacterDataCBuffer
-    offset: 624
-  - type: Client::Graphics::Kernel::ConstantBuffer*
-    name: UnkCBuffer
-    offset: 632
-  - type: Client::Graphics::Kernel::Texture**
-    name: ColorTableTextures
-    offset: 648
-  - type: Common::Math::Vector4
-    name: Tint
-    offset: 656
-  - type: float
-    name: GlobalScale
-    offset: 672
-  - type: float
-    name: ModelScale
-    offset: 676
-  - type: float
-    name: TransparencyDelta
-    offset: 680
-  - type: int
-    name: TargetStatus
-    offset: 684
-  - type: float
-    name: WeatherWetness
-    offset: 736
-  - type: float
-    name: SwimmingWetness
-    offset: 740
-  - type: float
-    name: WetnessDepth
-    offset: 744
-  - type: float
-    name: ForcedWetness
-    offset: 748
-  - type: unsigned int
-    name: AnimationLoadInProgressBits
-    offset: 752
-  - type: unsigned int
-    name: AnimationLoadDoneBits
-    offset: 756
-  - type: unsigned int
-    name: HasModelInSlotLoaded
-    offset: 760
-  - type: unsigned int
-    name: HasModelFilesInSlotLoaded
-    offset: 764
-  - type: __int64
-    name: TempData
-    offset: 768
-  - type: Client::Graphics::Scene::CharacterBase::SlotStagingArea*
-    name: PerSlotStagingArea
-    offset: 776
-  - type: Client::System::Resource::Handle::MaterialResourceHandle**
-    name: Materials
-    offset: 848
-  - type: __int64
-    name: EID
-    offset: 856
-  - type: __int64*
-    name: IMCArray
-    offset: 864
-  - type: StdVector<Client::System::Resource::Handle::PartialAnimationPackResourceHandle*>
-    name: AnimationsToLoad
-    offset: 872
-  - type: Client::System::Resource::Handle::PartialAnimationPackResourceHandle*
-    name: FacePapHandle
-    offset: 976
-  - type: Client::Graphics::Scene::CharacterBase::SkeletonAnimationContainer
-    name: SkeletonAnimationContainers
-    offset: 984
-    size: 5
-    is_string: False
-  - type: unsigned int
-    name: MaterialAnimationLoadInProgressBits
-    offset: 2336
-  - type: Client::System::Resource::Handle::SkeletonResourceHandle*
-    name: MaterialAnimationSkeleton
-    offset: 2368
-  - type: Client::System::Resource::Handle::ResourceHandle**
-    name: MaterialAnimationPacks
-    offset: 2376
-  - type: unsigned __int64
-    name: AnimationFlags
-    offset: 2384
-  - type: byte
-    name: AnimationVariant
-    offset: 2392
-  - type: float
-    name: AgeGameSecondsLooping
-    offset: 2480
-  virtual_functions:
-  - name: GetModelType
-    offset: 400
-    return_type: Client::Graphics::Scene::CharacterBase::ModelType
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-  - name: LoadSlot
-    offset: 448
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: unsigned int
-      name: slot
-  - name: OnRenderModel
-    offset: 504
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Client::Graphics::Render::Model*
-      name: model
-  - name: OnRenderMaterial
-    offset: 512
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Client::Graphics::Render::ModelRenderer::OnRenderMaterialParams*
-      name: param
-  - name: SetEquipmentSlotModel
-    offset: 552
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: unsigned int
-      name: slot
-    - type: Client::Game::Character::EquipmentModelId*
-      name: slotData
-  - name: SetGlassesSlotModel
-    offset: 560
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: unsigned int
-      name: glassesSlot
-    - type: Client::Game::Character::EquipmentModelId*
-      name: slotData
-  - name: GetEquipmentSlotModel
-    offset: 568
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Client::Game::Character::EquipmentModelId*
-      name: outSlotData
-    - type: unsigned int
-      name: slot
-  - name: GetGlassesSlotModel
-    offset: 576
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Client::Game::Character::EquipmentModelId*
-      name: outSlotData
-    - type: unsigned int
-      name: slot
-  - name: ResolveRootPath
-    offset: 600
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-  - name: ResolveSklbPath
-    offset: 608
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveMdlPath
-    offset: 616
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveSkpPath
-    offset: 624
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolvePhybPath
-    offset: 632
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveKdbPath
-    offset: 640
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveBnmBPath
-    offset: 656
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolvePapPath
-    offset: 672
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: unkAnimationIndex
-    - type: byte*
-      name: animationName
-  - name: ResolveTmbPath
-    offset: 680
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: byte*
-      name: timelineName
-  - name: ResolveMaterialPapPath
-    offset: 696
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int
-      name: unkSId
-  - name: ResolveImcPath
-    offset: 712
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveMtrlPath
-    offset: 720
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: byte*
-      name: mtrlFileName
-  - name: ResolveSkinMtrlPath
-    offset: 728
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveDecalPath
-    offset: 736
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveVfxPath
-    offset: 744
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int*
-      name: unkOutParam
-  - name: ResolveEidPath
-    offset: 752
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-  - name: GetDyeForSlot
-    offset: 760
-    return_type: byte
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int
-      name: dyeIndex
-  - name: CreateDeformer
-    offset: 808
-    return_type: __int64
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: unsigned int
-      name: slotIndex
-  - name: CreateRenderModel
-    offset: 816
-    return_type: Client::Graphics::Render::Model*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Client::System::Resource::Handle::ModelResourceHandle*
-      name: modelResourceHandle
-    - type: __int64
-      name: deformer
-  - name: IsFreeCompanyCrestVisibleOnSlot
-    offset: 864
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte
-      name: slot
-  - name: SetFreeCompanyCrestVisibleOnSlot
-    offset: 872
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte
-      name: slot
-    - type: char
-      name: isVisible
-  - name: SetFreeCompanyCrest
-    offset: 880
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Client::Graphics::Kernel::Texture*
-      name: freeCompanyCrest
-  - name: dtor
-    offset: 0
-    return_type: Client::Graphics::Scene::Object*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: byte
-      name: freeFlags
-  - name: CleanupRender
-    offset: 8
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-  - name: GetObjectType
-    offset: 16
-    return_type: Client::Graphics::Scene::ObjectType
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-  - name: UpdateRender
-    offset: 32
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-  - name: UpdateCulling
-    offset: 48
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-  - name: UpdateTransforms
-    offset: 56
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: char
-      name: a2_unk
-  - name: UpdateMaterials
-    offset: 88
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-  - name: ComputeSphereBounds
-    offset: 96
-    return_type: Common::Math::SphereBounds*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Common::Math::SphereBounds*
-      name: outSphereBounds
-  - name: ComputeAxisAlignedBounds
-    offset: 104
-    return_type: Common::Math::AxisAlignedBounds*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Common::Math::AxisAlignedBounds*
-      name: outAlignedBounds
-  - name: ComputeOrientedBounds
-    offset: 112
-    return_type: Common::Math::OrientedBounds*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Common::Math::OrientedBounds*
-      name: outOrientedBounds
-  - name: HitTestBounds
-    offset: 120
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Client::Graphics::Ray*
-      name: ray
-    - type: Common::Math::Vector3*
-      name: outIntersectionPoint
-  - name: HitTestBoundsNoOutput
-    offset: 128
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Client::Graphics::Ray*
-      name: ray
-  - name: GetAttachBoneWorldTransform
-    offset: 136
-    return_type: Common::Math::Matrix4x4*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Common::Math::Matrix4x4*
-      name: outTransform
-    - type: int
-      name: attachBoneIndex
-  - name: GetAttachBoneWorldLocation
-    offset: 144
-    return_type: Common::Math::Vector3*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: int
-      name: attachBoneIndex
-  - name: GetAttachBoneLocalLocation
-    offset: 152
-    return_type: Common::Math::Vector3*
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Common::Math::Vector3*
-      name: outLocation
-    - type: int
-      name: attachBoneIndex
-  - name: HasAttachBone
-    offset: 168
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: int
-      name: attachBoneIndex
-  - name: SetTransparency
-    offset: 208
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: float
-      name: transparency
-  - name: GetTransparency
-    offset: 216
-    return_type: float
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-  - name: SetTargetStatus
-    offset: 224
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: int
-      name: targetStatus
-  - name: GetTargetStatus
-    offset: 232
-    return_type: int
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-  - name: ForceWetness
-    offset: 416
-  - name: ResetWetness
-    offset: 424
-  - name: SetupScaling
-    offset: 464
-  - name: GetRaceSexId
-    offset: 704
-  - name: GetSkeletonCount
-    offset: 768
-  member_functions:
-  - signature: E8 ?? ?? ?? ?? 40 F6 C7 01 74 3A 40 F6 C7 04 75 27 48 85 DB 74 2F 48 8B 05 ?? ?? ?? ?? 48 8B D3 48 8B 48 30
-    return_type: void
-    name: Destroy
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-  - signature: E8 ?? ?? ?? ?? 39 BB ?? ?? ?? ?? 75 08 48 8B CB
-    return_type: void
-    name: PopulateAnimationsFromStaging
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-  - signature: 89 54 24 ?? 55 56 41 56 48 81 EC
-    return_type: __int64
-    name: SetupSlotModel
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: unsigned int
-      name: slot
-  - signature: E8 ?? ?? ?? ?? 84 C0 74 79 8B C7
-    return_type: char
-    name: IsLookAtEnabled
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: int
-      name: groupIndex
-  - signature: E8 ?? ?? ?? ?? F6 44 24 ?? ?? 0F 84 ?? ?? ?? ?? F3 0F 10 84 3B
-    return_type: void
-    name: EnableLookAt
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: int
-      name: groupIndex
-  - signature: E8 ?? ?? ?? ?? 48 8B CF E8 ?? ?? ?? ?? 0F BE 9F
-    return_type: void
-    name: DisableLookAt
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: int
-      name: groupIndex
-  - signature: 48 8B 89 ?? ?? ?? ?? 49 8B C0
-    return_type: void
-    name: SetLookAtTargetPosition
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: int
-      name: groupIndex
-    - type: Common::Math::Vector3*
-      name: position
-  - signature: E8 ?? ?? ?? ?? 44 38 A7 ?? ?? ?? ?? 75 19
-    return_type: void
-    name: SetLookAtInfluence
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: float
-      name: newInfluence
-    - type: int
-      name: groupIndex
-  - signature: E8 ?? ?? ?? ?? 41 89 86 ?? ?? ?? ?? 48 8D 3D
-    return_type: unsigned int
-    name: GetLookAtGroupCount
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-  - signature: E8 ?? ?? ?? ?? 0F 28 44 24 ?? 33 DB
-    return_type: Common::Math::Matrix4x4*
-    name: GetLookAtGroupTransform
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Common::Math::Matrix4x4*
-      name: outTransform
-    - type: unsigned int
-      name: groupIndex
-  - signature: E8 ?? ?? ?? ?? 0F 28 45 C7
-    return_type: Common::Math::Matrix4x4*
-    name: TransformLookAtModelSpaceToWorldSpace
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: Common::Math::Matrix4x4*
-      name: outWorldSpaceTransform
-    - type: Common::Math::Matrix4x4*
-      name: inModelSpaceTransform
-  - signature: E8 ?? ?? ?? ?? 89 03 48 8D 5B 04
-    return_type: int
-    name: FindLookAtGroup
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: char*
-      name: groupId
-  - signature: E8 ?? ?? ?? ?? 8B 83 ?? ?? ?? ?? 85 C0 0F 84 ?? ?? ?? ?? 83 E8 01 74 59
-    return_type: void
-    name: SetupLookAtCallbacks
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: __int64
-      name: callbackParameter
-    - type: __int64
-      name: prepareGroupCallback
-    - type: __int64
-      name: finishedCallback
-  - signature: E8 ?? ?? ?? ?? 48 8B 44 24 ?? 48 85 C0 75 19
-    return_type: void
-    name: PlayAnimation
-    parameters:
-    - type: Client::Graphics::Scene::CharacterBase*
-      name: this
-    - type: char*
-      name: animationName
-    - type: Client::Graphics::Animation::PlayAnimationParams*
-      name: playParams
-    - type: Client::Graphics::Animation::AnimationControllerHandle**
-      name: existingControllerHandle
-  static_member_functions:
-  - signature: E8 ?? ?? ?? ?? 48 8B 4F 08 48 8B D0 4C 8B 01
-    return_type: Client::Graphics::Scene::CharacterBase*
-    name: Create
-    parameters:
-    - type: unsigned int
-      name: modelId
-    - type: Client::Game::Character::CustomizeData*
-      name: customize
-    - type: Client::Game::Character::EquipmentModelId*
-      name: equipData
-    - type: byte
-      name: characterUsage
 - type: Client::System::Resource::Handle::SkeletonParamResourceHandle
   name: SkeletonParamResourceHandle
   namespace: Client.System.Resource.Handle
@@ -172118,6 +171590,438 @@ structs:
     parameters:
     - type: Client::System::Resource::Handle::SkeletonParamResourceHandle*
       name: this
+- type: Client::UI::AddonAOZContentResult
+  name: AddonAOZContentResult
+  namespace: Client.UI
+  union: False
+  size: 720
+  fields:
+  - type: Component::GUI::AtkUnitBase
+    name: AtkUnitBase
+    offset: 0
+    base: true
+  - type: Component::GUI::AtkComponentList*
+    name: BonusPointsList
+    offset: 568
+  - type: Component::GUI::AtkComponentBase*
+    name: ScoreDigits
+    offset: 576
+    size: 8
+    is_string: False
+  - type: Component::GUI::AtkTextNode*
+    name: TimeRemaining
+    offset: 680
+  - type: Component::GUI::AtkComponentButton*
+    name: ExitButton
+    offset: 688
+  virtual_functions:
+  - name: dtor
+    offset: 0
+    return_type: Component::GUI::AtkEventListener*
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: byte
+      name: freeFlags
+  - name: ReceiveGlobalEvent
+    offset: 8
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: Component::GUI::AtkEventType
+      name: eventType
+    - type: int
+      name: eventParam
+    - type: Component::GUI::AtkEvent*
+      name: atkEvent
+    - type: Component::GUI::AtkEventData*
+      name: atkEventData
+  - name: ReceiveEvent
+    offset: 16
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: Component::GUI::AtkEventType
+      name: eventType
+    - type: int
+      name: eventParam
+    - type: Component::GUI::AtkEvent*
+      name: atkEvent
+    - type: Component::GUI::AtkEventData*
+      name: atkEventData
+  - name: Open
+    offset: 24
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: unsigned int
+      name: depthLayer
+  - name: Close
+    offset: 32
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: char
+      name: fireCallback
+  - name: Show
+    offset: 40
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: char
+      name: disableShowTransition
+    - type: unsigned int
+      name: unsetShowHideFlags
+  - name: Hide
+    offset: 48
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: char
+      name: disableHideTransition
+    - type: char
+      name: callCloseCallback
+    - type: unsigned int
+      name: setShowHideFlags
+  - name: SetPosition
+    offset: 56
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: __int16
+      name: x
+    - type: __int16
+      name: y
+  - name: SetX
+    offset: 64
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: __int16
+      name: value
+  - name: SetY
+    offset: 72
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: __int16
+      name: value
+  - name: GetX
+    offset: 80
+    return_type: __int16
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: GetY
+    offset: 88
+    return_type: __int16
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: GetPosition
+    offset: 96
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: __int16*
+      name: outX
+    - type: __int16*
+      name: outY
+  - name: SetAlpha
+    offset: 104
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: byte
+      name: alpha
+  - name: SetScale
+    offset: 112
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: float
+      name: scale
+    - type: char
+      name: a3
+  - name: GetSize
+    offset: 120
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: unsigned __int16*
+      name: outWidth
+    - type: unsigned __int16*
+      name: outHeight
+    - type: char
+      name: scaled
+  - name: Hide2
+    offset: 128
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: SetScaleToHudLayoutScale
+    offset: 136
+    return_type: __int8
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: ShouldCollideWithWindow
+    offset: 144
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: Component::GUI::AtkCollisionNode*
+      name: collisionNode
+  - name: OnMove
+    offset: 160
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: HandleCursorTypeChange
+    offset: 176
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: ShouldIgnoreInputs
+    offset: 184
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: GetRootNode
+    offset: 192
+    return_type: Component::GUI::AtkResNode*
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: GetWindowBounds
+    offset: 216
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: Common::Math::Bounds*
+      name: outBounds
+  - name: GetRootBounds
+    offset: 240
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: Common::Math::Bounds*
+      name: outBounds
+  - name: SetDepthLayer
+    offset: 248
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: unsigned int
+      name: depthLayerIndex
+  - name: ShouldAllowCursorFocus
+    offset: 256
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: GetUnitBaseForFocus
+    offset: 280
+    return_type: Component::GUI::AtkUnitBase*
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: Focus
+    offset: 296
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: Initialize
+    offset: 328
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: Finalizer
+    offset: 336
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: Update
+    offset: 344
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: float
+      name: delta
+  - name: Draw
+    offset: 352
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: LoadUldResourceHandle
+    offset: 368
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: CheckWindowCollisionAtCoords
+    offset: 376
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: __int16
+      name: x
+    - type: __int16
+      name: y
+  - name: OnSetup
+    offset: 392
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: unsigned int
+      name: valueCount
+    - type: Component::GUI::AtkValue*
+      name: values
+  - name: OnRefresh
+    offset: 408
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: unsigned int
+      name: valueCount
+    - type: Component::GUI::AtkValue*
+      name: values
+  - name: OnRequestedUpdate
+    offset: 416
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: Component::GUI::NumberArrayData**
+      name: numberArrayData
+    - type: Component::GUI::StringArrayData**
+      name: stringArrayData
+  - name: FireCloseCallback
+    offset: 432
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: SetSizeFromConfig
+    offset: 448
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: float
+      name: width
+    - type: float
+      name: height
+  - name: HandleCustomInput
+    offset: 456
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: Component::GUI::AtkEventData::AtkInputData*
+      name: inputData
+  - name: OnFocusChange
+    offset: 472
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: char
+      name: isFocused
+  - name: OnScreenSizeChange
+    offset: 480
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: int
+      name: width
+    - type: int
+      name: height
+  - name: OnConfigLoaded
+    offset: 488
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: char
+      name: isInitialLoad
+  - name: OnMouseOver
+    offset: 496
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: OnMouseOut
+    offset: 504
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: IsFullyLoaded
+    offset: 528
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+  - name: PlaySoundEffect
+    offset: 536
+    return_type: void
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: int
+      name: soundEffectId
+  - name: HandleDPadInput
+    offset: 552
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: int
+      name: inputId
+    - type: char
+      name: a3
+  - name: HandleBackButtonInput
+    offset: 568
+    return_type: char
+    parameters:
+    - type: Client::UI::AddonAOZContentResult*
+      name: this
+    - type: int
+      name: inputId
+    - type: char
+      name: a3
+  member_functions: []
 - type: Client::UI::AddonActionCrossEditor
   name: AddonActionCrossEditor
   namespace: Client.UI
@@ -217956,1579 +217860,6 @@ structs:
     - type: Client::Game::Event::HwdDevEventHandler*
       name: this
   member_functions: []
-- type: Client::Graphics::Scene::Demihuman
-  name: Demihuman
-  namespace: Client.Graphics.Scene
-  union: False
-  size: 2768
-  fields:
-  - type: Client::Graphics::Scene::CharacterBase
-    name: CharacterBase
-    offset: 0
-    base: true
-  - type: Client::System::Resource::Handle::TextureResourceHandle*
-    name: HeadDecal
-    offset: 2672
-  - type: Client::System::Resource::Handle::TextureResourceHandle*
-    name: TopDecal
-    offset: 2680
-  - type: Client::System::Resource::Handle::TextureResourceHandle*
-    name: ArmsDecal
-    offset: 2688
-  - type: Client::System::Resource::Handle::TextureResourceHandle*
-    name: LegsDecal
-    offset: 2696
-  - type: Client::System::Resource::Handle::TextureResourceHandle*
-    name: FeetDecal
-    offset: 2704
-  - type: Client::Graphics::Kernel::Texture*
-    name: FreeCompanyCrest
-    offset: 2720
-  - type: unsigned int
-    name: SlotFreeCompanyCrestBitfield
-    offset: 2728
-  virtual_functions:
-  - name: dtor
-    offset: 0
-    return_type: Client::Graphics::Scene::Object*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte
-      name: freeFlags
-  - name: CleanupRender
-    offset: 8
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-  - name: GetObjectType
-    offset: 16
-    return_type: Client::Graphics::Scene::ObjectType
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-  - name: UpdateRender
-    offset: 32
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-  - name: UpdateCulling
-    offset: 48
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-  - name: UpdateTransforms
-    offset: 56
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: char
-      name: a2_unk
-  - name: UpdateMaterials
-    offset: 88
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-  - name: ComputeSphereBounds
-    offset: 96
-    return_type: Common::Math::SphereBounds*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Common::Math::SphereBounds*
-      name: outSphereBounds
-  - name: ComputeAxisAlignedBounds
-    offset: 104
-    return_type: Common::Math::AxisAlignedBounds*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Common::Math::AxisAlignedBounds*
-      name: outAlignedBounds
-  - name: ComputeOrientedBounds
-    offset: 112
-    return_type: Common::Math::OrientedBounds*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Common::Math::OrientedBounds*
-      name: outOrientedBounds
-  - name: HitTestBounds
-    offset: 120
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Client::Graphics::Ray*
-      name: ray
-    - type: Common::Math::Vector3*
-      name: outIntersectionPoint
-  - name: HitTestBoundsNoOutput
-    offset: 128
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Client::Graphics::Ray*
-      name: ray
-  - name: GetAttachBoneWorldTransform
-    offset: 136
-    return_type: Common::Math::Matrix4x4*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Common::Math::Matrix4x4*
-      name: outTransform
-    - type: int
-      name: attachBoneIndex
-  - name: GetAttachBoneWorldLocation
-    offset: 144
-    return_type: Common::Math::Vector3*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: int
-      name: attachBoneIndex
-  - name: GetAttachBoneLocalLocation
-    offset: 152
-    return_type: Common::Math::Vector3*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Common::Math::Vector3*
-      name: outLocation
-    - type: int
-      name: attachBoneIndex
-  - name: HasAttachBone
-    offset: 168
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: int
-      name: attachBoneIndex
-  - name: SetTransparency
-    offset: 208
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: float
-      name: transparency
-  - name: GetTransparency
-    offset: 216
-    return_type: float
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-  - name: SetTargetStatus
-    offset: 224
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: int
-      name: targetStatus
-  - name: GetTargetStatus
-    offset: 232
-    return_type: int
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-  - name: GetModelType
-    offset: 400
-    return_type: Client::Graphics::Scene::CharacterBase::ModelType
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-  - name: LoadSlot
-    offset: 448
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: unsigned int
-      name: slot
-  - name: OnRenderModel
-    offset: 504
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Client::Graphics::Render::Model*
-      name: model
-  - name: OnRenderMaterial
-    offset: 512
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Client::Graphics::Render::ModelRenderer::OnRenderMaterialParams*
-      name: param
-  - name: SetEquipmentSlotModel
-    offset: 552
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: unsigned int
-      name: slot
-    - type: Client::Game::Character::EquipmentModelId*
-      name: slotData
-  - name: SetGlassesSlotModel
-    offset: 560
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: unsigned int
-      name: glassesSlot
-    - type: Client::Game::Character::EquipmentModelId*
-      name: slotData
-  - name: GetEquipmentSlotModel
-    offset: 568
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Client::Game::Character::EquipmentModelId*
-      name: outSlotData
-    - type: unsigned int
-      name: slot
-  - name: GetGlassesSlotModel
-    offset: 576
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Client::Game::Character::EquipmentModelId*
-      name: outSlotData
-    - type: unsigned int
-      name: slot
-  - name: ResolveRootPath
-    offset: 600
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-  - name: ResolveSklbPath
-    offset: 608
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveMdlPath
-    offset: 616
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveSkpPath
-    offset: 624
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolvePhybPath
-    offset: 632
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveKdbPath
-    offset: 640
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveBnmBPath
-    offset: 656
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolvePapPath
-    offset: 672
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: unkAnimationIndex
-    - type: byte*
-      name: animationName
-  - name: ResolveTmbPath
-    offset: 680
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: byte*
-      name: timelineName
-  - name: ResolveMaterialPapPath
-    offset: 696
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int
-      name: unkSId
-  - name: ResolveImcPath
-    offset: 712
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveMtrlPath
-    offset: 720
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: byte*
-      name: mtrlFileName
-  - name: ResolveSkinMtrlPath
-    offset: 728
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveDecalPath
-    offset: 736
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveVfxPath
-    offset: 744
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int*
-      name: unkOutParam
-  - name: ResolveEidPath
-    offset: 752
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-  - name: GetDyeForSlot
-    offset: 760
-    return_type: byte
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int
-      name: dyeIndex
-  - name: CreateDeformer
-    offset: 808
-    return_type: __int64
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: unsigned int
-      name: slotIndex
-  - name: CreateRenderModel
-    offset: 816
-    return_type: Client::Graphics::Render::Model*
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Client::System::Resource::Handle::ModelResourceHandle*
-      name: modelResourceHandle
-    - type: __int64
-      name: deformer
-  - name: IsFreeCompanyCrestVisibleOnSlot
-    offset: 864
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte
-      name: slot
-  - name: SetFreeCompanyCrestVisibleOnSlot
-    offset: 872
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte
-      name: slot
-    - type: char
-      name: isVisible
-  - name: SetFreeCompanyCrest
-    offset: 880
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: Client::Graphics::Kernel::Texture*
-      name: freeCompanyCrest
-  member_functions:
-  - signature: E8 ?? ?? ?? ?? 48 8B F8 48 85 C0 0F 84 ?? ?? ?? ?? 48 8D 54 24
-    return_type: Client::Graphics::Scene::Demihuman*
-    name: ctor
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-  - signature: E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 41 0F 10 0F
-    return_type: char
-    name: SetupFromData
-    parameters:
-    - type: Client::Graphics::Scene::Demihuman*
-      name: this
-    - type: byte*
-      name: data
-- type: Client::Graphics::Scene::Monster
-  name: Monster
-  namespace: Client.Graphics.Scene
-  union: False
-  size: 2640
-  fields:
-  - type: Client::Graphics::Scene::CharacterBase
-    name: CharacterBase
-    offset: 0
-    base: true
-  - type: unsigned __int16
-    name: ModelSetId
-    offset: 2592
-  - type: unsigned __int16
-    name: SecondaryId
-    offset: 2594
-  - type: unsigned __int16
-    name: Variant
-    offset: 2596
-  - type: Client::System::Resource::Handle::TextureResourceHandle*
-    name: Decal
-    offset: 2608
-  virtual_functions:
-  - name: dtor
-    offset: 0
-    return_type: Client::Graphics::Scene::Object*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte
-      name: freeFlags
-  - name: CleanupRender
-    offset: 8
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-  - name: GetObjectType
-    offset: 16
-    return_type: Client::Graphics::Scene::ObjectType
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-  - name: UpdateRender
-    offset: 32
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-  - name: UpdateCulling
-    offset: 48
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-  - name: UpdateTransforms
-    offset: 56
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: char
-      name: a2_unk
-  - name: UpdateMaterials
-    offset: 88
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-  - name: ComputeSphereBounds
-    offset: 96
-    return_type: Common::Math::SphereBounds*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Common::Math::SphereBounds*
-      name: outSphereBounds
-  - name: ComputeAxisAlignedBounds
-    offset: 104
-    return_type: Common::Math::AxisAlignedBounds*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Common::Math::AxisAlignedBounds*
-      name: outAlignedBounds
-  - name: ComputeOrientedBounds
-    offset: 112
-    return_type: Common::Math::OrientedBounds*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Common::Math::OrientedBounds*
-      name: outOrientedBounds
-  - name: HitTestBounds
-    offset: 120
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Client::Graphics::Ray*
-      name: ray
-    - type: Common::Math::Vector3*
-      name: outIntersectionPoint
-  - name: HitTestBoundsNoOutput
-    offset: 128
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Client::Graphics::Ray*
-      name: ray
-  - name: GetAttachBoneWorldTransform
-    offset: 136
-    return_type: Common::Math::Matrix4x4*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Common::Math::Matrix4x4*
-      name: outTransform
-    - type: int
-      name: attachBoneIndex
-  - name: GetAttachBoneWorldLocation
-    offset: 144
-    return_type: Common::Math::Vector3*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: int
-      name: attachBoneIndex
-  - name: GetAttachBoneLocalLocation
-    offset: 152
-    return_type: Common::Math::Vector3*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Common::Math::Vector3*
-      name: outLocation
-    - type: int
-      name: attachBoneIndex
-  - name: HasAttachBone
-    offset: 168
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: int
-      name: attachBoneIndex
-  - name: SetTransparency
-    offset: 208
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: float
-      name: transparency
-  - name: GetTransparency
-    offset: 216
-    return_type: float
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-  - name: SetTargetStatus
-    offset: 224
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: int
-      name: targetStatus
-  - name: GetTargetStatus
-    offset: 232
-    return_type: int
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-  - name: GetModelType
-    offset: 400
-    return_type: Client::Graphics::Scene::CharacterBase::ModelType
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-  - name: LoadSlot
-    offset: 448
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: unsigned int
-      name: slot
-  - name: OnRenderModel
-    offset: 504
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Client::Graphics::Render::Model*
-      name: model
-  - name: OnRenderMaterial
-    offset: 512
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Client::Graphics::Render::ModelRenderer::OnRenderMaterialParams*
-      name: param
-  - name: SetEquipmentSlotModel
-    offset: 552
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: unsigned int
-      name: slot
-    - type: Client::Game::Character::EquipmentModelId*
-      name: slotData
-  - name: SetGlassesSlotModel
-    offset: 560
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: unsigned int
-      name: glassesSlot
-    - type: Client::Game::Character::EquipmentModelId*
-      name: slotData
-  - name: GetEquipmentSlotModel
-    offset: 568
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Client::Game::Character::EquipmentModelId*
-      name: outSlotData
-    - type: unsigned int
-      name: slot
-  - name: GetGlassesSlotModel
-    offset: 576
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Client::Game::Character::EquipmentModelId*
-      name: outSlotData
-    - type: unsigned int
-      name: slot
-  - name: ResolveRootPath
-    offset: 600
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-  - name: ResolveSklbPath
-    offset: 608
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveMdlPath
-    offset: 616
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveSkpPath
-    offset: 624
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolvePhybPath
-    offset: 632
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveKdbPath
-    offset: 640
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveBnmBPath
-    offset: 656
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolvePapPath
-    offset: 672
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: unkAnimationIndex
-    - type: byte*
-      name: animationName
-  - name: ResolveTmbPath
-    offset: 680
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: byte*
-      name: timelineName
-  - name: ResolveMaterialPapPath
-    offset: 696
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int
-      name: unkSId
-  - name: ResolveImcPath
-    offset: 712
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveMtrlPath
-    offset: 720
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: byte*
-      name: mtrlFileName
-  - name: ResolveSkinMtrlPath
-    offset: 728
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveDecalPath
-    offset: 736
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveVfxPath
-    offset: 744
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int*
-      name: unkOutParam
-  - name: ResolveEidPath
-    offset: 752
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-  - name: GetDyeForSlot
-    offset: 760
-    return_type: byte
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int
-      name: dyeIndex
-  - name: CreateDeformer
-    offset: 808
-    return_type: __int64
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: unsigned int
-      name: slotIndex
-  - name: CreateRenderModel
-    offset: 816
-    return_type: Client::Graphics::Render::Model*
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Client::System::Resource::Handle::ModelResourceHandle*
-      name: modelResourceHandle
-    - type: __int64
-      name: deformer
-  - name: IsFreeCompanyCrestVisibleOnSlot
-    offset: 864
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte
-      name: slot
-  - name: SetFreeCompanyCrestVisibleOnSlot
-    offset: 872
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte
-      name: slot
-    - type: char
-      name: isVisible
-  - name: SetFreeCompanyCrest
-    offset: 880
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: Client::Graphics::Kernel::Texture*
-      name: freeCompanyCrest
-  member_functions:
-  - signature: E8 ?? ?? ?? ?? 48 8B E8 48 89 AE
-    return_type: Client::Graphics::Scene::Monster*
-    name: ctor
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-  - signature: E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 0F 57 C0 48 8D 4C 24 ?? 0F 11 44 24
-    return_type: char
-    name: SetupFromData
-    parameters:
-    - type: Client::Graphics::Scene::Monster*
-      name: this
-    - type: byte*
-      name: data
-- type: Client::Graphics::Scene::Weapon
-  name: Weapon
-  namespace: Client.Graphics.Scene
-  union: False
-  size: 2656
-  fields:
-  - type: Client::Graphics::Scene::CharacterBase
-    name: CharacterBase
-    offset: 0
-    base: true
-  - type: unsigned __int16
-    name: ModelSetId
-    offset: 2592
-  - type: unsigned __int16
-    name: SecondaryId
-    offset: 2594
-  - type: unsigned __int16
-    name: Variant
-    offset: 2596
-  - type: byte
-    name: Stain0
-    offset: 2598
-  - type: byte
-    name: Stain1
-    offset: 2599
-  - type: byte
-    name: MaterialId
-    offset: 2602
-  - type: byte
-    name: DecalId
-    offset: 2603
-  - type: byte
-    name: VfxId
-    offset: 2606
-  - type: Client::System::Resource::Handle::TextureResourceHandle*
-    name: Decal
-    offset: 2616
-  - type: Client::Graphics::Kernel::Texture*
-    name: FreeCompanyCrest
-    offset: 2624
-  - type: unsigned int
-    name: SlotFreeCompanyCrestBitfield
-    offset: 2632
-  - type: Client::Graphics::Scene::Weapon::ChangedWeaponData*
-    name: ChangedData
-    offset: 2640
-  - type: Client::Graphics::Scene::CharacterBase*
-    name: AttachTarget
-    offset: 2648
-  virtual_functions:
-  - name: dtor
-    offset: 0
-    return_type: Client::Graphics::Scene::Object*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte
-      name: freeFlags
-  - name: CleanupRender
-    offset: 8
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-  - name: GetObjectType
-    offset: 16
-    return_type: Client::Graphics::Scene::ObjectType
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-  - name: UpdateRender
-    offset: 32
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-  - name: UpdateCulling
-    offset: 48
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-  - name: UpdateTransforms
-    offset: 56
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: char
-      name: a2_unk
-  - name: UpdateMaterials
-    offset: 88
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-  - name: ComputeSphereBounds
-    offset: 96
-    return_type: Common::Math::SphereBounds*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Common::Math::SphereBounds*
-      name: outSphereBounds
-  - name: ComputeAxisAlignedBounds
-    offset: 104
-    return_type: Common::Math::AxisAlignedBounds*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Common::Math::AxisAlignedBounds*
-      name: outAlignedBounds
-  - name: ComputeOrientedBounds
-    offset: 112
-    return_type: Common::Math::OrientedBounds*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Common::Math::OrientedBounds*
-      name: outOrientedBounds
-  - name: HitTestBounds
-    offset: 120
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Client::Graphics::Ray*
-      name: ray
-    - type: Common::Math::Vector3*
-      name: outIntersectionPoint
-  - name: HitTestBoundsNoOutput
-    offset: 128
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Client::Graphics::Ray*
-      name: ray
-  - name: GetAttachBoneWorldTransform
-    offset: 136
-    return_type: Common::Math::Matrix4x4*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Common::Math::Matrix4x4*
-      name: outTransform
-    - type: int
-      name: attachBoneIndex
-  - name: GetAttachBoneWorldLocation
-    offset: 144
-    return_type: Common::Math::Vector3*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: int
-      name: attachBoneIndex
-  - name: GetAttachBoneLocalLocation
-    offset: 152
-    return_type: Common::Math::Vector3*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Common::Math::Vector3*
-      name: outLocation
-    - type: int
-      name: attachBoneIndex
-  - name: HasAttachBone
-    offset: 168
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: int
-      name: attachBoneIndex
-  - name: SetTransparency
-    offset: 208
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: float
-      name: transparency
-  - name: GetTransparency
-    offset: 216
-    return_type: float
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-  - name: SetTargetStatus
-    offset: 224
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: int
-      name: targetStatus
-  - name: GetTargetStatus
-    offset: 232
-    return_type: int
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-  - name: GetModelType
-    offset: 400
-    return_type: Client::Graphics::Scene::CharacterBase::ModelType
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-  - name: LoadSlot
-    offset: 448
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: unsigned int
-      name: slot
-  - name: OnRenderModel
-    offset: 504
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Client::Graphics::Render::Model*
-      name: model
-  - name: OnRenderMaterial
-    offset: 512
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Client::Graphics::Render::ModelRenderer::OnRenderMaterialParams*
-      name: param
-  - name: SetEquipmentSlotModel
-    offset: 552
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: unsigned int
-      name: slot
-    - type: Client::Game::Character::EquipmentModelId*
-      name: slotData
-  - name: SetGlassesSlotModel
-    offset: 560
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: unsigned int
-      name: glassesSlot
-    - type: Client::Game::Character::EquipmentModelId*
-      name: slotData
-  - name: GetEquipmentSlotModel
-    offset: 568
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Client::Game::Character::EquipmentModelId*
-      name: outSlotData
-    - type: unsigned int
-      name: slot
-  - name: GetGlassesSlotModel
-    offset: 576
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Client::Game::Character::EquipmentModelId*
-      name: outSlotData
-    - type: unsigned int
-      name: slot
-  - name: ResolveRootPath
-    offset: 600
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-  - name: ResolveSklbPath
-    offset: 608
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveMdlPath
-    offset: 616
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveSkpPath
-    offset: 624
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolvePhybPath
-    offset: 632
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveKdbPath
-    offset: 640
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolveBnmBPath
-    offset: 656
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: partialSkeletonIndex
-  - name: ResolvePapPath
-    offset: 672
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: unkAnimationIndex
-    - type: byte*
-      name: animationName
-  - name: ResolveTmbPath
-    offset: 680
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: byte*
-      name: timelineName
-  - name: ResolveMaterialPapPath
-    offset: 696
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int
-      name: unkSId
-  - name: ResolveImcPath
-    offset: 712
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveMtrlPath
-    offset: 720
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: byte*
-      name: mtrlFileName
-  - name: ResolveSkinMtrlPath
-    offset: 728
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveDecalPath
-    offset: 736
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-  - name: ResolveVfxPath
-    offset: 744
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int*
-      name: unkOutParam
-  - name: ResolveEidPath
-    offset: 752
-    return_type: char*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte*
-      name: pathBuffer
-    - type: unsigned __int64
-      name: pathBufferSize
-  - name: GetDyeForSlot
-    offset: 760
-    return_type: byte
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: unsigned int
-      name: slotIndex
-    - type: unsigned int
-      name: dyeIndex
-  - name: CreateDeformer
-    offset: 808
-    return_type: __int64
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: unsigned int
-      name: slotIndex
-  - name: CreateRenderModel
-    offset: 816
-    return_type: Client::Graphics::Render::Model*
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Client::System::Resource::Handle::ModelResourceHandle*
-      name: modelResourceHandle
-    - type: __int64
-      name: deformer
-  - name: IsFreeCompanyCrestVisibleOnSlot
-    offset: 864
-    return_type: char
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte
-      name: slot
-  - name: SetFreeCompanyCrestVisibleOnSlot
-    offset: 872
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: byte
-      name: slot
-    - type: char
-      name: isVisible
-  - name: SetFreeCompanyCrest
-    offset: 880
-    return_type: void
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Client::Graphics::Kernel::Texture*
-      name: freeCompanyCrest
-  member_functions:
-  - signature: E8 ?? ?? ?? ?? 4C 8B F0 48 8D 54 24
-    return_type: Client::Graphics::Scene::Weapon*
-    name: ctor
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-  - signature: E8 ?? ?? ?? ?? 49 8B 16 48 8B 0D ?? ?? ?? ??
-    return_type: char
-    name: Initialize
-    parameters:
-    - type: Client::Graphics::Scene::Weapon*
-      name: this
-    - type: Client::Graphics::Scene::WeaponCreateInfo*
-      name: weaponData
-  static_member_functions:
-  - signature: E8 ?? ?? ?? ?? 48 89 07 4C 8B E0
-    return_type: Client::Graphics::Scene::Weapon*
-    name: Create
-    parameters:
-    - type: Client::Graphics::Scene::WeaponCreateInfo*
-      name: weaponData
 - type: Client::LayoutEngine::Layer::SoundLayoutInstance
   name: SoundLayoutInstance
   namespace: Client.LayoutEngine.Layer
@@ -238293,6 +236624,848 @@ structs:
     - type: Client::Graphics::Kernel::ShaderPackage*
       name: this
   member_functions: []
+- type: Client::Graphics::Scene::CharacterBase
+  name: CharacterBase
+  namespace: Client.Graphics.Scene
+  union: False
+  size: 2592
+  fields:
+  - type: Client::Graphics::Scene::DrawObject
+    name: DrawObject
+    offset: 0
+    base: true
+  - type: Client::Graphics::Scene::CharacterBase::StateFlag
+    name: StateFlags
+    offset: 144
+  - type: int
+    name: SlotCount
+    offset: 156
+  - type: Client::Graphics::Render::Skeleton*
+    name: Skeleton
+    offset: 160
+  - type: Client::Graphics::Render::Model**
+    name: Models
+    offset: 168
+  - type: Client::Graphics::Vfx::VfxResourceInstance**
+    name: VfxResourceInstances
+    offset: 176
+  - type: Client::Graphics::Scene::Attach
+    name: Attach
+    offset: 216
+  - type: __int64
+    name: PostBoneDeformer
+    offset: 336
+  - type: Client::Graphics::Physics::BonePhysicsModule*
+    name: BonePhysicsModule
+    offset: 344
+  - type: Client::Graphics::Physics::BoneKineDriverModule*
+    name: BoneKineDriverModule
+    offset: 352
+  - type: Client::Graphics::Render::ModelRenderer::Callback
+    name: RenderModelCallback
+    offset: 376
+  - type: Client::Graphics::Render::ModelRenderer::Callback
+    name: RenderMaterialCallback
+    offset: 408
+  - type: Client::Graphics::Render::ModelRenderer::Callback
+    name: UnkCallback3
+    offset: 440
+  - type: float
+    name: VfxScale
+    offset: 548
+  - type: Client::Graphics::Kernel::ConstantBuffer*
+    name: CharacterDataCBuffer
+    offset: 624
+  - type: Client::Graphics::Kernel::ConstantBuffer*
+    name: UnkCBuffer
+    offset: 632
+  - type: Client::Graphics::Kernel::Texture**
+    name: ColorTableTextures
+    offset: 648
+  - type: Common::Math::Vector4
+    name: Tint
+    offset: 656
+  - type: float
+    name: GlobalScale
+    offset: 672
+  - type: float
+    name: ModelScale
+    offset: 676
+  - type: float
+    name: TransparencyDelta
+    offset: 680
+  - type: int
+    name: TargetStatus
+    offset: 684
+  - type: float
+    name: WeatherWetness
+    offset: 736
+  - type: float
+    name: SwimmingWetness
+    offset: 740
+  - type: float
+    name: WetnessDepth
+    offset: 744
+  - type: float
+    name: ForcedWetness
+    offset: 748
+  - type: Client::Graphics::Scene::CharacterBase::ResidentAnimationTypeFlags
+    name: ResidentAnimationPacksLoadingBits
+    offset: 752
+  - type: Client::Graphics::Scene::CharacterBase::ResidentAnimationTypeFlags
+    name: ResidentAnimationPacksDoneBits
+    offset: 756
+  - type: unsigned int
+    name: HasModelInSlotLoaded
+    offset: 760
+  - type: unsigned int
+    name: HasModelFilesInSlotLoaded
+    offset: 764
+  - type: __int64
+    name: TempData
+    offset: 768
+  - type: Client::Graphics::Scene::CharacterBase::SlotStagingArea*
+    name: PerSlotStagingArea
+    offset: 776
+  - type: Client::System::Resource::Handle::MaterialResourceHandle**
+    name: Materials
+    offset: 848
+  - type: __int64
+    name: EID
+    offset: 856
+  - type: __int64*
+    name: IMCArray
+    offset: 864
+  - type: StdVector<Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+    name: ResidentCommonAnimationsToLoad
+    offset: 872
+  - type: StdVector<Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+    name: ResidentWeaponDependentAnimationsToLoad
+    offset: 896
+  - type: StdVector<Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+    name: ResidentMountAnimationsToLoad
+    offset: 920
+  - type: StdVector<Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+    name: ResidentOrnamentAnimationsToLoad
+    offset: 944
+  - type: int
+    name: IsLoadingResidentFaceAnimations
+    offset: 968
+  - type: Client::System::Resource::Handle::PartialAnimationPackResourceHandle*
+    name: FacePapHandle
+    offset: 976
+  - type: Client::Graphics::Scene::CharacterBase::SkeletonAnimationContainer
+    name: SkeletonAnimationContainers
+    offset: 984
+    size: 5
+    is_string: False
+  - type: StdMap<Client::Graphics::Scene::CharacterBase::TransientAnimationPack, Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+    name: LoadedTransientAnimations
+    offset: 2264
+  - type: StdMap<Client::Graphics::Scene::CharacterBase::TransientAnimationPack, Client::System::Resource::Handle::PartialAnimationPackResourceHandle*, Client::System::Memory::MemoryPool>
+    name: LoadingTransientAnimations
+    offset: 2280
+  - type: Client::Graphics::Animation::WeaponTypeCode
+    name: PrimaryWeaponType
+    offset: 2304
+  - type: Client::Graphics::Animation::WeaponTypeCode
+    name: SecondaryWeaponType
+    offset: 2308
+  - type: unsigned int
+    name: MaterialAnimationLoadInProgressBits
+    offset: 2336
+  - type: Client::System::Resource::Handle::SkeletonResourceHandle*
+    name: MaterialAnimationSkeleton
+    offset: 2368
+  - type: Client::System::Resource::Handle::ResourceHandle**
+    name: MaterialAnimationPacks
+    offset: 2376
+  - type: unsigned __int64
+    name: AnimationFlags
+    offset: 2384
+  - type: byte
+    name: AnimationVariant
+    offset: 2392
+  - type: float
+    name: AgeGameSecondsLooping
+    offset: 2480
+  virtual_functions:
+  - name: GetModelType
+    offset: 400
+    return_type: Client::Graphics::Scene::CharacterBase::ModelType
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - name: LoadSlot
+    offset: 448
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: unsigned int
+      name: slot
+  - name: OnRenderModel
+    offset: 504
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Graphics::Render::Model*
+      name: model
+  - name: OnRenderMaterial
+    offset: 512
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Graphics::Render::ModelRenderer::OnRenderMaterialParams*
+      name: param
+  - name: SetEquipmentSlotModel
+    offset: 552
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: unsigned int
+      name: slot
+    - type: Client::Game::Character::EquipmentModelId*
+      name: slotData
+  - name: SetGlassesSlotModel
+    offset: 560
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: unsigned int
+      name: glassesSlot
+    - type: Client::Game::Character::EquipmentModelId*
+      name: slotData
+  - name: GetEquipmentSlotModel
+    offset: 568
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Game::Character::EquipmentModelId*
+      name: outSlotData
+    - type: unsigned int
+      name: slot
+  - name: GetGlassesSlotModel
+    offset: 576
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Game::Character::EquipmentModelId*
+      name: outSlotData
+    - type: unsigned int
+      name: slot
+  - name: ResolveRootPath
+    offset: 600
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+  - name: ResolveSklbPath
+    offset: 608
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveMdlPath
+    offset: 616
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveSkpPath
+    offset: 624
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolvePhybPath
+    offset: 632
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveKdbPath
+    offset: 640
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveBnmBPath
+    offset: 656
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolvePapPath
+    offset: 672
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: unkAnimationIndex
+    - type: byte*
+      name: animationName
+  - name: ResolveTmbPath
+    offset: 680
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: byte*
+      name: timelineName
+  - name: ResolveMaterialPapPath
+    offset: 696
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int
+      name: unkSId
+  - name: ResolveImcPath
+    offset: 712
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveMtrlPath
+    offset: 720
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: byte*
+      name: mtrlFileName
+  - name: ResolveSkinMtrlPath
+    offset: 728
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveDecalPath
+    offset: 736
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveVfxPath
+    offset: 744
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int*
+      name: unkOutParam
+  - name: ResolveEidPath
+    offset: 752
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+  - name: GetDyeForSlot
+    offset: 760
+    return_type: byte
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int
+      name: dyeIndex
+  - name: CreateDeformer
+    offset: 808
+    return_type: __int64
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: unsigned int
+      name: slotIndex
+  - name: CreateRenderModel
+    offset: 816
+    return_type: Client::Graphics::Render::Model*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::System::Resource::Handle::ModelResourceHandle*
+      name: modelResourceHandle
+    - type: __int64
+      name: deformer
+  - name: IsFreeCompanyCrestVisibleOnSlot
+    offset: 864
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte
+      name: slot
+  - name: SetFreeCompanyCrestVisibleOnSlot
+    offset: 872
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte
+      name: slot
+    - type: char
+      name: isVisible
+  - name: SetFreeCompanyCrest
+    offset: 880
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Graphics::Kernel::Texture*
+      name: freeCompanyCrest
+  - name: dtor
+    offset: 0
+    return_type: Client::Graphics::Scene::Object*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: byte
+      name: freeFlags
+  - name: CleanupRender
+    offset: 8
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - name: GetObjectType
+    offset: 16
+    return_type: Client::Graphics::Scene::ObjectType
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - name: UpdateRender
+    offset: 32
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - name: UpdateCulling
+    offset: 48
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - name: UpdateTransforms
+    offset: 56
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: char
+      name: a2_unk
+  - name: UpdateMaterials
+    offset: 88
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - name: ComputeSphereBounds
+    offset: 96
+    return_type: Common::Math::SphereBounds*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Common::Math::SphereBounds*
+      name: outSphereBounds
+  - name: ComputeAxisAlignedBounds
+    offset: 104
+    return_type: Common::Math::AxisAlignedBounds*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Common::Math::AxisAlignedBounds*
+      name: outAlignedBounds
+  - name: ComputeOrientedBounds
+    offset: 112
+    return_type: Common::Math::OrientedBounds*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Common::Math::OrientedBounds*
+      name: outOrientedBounds
+  - name: HitTestBounds
+    offset: 120
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Graphics::Ray*
+      name: ray
+    - type: Common::Math::Vector3*
+      name: outIntersectionPoint
+  - name: HitTestBoundsNoOutput
+    offset: 128
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Graphics::Ray*
+      name: ray
+  - name: GetAttachBoneWorldTransform
+    offset: 136
+    return_type: Common::Math::Matrix4x4*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Common::Math::Matrix4x4*
+      name: outTransform
+    - type: int
+      name: attachBoneIndex
+  - name: GetAttachBoneWorldLocation
+    offset: 144
+    return_type: Common::Math::Vector3*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: int
+      name: attachBoneIndex
+  - name: GetAttachBoneLocalLocation
+    offset: 152
+    return_type: Common::Math::Vector3*
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Common::Math::Vector3*
+      name: outLocation
+    - type: int
+      name: attachBoneIndex
+  - name: HasAttachBone
+    offset: 168
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: int
+      name: attachBoneIndex
+  - name: SetTransparency
+    offset: 208
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: float
+      name: transparency
+  - name: GetTransparency
+    offset: 216
+    return_type: float
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - name: SetTargetStatus
+    offset: 224
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: int
+      name: targetStatus
+  - name: GetTargetStatus
+    offset: 232
+    return_type: int
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - name: ForceWetness
+    offset: 416
+  - name: ResetWetness
+    offset: 424
+  - name: SetupScaling
+    offset: 464
+  - name: GetRaceSexId
+    offset: 704
+  - name: GetSkeletonCount
+    offset: 768
+  member_functions:
+  - signature: E8 ?? ?? ?? ?? 40 F6 C7 01 74 3A 40 F6 C7 04 75 27 48 85 DB 74 2F 48 8B 05 ?? ?? ?? ?? 48 8B D3 48 8B 48 30
+    return_type: void
+    name: Destroy
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - signature: E8 ?? ?? ?? ?? 39 BB ?? ?? ?? ?? 75 08 48 8B CB
+    return_type: void
+    name: PopulateAnimationsFromStaging
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - signature: 89 54 24 ?? 55 56 41 56 48 81 EC
+    return_type: __int64
+    name: SetupSlotModel
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: unsigned int
+      name: slot
+  - signature: E8 ?? ?? ?? ?? 48 8B 07 80 A0
+    return_type: __int64
+    name: LoadEquipmentDependentResidentAnimationPacks
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Graphics::Animation::WeaponTypeCode
+      name: primaryWeaponType
+    - type: Client::Graphics::Animation::WeaponTypeCode
+      name: secondaryWeaponType
+  - signature: E8 ?? ?? ?? ?? 84 C0 74 79 8B C7
+    return_type: char
+    name: IsLookAtEnabled
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: int
+      name: groupIndex
+  - signature: E8 ?? ?? ?? ?? F6 44 24 ?? ?? 0F 84 ?? ?? ?? ?? F3 0F 10 84 3B
+    return_type: void
+    name: EnableLookAt
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: int
+      name: groupIndex
+  - signature: E8 ?? ?? ?? ?? 48 8B CF E8 ?? ?? ?? ?? 0F BE 9F
+    return_type: void
+    name: DisableLookAt
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: int
+      name: groupIndex
+  - signature: 48 8B 89 ?? ?? ?? ?? 49 8B C0
+    return_type: void
+    name: SetLookAtTargetPosition
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: int
+      name: groupIndex
+    - type: Common::Math::Vector3*
+      name: position
+  - signature: E8 ?? ?? ?? ?? 44 38 A7 ?? ?? ?? ?? 75 19
+    return_type: void
+    name: SetLookAtInfluence
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: float
+      name: newInfluence
+    - type: int
+      name: groupIndex
+  - signature: E8 ?? ?? ?? ?? 41 89 86 ?? ?? ?? ?? 48 8D 3D
+    return_type: unsigned int
+    name: GetLookAtGroupCount
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - signature: E8 ?? ?? ?? ?? 0F 28 44 24 ?? 33 DB
+    return_type: Common::Math::Matrix4x4*
+    name: GetLookAtGroupTransform
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Common::Math::Matrix4x4*
+      name: outTransform
+    - type: unsigned int
+      name: groupIndex
+  - signature: E8 ?? ?? ?? ?? 0F 28 45 C7
+    return_type: Common::Math::Matrix4x4*
+    name: TransformLookAtModelSpaceToWorldSpace
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Common::Math::Matrix4x4*
+      name: outWorldSpaceTransform
+    - type: Common::Math::Matrix4x4*
+      name: inModelSpaceTransform
+  - signature: E8 ?? ?? ?? ?? 89 03 48 8D 5B 04
+    return_type: int
+    name: FindLookAtGroup
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: char*
+      name: groupId
+  - signature: E8 ?? ?? ?? ?? 8B 83 ?? ?? ?? ?? 85 C0 0F 84 ?? ?? ?? ?? 83 E8 01 74 59
+    return_type: void
+    name: SetupLookAtCallbacks
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: __int64
+      name: callbackParameter
+    - type: __int64
+      name: prepareGroupCallback
+    - type: __int64
+      name: finishedCallback
+  - signature: E8 ?? ?? ?? ?? 0F 10 00 0F 11 47 30
+    return_type: Client::Graphics::Scene::CharacterBase::TransientAnimationPack*
+    name: LoadTransientAnimationPack
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Graphics::Scene::CharacterBase::TransientAnimationPack*
+      name: outResult
+    - type: Client::Graphics::Animation::AnimationPackCategory
+      name: animationPackCategory
+    - type: char*
+      name: papName
+    - type: Client::Graphics::Animation::WeaponTypeCode
+      name: primaryWeaponType
+    - type: Client::Graphics::Animation::WeaponTypeCode
+      name: secondaryWeaponType
+    - type: Client::System::Resource::ResourceCategory
+      name: resourceCategory
+  - signature: E8 ?? ?? ?? ?? 84 C0 40 0F B6 FF 41 0F 44 FF 48 83 C3 1C
+    return_type: char
+    name: IsTransientAnimationPackLoaded
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Graphics::Scene::CharacterBase::TransientAnimationPack*
+      name: transientAnimationPack
+  - signature: E8 ?? ?? ?? ?? 84 C0 74 15 48 8B D3
+    return_type: char
+    name: HasTransientAnimationPack
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Graphics::Scene::CharacterBase::TransientAnimationPack*
+      name: transientAnimationPack
+  - signature: E8 ?? ?? ?? ?? 48 83 C3 1C 48 83 EF 01
+    return_type: void
+    name: UnloadTransientAnimationPack
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: Client::Graphics::Scene::CharacterBase::TransientAnimationPack*
+      name: transientAnimationPack
+  - signature: 48 89 5C 24 ?? 57 41 56 41 57 48 83 EC 20 48 8B 91
+    return_type: void
+    name: UnloadAllTransientAnimationPacks
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+  - signature: E8 ?? ?? ?? ?? 48 8B 44 24 ?? 48 85 C0 75 19
+    return_type: void
+    name: PlayAnimation
+    parameters:
+    - type: Client::Graphics::Scene::CharacterBase*
+      name: this
+    - type: char*
+      name: animationName
+    - type: Client::Graphics::Animation::PlayAnimationParams*
+      name: playParams
+    - type: Client::Graphics::Animation::AnimationControllerHandle**
+      name: existingControllerHandle
+  static_member_functions:
+  - signature: E8 ?? ?? ?? ?? 48 8B 4F 08 48 8B D0 4C 8B 01
+    return_type: Client::Graphics::Scene::CharacterBase*
+    name: Create
+    parameters:
+    - type: unsigned int
+      name: modelId
+    - type: Client::Game::Character::CustomizeData*
+      name: customize
+    - type: Client::Game::Character::EquipmentModelId*
+      name: equipData
+    - type: byte
+      name: characterUsage
 - type: Client::LayoutEngine::LayoutManager
   name: LayoutManager
   namespace: Client.LayoutEngine
@@ -257966,84 +257139,43 @@ structs:
     - type: Client::Game::Event::SpecialShopEventHandler*
       name: this
   member_functions: []
-- type: Client::Graphics::Scene::Human
-  name: Human
+- type: Client::Graphics::Scene::Demihuman
+  name: Demihuman
   namespace: Client.Graphics.Scene
   union: False
-  size: 3280
+  size: 2768
   fields:
   - type: Client::Graphics::Scene::CharacterBase
     name: CharacterBase
     offset: 0
     base: true
-  - type: Client::Game::Character::CustomizeData
-    name: Customize
-    offset: 2592
-  - type: unsigned int
-    name: SlotNeedsUpdateBitfield
-    offset: 2620
-  - type: Client::Game::Character::EquipmentModelId
-    name: EquipmentModels
-    offset: 2624
-    size: 10
-    is_string: False
-  - type: Client::Game::Character::EquipmentModelId
-    name: GlassesModels
+  - type: Client::System::Resource::Handle::TextureResourceHandle*
+    name: HeadDecal
+    offset: 2672
+  - type: Client::System::Resource::Handle::TextureResourceHandle*
+    name: TopDecal
+    offset: 2680
+  - type: Client::System::Resource::Handle::TextureResourceHandle*
+    name: ArmsDecal
+    offset: 2688
+  - type: Client::System::Resource::Handle::TextureResourceHandle*
+    name: LegsDecal
+    offset: 2696
+  - type: Client::System::Resource::Handle::TextureResourceHandle*
+    name: FeetDecal
     offset: 2704
-    size: 2
-    is_string: False
-  - type: unsigned __int16
-    name: RaceSexId
-    offset: 2720
-  - type: unsigned __int16
-    name: HairId
-    offset: 2722
-  - type: unsigned __int16
-    name: FaceId
-    offset: 2724
-  - type: unsigned __int16
-    name: TailEarId
-    offset: 2726
-  - type: unsigned __int16
-    name: FurId
-    offset: 2728
-  - type: Client::System::Resource::Handle::TextureResourceHandle*
-    name: SlotDecals
-    offset: 2808
-    size: 10
-    is_string: False
-  - type: Client::System::Resource::Handle::MaterialResourceHandle*
-    name: SlotSkinMaterials
-    offset: 2888
-    size: 5
-    is_string: False
-  - type: Client::Graphics::Kernel::ConstantBuffer*
-    name: CustomizeParameterCBuffer
-    offset: 3056
-  - type: Client::Graphics::Kernel::ConstantBuffer*
-    name: DecalColorCBuffer
-    offset: 3064
-  - type: Client::System::Resource::Handle::TextureResourceHandle*
-    name: Decal
-    offset: 3072
-  - type: Client::System::Resource::Handle::TextureResourceHandle*
-    name: LegacyBodyDecal
-    offset: 3080
   - type: Client::Graphics::Kernel::Texture*
     name: FreeCompanyCrest
-    offset: 3088
+    offset: 2720
   - type: unsigned int
     name: SlotFreeCompanyCrestBitfield
-    offset: 3096
-  - type: byte*
-    name: ChangedEquipData
-    offset: 3152
+    offset: 2728
   virtual_functions:
   - name: dtor
     offset: 0
     return_type: Client::Graphics::Scene::Object*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte
       name: freeFlags
@@ -258051,31 +257183,31 @@ structs:
     offset: 8
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
   - name: GetObjectType
     offset: 16
     return_type: Client::Graphics::Scene::ObjectType
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
   - name: UpdateRender
     offset: 32
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
   - name: UpdateCulling
     offset: 48
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
   - name: UpdateTransforms
     offset: 56
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: char
       name: a2_unk
@@ -258083,13 +257215,13 @@ structs:
     offset: 88
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
   - name: ComputeSphereBounds
     offset: 96
     return_type: Common::Math::SphereBounds*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Common::Math::SphereBounds*
       name: outSphereBounds
@@ -258097,7 +257229,7 @@ structs:
     offset: 104
     return_type: Common::Math::AxisAlignedBounds*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Common::Math::AxisAlignedBounds*
       name: outAlignedBounds
@@ -258105,7 +257237,7 @@ structs:
     offset: 112
     return_type: Common::Math::OrientedBounds*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Common::Math::OrientedBounds*
       name: outOrientedBounds
@@ -258113,7 +257245,7 @@ structs:
     offset: 120
     return_type: char
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Client::Graphics::Ray*
       name: ray
@@ -258123,7 +257255,7 @@ structs:
     offset: 128
     return_type: char
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Client::Graphics::Ray*
       name: ray
@@ -258131,7 +257263,7 @@ structs:
     offset: 136
     return_type: Common::Math::Matrix4x4*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Common::Math::Matrix4x4*
       name: outTransform
@@ -258141,7 +257273,7 @@ structs:
     offset: 144
     return_type: Common::Math::Vector3*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: int
       name: attachBoneIndex
@@ -258149,7 +257281,7 @@ structs:
     offset: 152
     return_type: Common::Math::Vector3*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Common::Math::Vector3*
       name: outLocation
@@ -258159,7 +257291,7 @@ structs:
     offset: 168
     return_type: char
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: int
       name: attachBoneIndex
@@ -258167,7 +257299,7 @@ structs:
     offset: 208
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: float
       name: transparency
@@ -258175,13 +257307,13 @@ structs:
     offset: 216
     return_type: float
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
   - name: SetTargetStatus
     offset: 224
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: int
       name: targetStatus
@@ -258189,19 +257321,19 @@ structs:
     offset: 232
     return_type: int
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
   - name: GetModelType
     offset: 400
     return_type: Client::Graphics::Scene::CharacterBase::ModelType
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
   - name: LoadSlot
     offset: 448
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: unsigned int
       name: slot
@@ -258209,7 +257341,7 @@ structs:
     offset: 504
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Client::Graphics::Render::Model*
       name: model
@@ -258217,7 +257349,7 @@ structs:
     offset: 512
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Client::Graphics::Render::ModelRenderer::OnRenderMaterialParams*
       name: param
@@ -258225,7 +257357,7 @@ structs:
     offset: 552
     return_type: char
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: unsigned int
       name: slot
@@ -258235,7 +257367,7 @@ structs:
     offset: 560
     return_type: char
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: unsigned int
       name: glassesSlot
@@ -258245,7 +257377,7 @@ structs:
     offset: 568
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Client::Game::Character::EquipmentModelId*
       name: outSlotData
@@ -258255,7 +257387,7 @@ structs:
     offset: 576
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Client::Game::Character::EquipmentModelId*
       name: outSlotData
@@ -258265,7 +257397,7 @@ structs:
     offset: 600
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258275,7 +257407,7 @@ structs:
     offset: 608
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258287,7 +257419,7 @@ structs:
     offset: 616
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258299,7 +257431,7 @@ structs:
     offset: 624
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258311,7 +257443,7 @@ structs:
     offset: 632
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258323,7 +257455,7 @@ structs:
     offset: 640
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258335,7 +257467,7 @@ structs:
     offset: 656
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258347,7 +257479,7 @@ structs:
     offset: 672
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258361,7 +257493,7 @@ structs:
     offset: 680
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258373,7 +257505,7 @@ structs:
     offset: 696
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258387,7 +257519,7 @@ structs:
     offset: 712
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258399,7 +257531,7 @@ structs:
     offset: 720
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258413,7 +257545,7 @@ structs:
     offset: 728
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258425,7 +257557,7 @@ structs:
     offset: 736
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258437,7 +257569,7 @@ structs:
     offset: 744
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258451,7 +257583,7 @@ structs:
     offset: 752
     return_type: char*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte*
       name: pathBuffer
@@ -258461,7 +257593,7 @@ structs:
     offset: 760
     return_type: byte
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: unsigned int
       name: slotIndex
@@ -258471,7 +257603,7 @@ structs:
     offset: 808
     return_type: __int64
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: unsigned int
       name: slotIndex
@@ -258479,7 +257611,7 @@ structs:
     offset: 816
     return_type: Client::Graphics::Render::Model*
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Client::System::Resource::Handle::ModelResourceHandle*
       name: modelResourceHandle
@@ -258489,7 +257621,7 @@ structs:
     offset: 864
     return_type: char
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte
       name: slot
@@ -258497,7 +257629,7 @@ structs:
     offset: 872
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: byte
       name: slot
@@ -258507,45 +257639,1085 @@ structs:
     offset: 880
     return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
     - type: Client::Graphics::Kernel::Texture*
       name: freeCompanyCrest
   member_functions:
-  - signature: E8 ?? ?? ?? ?? 48 8B F8 48 85 C0 74 ?? 48 8D 55 ?? 48 8B C8 E8 ?? ?? ?? ?? 48 8B 0D
-    return_type: Client::Graphics::Scene::Human*
+  - signature: E8 ?? ?? ?? ?? 48 8B F8 48 85 C0 0F 84 ?? ?? ?? ?? 48 8D 54 24
+    return_type: Client::Graphics::Scene::Demihuman*
     name: ctor
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Demihuman*
       name: this
-  - signature: E8 ?? ?? ?? ?? 48 8B 8B ?? ?? ?? ?? 0F 57 FF
+  - signature: E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 41 0F 10 0F
+    return_type: char
+    name: SetupFromData
+    parameters:
+    - type: Client::Graphics::Scene::Demihuman*
+      name: this
+    - type: byte*
+      name: data
+- type: Client::Graphics::Scene::Monster
+  name: Monster
+  namespace: Client.Graphics.Scene
+  union: False
+  size: 2640
+  fields:
+  - type: Client::Graphics::Scene::CharacterBase
+    name: CharacterBase
+    offset: 0
+    base: true
+  - type: unsigned __int16
+    name: ModelSetId
+    offset: 2592
+  - type: unsigned __int16
+    name: SecondaryId
+    offset: 2594
+  - type: unsigned __int16
+    name: Variant
+    offset: 2596
+  - type: Client::System::Resource::Handle::TextureResourceHandle*
+    name: Decal
+    offset: 2608
+  virtual_functions:
+  - name: dtor
+    offset: 0
+    return_type: Client::Graphics::Scene::Object*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte
+      name: freeFlags
+  - name: CleanupRender
+    offset: 8
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+  - name: GetObjectType
+    offset: 16
+    return_type: Client::Graphics::Scene::ObjectType
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+  - name: UpdateRender
+    offset: 32
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+  - name: UpdateCulling
+    offset: 48
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+  - name: UpdateTransforms
+    offset: 56
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: char
+      name: a2_unk
+  - name: UpdateMaterials
+    offset: 88
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+  - name: ComputeSphereBounds
+    offset: 96
+    return_type: Common::Math::SphereBounds*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Common::Math::SphereBounds*
+      name: outSphereBounds
+  - name: ComputeAxisAlignedBounds
+    offset: 104
+    return_type: Common::Math::AxisAlignedBounds*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Common::Math::AxisAlignedBounds*
+      name: outAlignedBounds
+  - name: ComputeOrientedBounds
+    offset: 112
+    return_type: Common::Math::OrientedBounds*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Common::Math::OrientedBounds*
+      name: outOrientedBounds
+  - name: HitTestBounds
+    offset: 120
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Client::Graphics::Ray*
+      name: ray
+    - type: Common::Math::Vector3*
+      name: outIntersectionPoint
+  - name: HitTestBoundsNoOutput
+    offset: 128
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Client::Graphics::Ray*
+      name: ray
+  - name: GetAttachBoneWorldTransform
+    offset: 136
+    return_type: Common::Math::Matrix4x4*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Common::Math::Matrix4x4*
+      name: outTransform
+    - type: int
+      name: attachBoneIndex
+  - name: GetAttachBoneWorldLocation
+    offset: 144
+    return_type: Common::Math::Vector3*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: int
+      name: attachBoneIndex
+  - name: GetAttachBoneLocalLocation
+    offset: 152
+    return_type: Common::Math::Vector3*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Common::Math::Vector3*
+      name: outLocation
+    - type: int
+      name: attachBoneIndex
+  - name: HasAttachBone
+    offset: 168
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: int
+      name: attachBoneIndex
+  - name: SetTransparency
+    offset: 208
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: float
+      name: transparency
+  - name: GetTransparency
+    offset: 216
+    return_type: float
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+  - name: SetTargetStatus
+    offset: 224
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: int
+      name: targetStatus
+  - name: GetTargetStatus
+    offset: 232
+    return_type: int
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+  - name: GetModelType
+    offset: 400
+    return_type: Client::Graphics::Scene::CharacterBase::ModelType
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+  - name: LoadSlot
+    offset: 448
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: unsigned int
+      name: slot
+  - name: OnRenderModel
+    offset: 504
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Client::Graphics::Render::Model*
+      name: model
+  - name: OnRenderMaterial
+    offset: 512
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Client::Graphics::Render::ModelRenderer::OnRenderMaterialParams*
+      name: param
+  - name: SetEquipmentSlotModel
+    offset: 552
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: unsigned int
+      name: slot
+    - type: Client::Game::Character::EquipmentModelId*
+      name: slotData
+  - name: SetGlassesSlotModel
+    offset: 560
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: unsigned int
+      name: glassesSlot
+    - type: Client::Game::Character::EquipmentModelId*
+      name: slotData
+  - name: GetEquipmentSlotModel
+    offset: 568
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Client::Game::Character::EquipmentModelId*
+      name: outSlotData
+    - type: unsigned int
+      name: slot
+  - name: GetGlassesSlotModel
+    offset: 576
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Client::Game::Character::EquipmentModelId*
+      name: outSlotData
+    - type: unsigned int
+      name: slot
+  - name: ResolveRootPath
+    offset: 600
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+  - name: ResolveSklbPath
+    offset: 608
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveMdlPath
+    offset: 616
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveSkpPath
+    offset: 624
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolvePhybPath
+    offset: 632
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveKdbPath
+    offset: 640
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveBnmBPath
+    offset: 656
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolvePapPath
+    offset: 672
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: unkAnimationIndex
+    - type: byte*
+      name: animationName
+  - name: ResolveTmbPath
+    offset: 680
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: byte*
+      name: timelineName
+  - name: ResolveMaterialPapPath
+    offset: 696
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int
+      name: unkSId
+  - name: ResolveImcPath
+    offset: 712
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveMtrlPath
+    offset: 720
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: byte*
+      name: mtrlFileName
+  - name: ResolveSkinMtrlPath
+    offset: 728
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveDecalPath
+    offset: 736
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveVfxPath
+    offset: 744
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int*
+      name: unkOutParam
+  - name: ResolveEidPath
+    offset: 752
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+  - name: GetDyeForSlot
+    offset: 760
     return_type: byte
-    name: SetupVisor
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Monster*
       name: this
-    - type: unsigned __int16
-      name: modelId
-    - type: char
-      name: visorState
-  - signature: E8 ?? ?? ?? ?? 83 BF ?? ?? ?? ?? ?? 75 34
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int
+      name: dyeIndex
+  - name: CreateDeformer
+    offset: 808
+    return_type: __int64
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: unsigned int
+      name: slotIndex
+  - name: CreateRenderModel
+    offset: 816
+    return_type: Client::Graphics::Render::Model*
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: Client::System::Resource::Handle::ModelResourceHandle*
+      name: modelResourceHandle
+    - type: __int64
+      name: deformer
+  - name: IsFreeCompanyCrestVisibleOnSlot
+    offset: 864
     return_type: char
-    name: UpdateDrawData
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Monster*
       name: this
-    - type: Client::Graphics::Scene::Human::DrawData*
-      name: data
+    - type: byte
+      name: slot
+  - name: SetFreeCompanyCrestVisibleOnSlot
+    offset: 872
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte
+      name: slot
     - type: char
-      name: skipEquipmentArrays
-  - signature: 48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 83 EC ?? 48 8B F9 48 8B EA 48 81 C1
-    return_type: char
-    name: SetupFromCharacterData
+      name: isVisible
+  - name: SetFreeCompanyCrest
+    offset: 880
+    return_type: void
     parameters:
-    - type: Client::Graphics::Scene::Human*
+    - type: Client::Graphics::Scene::Monster*
       name: this
-    - type: Client::Graphics::Scene::Human::DrawData*
+    - type: Client::Graphics::Kernel::Texture*
+      name: freeCompanyCrest
+  member_functions:
+  - signature: E8 ?? ?? ?? ?? 48 8B E8 48 89 AE
+    return_type: Client::Graphics::Scene::Monster*
+    name: ctor
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+  - signature: E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 0F 57 C0 48 8D 4C 24 ?? 0F 11 44 24
+    return_type: char
+    name: SetupFromData
+    parameters:
+    - type: Client::Graphics::Scene::Monster*
+      name: this
+    - type: byte*
       name: data
+- type: Client::Graphics::Scene::Weapon
+  name: Weapon
+  namespace: Client.Graphics.Scene
+  union: False
+  size: 2656
+  fields:
+  - type: Client::Graphics::Scene::CharacterBase
+    name: CharacterBase
+    offset: 0
+    base: true
+  - type: unsigned __int16
+    name: ModelSetId
+    offset: 2592
+  - type: unsigned __int16
+    name: SecondaryId
+    offset: 2594
+  - type: unsigned __int16
+    name: Variant
+    offset: 2596
+  - type: byte
+    name: Stain0
+    offset: 2598
+  - type: byte
+    name: Stain1
+    offset: 2599
+  - type: byte
+    name: MaterialId
+    offset: 2602
+  - type: byte
+    name: DecalId
+    offset: 2603
+  - type: byte
+    name: VfxId
+    offset: 2606
+  - type: Client::System::Resource::Handle::TextureResourceHandle*
+    name: Decal
+    offset: 2616
+  - type: Client::Graphics::Kernel::Texture*
+    name: FreeCompanyCrest
+    offset: 2624
+  - type: unsigned int
+    name: SlotFreeCompanyCrestBitfield
+    offset: 2632
+  - type: Client::Graphics::Scene::Weapon::ChangedWeaponData*
+    name: ChangedData
+    offset: 2640
+  - type: Client::Graphics::Scene::CharacterBase*
+    name: AttachTarget
+    offset: 2648
+  virtual_functions:
+  - name: dtor
+    offset: 0
+    return_type: Client::Graphics::Scene::Object*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte
+      name: freeFlags
+  - name: CleanupRender
+    offset: 8
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+  - name: GetObjectType
+    offset: 16
+    return_type: Client::Graphics::Scene::ObjectType
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+  - name: UpdateRender
+    offset: 32
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+  - name: UpdateCulling
+    offset: 48
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+  - name: UpdateTransforms
+    offset: 56
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: char
+      name: a2_unk
+  - name: UpdateMaterials
+    offset: 88
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+  - name: ComputeSphereBounds
+    offset: 96
+    return_type: Common::Math::SphereBounds*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Common::Math::SphereBounds*
+      name: outSphereBounds
+  - name: ComputeAxisAlignedBounds
+    offset: 104
+    return_type: Common::Math::AxisAlignedBounds*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Common::Math::AxisAlignedBounds*
+      name: outAlignedBounds
+  - name: ComputeOrientedBounds
+    offset: 112
+    return_type: Common::Math::OrientedBounds*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Common::Math::OrientedBounds*
+      name: outOrientedBounds
+  - name: HitTestBounds
+    offset: 120
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Client::Graphics::Ray*
+      name: ray
+    - type: Common::Math::Vector3*
+      name: outIntersectionPoint
+  - name: HitTestBoundsNoOutput
+    offset: 128
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Client::Graphics::Ray*
+      name: ray
+  - name: GetAttachBoneWorldTransform
+    offset: 136
+    return_type: Common::Math::Matrix4x4*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Common::Math::Matrix4x4*
+      name: outTransform
+    - type: int
+      name: attachBoneIndex
+  - name: GetAttachBoneWorldLocation
+    offset: 144
+    return_type: Common::Math::Vector3*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: int
+      name: attachBoneIndex
+  - name: GetAttachBoneLocalLocation
+    offset: 152
+    return_type: Common::Math::Vector3*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Common::Math::Vector3*
+      name: outLocation
+    - type: int
+      name: attachBoneIndex
+  - name: HasAttachBone
+    offset: 168
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: int
+      name: attachBoneIndex
+  - name: SetTransparency
+    offset: 208
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: float
+      name: transparency
+  - name: GetTransparency
+    offset: 216
+    return_type: float
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+  - name: SetTargetStatus
+    offset: 224
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: int
+      name: targetStatus
+  - name: GetTargetStatus
+    offset: 232
+    return_type: int
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+  - name: GetModelType
+    offset: 400
+    return_type: Client::Graphics::Scene::CharacterBase::ModelType
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+  - name: LoadSlot
+    offset: 448
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: unsigned int
+      name: slot
+  - name: OnRenderModel
+    offset: 504
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Client::Graphics::Render::Model*
+      name: model
+  - name: OnRenderMaterial
+    offset: 512
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Client::Graphics::Render::ModelRenderer::OnRenderMaterialParams*
+      name: param
+  - name: SetEquipmentSlotModel
+    offset: 552
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: unsigned int
+      name: slot
+    - type: Client::Game::Character::EquipmentModelId*
+      name: slotData
+  - name: SetGlassesSlotModel
+    offset: 560
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: unsigned int
+      name: glassesSlot
+    - type: Client::Game::Character::EquipmentModelId*
+      name: slotData
+  - name: GetEquipmentSlotModel
+    offset: 568
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Client::Game::Character::EquipmentModelId*
+      name: outSlotData
+    - type: unsigned int
+      name: slot
+  - name: GetGlassesSlotModel
+    offset: 576
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Client::Game::Character::EquipmentModelId*
+      name: outSlotData
+    - type: unsigned int
+      name: slot
+  - name: ResolveRootPath
+    offset: 600
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+  - name: ResolveSklbPath
+    offset: 608
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveMdlPath
+    offset: 616
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveSkpPath
+    offset: 624
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolvePhybPath
+    offset: 632
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveKdbPath
+    offset: 640
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveBnmBPath
+    offset: 656
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolvePapPath
+    offset: 672
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: unkAnimationIndex
+    - type: byte*
+      name: animationName
+  - name: ResolveTmbPath
+    offset: 680
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: byte*
+      name: timelineName
+  - name: ResolveMaterialPapPath
+    offset: 696
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int
+      name: unkSId
+  - name: ResolveImcPath
+    offset: 712
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveMtrlPath
+    offset: 720
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: byte*
+      name: mtrlFileName
+  - name: ResolveSkinMtrlPath
+    offset: 728
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveDecalPath
+    offset: 736
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveVfxPath
+    offset: 744
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int*
+      name: unkOutParam
+  - name: ResolveEidPath
+    offset: 752
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+  - name: GetDyeForSlot
+    offset: 760
+    return_type: byte
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int
+      name: dyeIndex
+  - name: CreateDeformer
+    offset: 808
+    return_type: __int64
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: unsigned int
+      name: slotIndex
+  - name: CreateRenderModel
+    offset: 816
+    return_type: Client::Graphics::Render::Model*
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Client::System::Resource::Handle::ModelResourceHandle*
+      name: modelResourceHandle
+    - type: __int64
+      name: deformer
+  - name: IsFreeCompanyCrestVisibleOnSlot
+    offset: 864
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte
+      name: slot
+  - name: SetFreeCompanyCrestVisibleOnSlot
+    offset: 872
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: byte
+      name: slot
+    - type: char
+      name: isVisible
+  - name: SetFreeCompanyCrest
+    offset: 880
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Client::Graphics::Kernel::Texture*
+      name: freeCompanyCrest
+  member_functions:
+  - signature: E8 ?? ?? ?? ?? 4C 8B F0 48 8D 54 24
+    return_type: Client::Graphics::Scene::Weapon*
+    name: ctor
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+  - signature: E8 ?? ?? ?? ?? 49 8B 16 48 8B 0D ?? ?? ?? ??
+    return_type: char
+    name: Initialize
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+    - type: Client::Graphics::Scene::WeaponCreateInfo*
+      name: weaponData
+  - signature: E8 ?? ?? ?? ?? 8B F8 48 8B 4E 08
+    return_type: Client::Graphics::Animation::WeaponTypeCode
+    name: GetWeaponTypeCode
+    parameters:
+    - type: Client::Graphics::Scene::Weapon*
+      name: this
+  static_member_functions:
+  - signature: E8 ?? ?? ?? ?? 48 89 07 4C 8B E0
+    return_type: Client::Graphics::Scene::Weapon*
+    name: Create
+    parameters:
+    - type: Client::Graphics::Scene::WeaponCreateInfo*
+      name: weaponData
 - type: Client::UI::AddonActionBarX
   name: AddonActionBarX
   namespace: Client.UI
@@ -269054,6 +269226,586 @@ structs:
     - type: Client::Game::Event::LuaEventHandler*
       name: this
   member_functions: []
+- type: Client::Graphics::Scene::Human
+  name: Human
+  namespace: Client.Graphics.Scene
+  union: False
+  size: 3280
+  fields:
+  - type: Client::Graphics::Scene::CharacterBase
+    name: CharacterBase
+    offset: 0
+    base: true
+  - type: Client::Game::Character::CustomizeData
+    name: Customize
+    offset: 2592
+  - type: unsigned int
+    name: SlotNeedsUpdateBitfield
+    offset: 2620
+  - type: Client::Game::Character::EquipmentModelId
+    name: EquipmentModels
+    offset: 2624
+    size: 10
+    is_string: False
+  - type: Client::Game::Character::EquipmentModelId
+    name: GlassesModels
+    offset: 2704
+    size: 2
+    is_string: False
+  - type: unsigned __int16
+    name: RaceSexId
+    offset: 2720
+  - type: unsigned __int16
+    name: HairId
+    offset: 2722
+  - type: unsigned __int16
+    name: FaceId
+    offset: 2724
+  - type: unsigned __int16
+    name: TailEarId
+    offset: 2726
+  - type: unsigned __int16
+    name: FurId
+    offset: 2728
+  - type: Client::System::Resource::Handle::TextureResourceHandle*
+    name: SlotDecals
+    offset: 2808
+    size: 10
+    is_string: False
+  - type: Client::System::Resource::Handle::MaterialResourceHandle*
+    name: SlotSkinMaterials
+    offset: 2888
+    size: 5
+    is_string: False
+  - type: Client::Graphics::Kernel::ConstantBuffer*
+    name: CustomizeParameterCBuffer
+    offset: 3056
+  - type: Client::Graphics::Kernel::ConstantBuffer*
+    name: DecalColorCBuffer
+    offset: 3064
+  - type: Client::System::Resource::Handle::TextureResourceHandle*
+    name: Decal
+    offset: 3072
+  - type: Client::System::Resource::Handle::TextureResourceHandle*
+    name: LegacyBodyDecal
+    offset: 3080
+  - type: Client::Graphics::Kernel::Texture*
+    name: FreeCompanyCrest
+    offset: 3088
+  - type: unsigned int
+    name: SlotFreeCompanyCrestBitfield
+    offset: 3096
+  - type: byte*
+    name: ChangedEquipData
+    offset: 3152
+  virtual_functions:
+  - name: dtor
+    offset: 0
+    return_type: Client::Graphics::Scene::Object*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte
+      name: freeFlags
+  - name: CleanupRender
+    offset: 8
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+  - name: GetObjectType
+    offset: 16
+    return_type: Client::Graphics::Scene::ObjectType
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+  - name: UpdateRender
+    offset: 32
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+  - name: UpdateCulling
+    offset: 48
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+  - name: UpdateTransforms
+    offset: 56
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: char
+      name: a2_unk
+  - name: UpdateMaterials
+    offset: 88
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+  - name: ComputeSphereBounds
+    offset: 96
+    return_type: Common::Math::SphereBounds*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Common::Math::SphereBounds*
+      name: outSphereBounds
+  - name: ComputeAxisAlignedBounds
+    offset: 104
+    return_type: Common::Math::AxisAlignedBounds*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Common::Math::AxisAlignedBounds*
+      name: outAlignedBounds
+  - name: ComputeOrientedBounds
+    offset: 112
+    return_type: Common::Math::OrientedBounds*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Common::Math::OrientedBounds*
+      name: outOrientedBounds
+  - name: HitTestBounds
+    offset: 120
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Client::Graphics::Ray*
+      name: ray
+    - type: Common::Math::Vector3*
+      name: outIntersectionPoint
+  - name: HitTestBoundsNoOutput
+    offset: 128
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Client::Graphics::Ray*
+      name: ray
+  - name: GetAttachBoneWorldTransform
+    offset: 136
+    return_type: Common::Math::Matrix4x4*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Common::Math::Matrix4x4*
+      name: outTransform
+    - type: int
+      name: attachBoneIndex
+  - name: GetAttachBoneWorldLocation
+    offset: 144
+    return_type: Common::Math::Vector3*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: int
+      name: attachBoneIndex
+  - name: GetAttachBoneLocalLocation
+    offset: 152
+    return_type: Common::Math::Vector3*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Common::Math::Vector3*
+      name: outLocation
+    - type: int
+      name: attachBoneIndex
+  - name: HasAttachBone
+    offset: 168
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: int
+      name: attachBoneIndex
+  - name: SetTransparency
+    offset: 208
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: float
+      name: transparency
+  - name: GetTransparency
+    offset: 216
+    return_type: float
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+  - name: SetTargetStatus
+    offset: 224
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: int
+      name: targetStatus
+  - name: GetTargetStatus
+    offset: 232
+    return_type: int
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+  - name: GetModelType
+    offset: 400
+    return_type: Client::Graphics::Scene::CharacterBase::ModelType
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+  - name: LoadSlot
+    offset: 448
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: unsigned int
+      name: slot
+  - name: OnRenderModel
+    offset: 504
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Client::Graphics::Render::Model*
+      name: model
+  - name: OnRenderMaterial
+    offset: 512
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Client::Graphics::Render::ModelRenderer::OnRenderMaterialParams*
+      name: param
+  - name: SetEquipmentSlotModel
+    offset: 552
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: unsigned int
+      name: slot
+    - type: Client::Game::Character::EquipmentModelId*
+      name: slotData
+  - name: SetGlassesSlotModel
+    offset: 560
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: unsigned int
+      name: glassesSlot
+    - type: Client::Game::Character::EquipmentModelId*
+      name: slotData
+  - name: GetEquipmentSlotModel
+    offset: 568
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Client::Game::Character::EquipmentModelId*
+      name: outSlotData
+    - type: unsigned int
+      name: slot
+  - name: GetGlassesSlotModel
+    offset: 576
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Client::Game::Character::EquipmentModelId*
+      name: outSlotData
+    - type: unsigned int
+      name: slot
+  - name: ResolveRootPath
+    offset: 600
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+  - name: ResolveSklbPath
+    offset: 608
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveMdlPath
+    offset: 616
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveSkpPath
+    offset: 624
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolvePhybPath
+    offset: 632
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveKdbPath
+    offset: 640
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolveBnmBPath
+    offset: 656
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: partialSkeletonIndex
+  - name: ResolvePapPath
+    offset: 672
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: unkAnimationIndex
+    - type: byte*
+      name: animationName
+  - name: ResolveTmbPath
+    offset: 680
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: byte*
+      name: timelineName
+  - name: ResolveMaterialPapPath
+    offset: 696
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int
+      name: unkSId
+  - name: ResolveImcPath
+    offset: 712
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveMtrlPath
+    offset: 720
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: byte*
+      name: mtrlFileName
+  - name: ResolveSkinMtrlPath
+    offset: 728
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveDecalPath
+    offset: 736
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+  - name: ResolveVfxPath
+    offset: 744
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int*
+      name: unkOutParam
+  - name: ResolveEidPath
+    offset: 752
+    return_type: char*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte*
+      name: pathBuffer
+    - type: unsigned __int64
+      name: pathBufferSize
+  - name: GetDyeForSlot
+    offset: 760
+    return_type: byte
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: unsigned int
+      name: slotIndex
+    - type: unsigned int
+      name: dyeIndex
+  - name: CreateDeformer
+    offset: 808
+    return_type: __int64
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: unsigned int
+      name: slotIndex
+  - name: CreateRenderModel
+    offset: 816
+    return_type: Client::Graphics::Render::Model*
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Client::System::Resource::Handle::ModelResourceHandle*
+      name: modelResourceHandle
+    - type: __int64
+      name: deformer
+  - name: IsFreeCompanyCrestVisibleOnSlot
+    offset: 864
+    return_type: char
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte
+      name: slot
+  - name: SetFreeCompanyCrestVisibleOnSlot
+    offset: 872
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: byte
+      name: slot
+    - type: char
+      name: isVisible
+  - name: SetFreeCompanyCrest
+    offset: 880
+    return_type: void
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Client::Graphics::Kernel::Texture*
+      name: freeCompanyCrest
+  member_functions:
+  - signature: E8 ?? ?? ?? ?? 48 8B F8 48 85 C0 74 ?? 48 8D 55 ?? 48 8B C8 E8 ?? ?? ?? ?? 48 8B 0D
+    return_type: Client::Graphics::Scene::Human*
+    name: ctor
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+  - signature: E8 ?? ?? ?? ?? 48 8B 8B ?? ?? ?? ?? 0F 57 FF
+    return_type: byte
+    name: SetupVisor
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: unsigned __int16
+      name: modelId
+    - type: char
+      name: visorState
+  - signature: E8 ?? ?? ?? ?? 83 BF ?? ?? ?? ?? ?? 75 34
+    return_type: char
+    name: UpdateDrawData
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Client::Graphics::Scene::Human::DrawData*
+      name: data
+    - type: char
+      name: skipEquipmentArrays
+  - signature: 48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 83 EC ?? 48 8B F9 48 8B EA 48 81 C1
+    return_type: char
+    name: SetupFromCharacterData
+    parameters:
+    - type: Client::Graphics::Scene::Human*
+      name: this
+    - type: Client::Graphics::Scene::Human::DrawData*
+      name: data
 - type: Client::System::Framework::Framework
   name: Framework
   namespace: Client.System.Framework
