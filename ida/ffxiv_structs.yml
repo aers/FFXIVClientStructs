@@ -16382,9 +16382,10 @@ structs:
   name: WeaponTypeCode
   namespace: Client.Graphics.Animation
   union: False
+  size: 4
   fields:
   - type: unsigned int
-    name: <Value>P
+    name: Value
     offset: 0
   member_functions: []
 - type: Client::Graphics::ByteColor
