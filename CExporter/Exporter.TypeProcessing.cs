@@ -107,6 +107,8 @@ public partial class Exporter {
                 argument = argument.MakePointerType();
             return (typeOverride: argument.FixTypeName(), requiredTypes: new[] { holdsPointers ? argument.MakePointerType() : argument });
         }).ToArray();
+        if (stdName == "std::vector")
+            templateArguments = [templateArguments[0]]; // std::vector can only have 1 template argument even tho allocator is optional in its ctor.
         return (
             $"{stdName}<{string.Join(',', templateArguments.Select(t => t.typeOverride))}>{new string('*', pointerCount)}",
             templateArguments.SelectMany(t => t.requiredTypes).ToArray());
