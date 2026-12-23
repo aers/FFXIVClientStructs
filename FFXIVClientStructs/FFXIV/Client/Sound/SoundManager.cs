@@ -54,8 +54,7 @@ public unsafe partial struct SoundManager {
     [FieldOffset(0x24C)] public bool WindowInactive;
 
     [FieldOffset(0x320)] public SoundData* WeatherSoundData;
-    [FieldOffset(0x328)] public nint CriticalSection;
-
+    [FieldOffset(0x328), CExporterTypeForce("CRITICAL_SECTION", true)] public CriticalSection CriticalSection;
     // Red: System sounds
     // Green: Sound effects, ambient noises, voices, instruments
     // Blue: Music
@@ -230,7 +229,7 @@ public unsafe partial struct SoundManager {
 [StructLayout(LayoutKind.Explicit, Size = 0x30)]
 public unsafe partial struct ClipSoundManager {
     [FieldOffset(0x00)] public SoundManager* SoundManager;
-    [FieldOffset(0x08)] private fixed byte CriticalSection[40];
+    [FieldOffset(0x08), CExporterTypeForce("CRITICAL_SECTION", true)] public CriticalSection CriticalSection;
 }
 
 /// <remarks> All busses use 44100 Hz sampling rate. </remarks>
