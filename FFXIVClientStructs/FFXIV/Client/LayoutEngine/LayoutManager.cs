@@ -136,22 +136,48 @@ public struct OutdoorPlotFixtureData {
 [GenerateInterop]
 [StructLayout(LayoutKind.Explicit, Size = 0x84)]
 public partial struct IndoorAreaLayoutData {
-    // [FieldOffset(0x00), FixedSizeArray] internal FixedSizeArray20<short> _unk0; // 4x 5 shorts like IndoorFloorLayoutData below, but all -1
-    [FieldOffset(0x28)] public IndoorFloorLayoutData Floor0;
-    [FieldOffset(0x3C)] public IndoorFloorLayoutData Floor1;
-    [FieldOffset(0x50)] public IndoorFloorLayoutData Floor2;
-    [FieldOffset(0x64)] public IndoorFloorLayoutData Exterior; // 1: Windows, 2: Door
+    [FieldOffset(0x00), FixedSizeArray] private FixedSizeArray4<IndoorUnktData> _unk0; // 4x 5 shorts like IndoorFloorLayoutData below, but all -1
+    /// <summary>
+    /// Index 0 = Ground Floor<br/>
+    /// Index 1 = Second Floor<br/>
+    /// Index 2 = Cellarage<br/>
+    /// Index 3 = Exterior (for Windows and Door)
+    /// </summary>
+    [FieldOffset(0x28), FixedSizeArray] internal FixedSizeArray3<IndoorFloorLayoutData> _floors;
+    [FieldOffset(0x28), Obsolete("Use Floors[0]")] public IndoorFloorLayoutData Floor0;
+    [FieldOffset(0x3C), Obsolete("Use Floors[1]")] public IndoorFloorLayoutData Floor1;
+    [FieldOffset(0x50), Obsolete("Use Floors[2]")] public IndoorFloorLayoutData Floor2;
+    [FieldOffset(0x64), Obsolete("Use Floors[3]")] public IndoorFloorLayoutData Exterior; // 1: Windows, 2: Door
     [FieldOffset(0x78), FixedSizeArray] internal FixedSizeArray5<byte> _exteriorStains;
     [FieldOffset(0x80)] public float LightLevel;
 }
 
+[GenerateInterop]
+[StructLayout(LayoutKind.Explicit, Size = 0x0A)]
+internal partial struct IndoorUnktData {
+    [FieldOffset(0x00), FixedSizeArray] private FixedSizeArray5<short> _unk0;
+}
+
+[GenerateInterop]
 [StructLayout(LayoutKind.Explicit, Size = 0x14)]
-public unsafe struct IndoorFloorLayoutData {
-    [FieldOffset(0x00)] public int Part0;
-    [FieldOffset(0x04)] public int Part1;
-    [FieldOffset(0x08)] public int Part2;
-    [FieldOffset(0x0C)] public int Part3;
-    [FieldOffset(0x10)] public int Part4;
+public partial struct IndoorFloorLayoutData {
+    /// <summary>
+    /// Index 0 = Interior Wall<br/>
+    /// Index 1 = Windows<br/>
+    /// Index 2 = Door<br/>
+    /// Index 3 = Flooring<br/>
+    /// Index 4 = Ceiling Light
+    /// </summary>
+    /// <remarks>
+    /// <c>HousingExterior</c> RowIds starting at 0<br/>
+    /// <c>HousingInterior</c> RowIds starting at 65536
+    /// </remarks>
+    [FieldOffset(0x00), FixedSizeArray] internal FixedSizeArray5<int> _parts;
+    [FieldOffset(0x00), Obsolete("Use Parts[0]")] public int Part0;
+    [FieldOffset(0x04), Obsolete("Use Parts[1]")] public int Part1;
+    [FieldOffset(0x08), Obsolete("Use Parts[2]")] public int Part2;
+    [FieldOffset(0x0C), Obsolete("Use Parts[3]")] public int Part3;
+    [FieldOffset(0x10), Obsolete("Use Parts[4]")] public int Part4;
 }
 
 [GenerateInterop]
