@@ -143,7 +143,7 @@ public partial struct IndoorAreaLayoutData {
     /// Index 2 = Cellarage<br/>
     /// Index 3 = Exterior (for Windows and Door)
     /// </summary>
-    [FieldOffset(0x28), FixedSizeArray] internal FixedSizeArray3<IndoorFloorLayoutData> _floors;
+    [FieldOffset(0x28), FixedSizeArray] internal FixedSizeArray4<IndoorFloorLayoutData> _floors;
     [FieldOffset(0x28), Obsolete("Use Floors[0]")] public IndoorFloorLayoutData Floor0;
     [FieldOffset(0x3C), Obsolete("Use Floors[1]")] public IndoorFloorLayoutData Floor1;
     [FieldOffset(0x50), Obsolete("Use Floors[2]")] public IndoorFloorLayoutData Floor2;
