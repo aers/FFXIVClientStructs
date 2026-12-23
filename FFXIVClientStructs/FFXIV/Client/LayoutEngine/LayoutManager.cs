@@ -136,7 +136,7 @@ public struct OutdoorPlotFixtureData {
 [GenerateInterop]
 [StructLayout(LayoutKind.Explicit, Size = 0x84)]
 public partial struct IndoorAreaLayoutData {
-    [FieldOffset(0x00), FixedSizeArray] private FixedSizeArray4<IndoorUnktData> _unk0; // 4x 5 shorts like IndoorFloorLayoutData below, but all -1
+    [FieldOffset(0x00), FixedSizeArray] private FixedSizeArray4<IndoorUnkData> _unk0; // 4x 5 shorts like IndoorFloorLayoutData below, but all -1
     /// <summary>
     /// Index 0 = Ground Floor<br/>
     /// Index 1 = Second Floor<br/>
@@ -154,7 +154,7 @@ public partial struct IndoorAreaLayoutData {
 
 [GenerateInterop]
 [StructLayout(LayoutKind.Explicit, Size = 0x0A)]
-internal partial struct IndoorUnktData {
+internal partial struct IndoorUnkData {
     [FieldOffset(0x00), FixedSizeArray] private FixedSizeArray5<short> _unk0;
 }
 
