@@ -34,7 +34,9 @@ public unsafe partial struct AddonItemDetail {
     [FieldOffset(0x388)] public AtkComponentTextNineGrid* ControlHintsTextNineGrid;
 
     [FieldOffset(0x398)] private AtkResNode* RootNodeAgain;
+    /// <summary>Node 0x67; used as the final height contributor in UpdateGroupPositions.</summary>
     [FieldOffset(0x3A0)] private AtkCollisionNode* Unk3A0;
+    /// <summary>Node 0x68.</summary>
     [FieldOffset(0x3A8)] private AtkCollisionNode* Unk3A8;
     [FieldOffset(0x3B0)] public AtkResNode* HeaderGroup;
     [FieldOffset(0x3B8)] public AtkTextNode* ItemNameText;
@@ -66,8 +68,11 @@ public unsafe partial struct AddonItemDetail {
     [FieldOffset(0x480)] public AtkResNode* AdoptionDateGroup;
     [FieldOffset(0x488)] public AtkTextNode* AdoptionDateLabel;
     [FieldOffset(0x490)] public AtkTextNode* AdoptionDateValue;
+    /// <summary>Node 0x3B, adjacent to the adoption-date group; no uses observed in the analyzed functions.</summary>
     [FieldOffset(0x498)] private AtkResNode* Unk498;
+    /// <summary>Text node 0x3C.</summary>
     [FieldOffset(0x4A0)] private AtkTextNode* Unk4A0;
+    /// <summary>Text node 0x3D.</summary>
     [FieldOffset(0x4A8)] private AtkTextNode* Unk4A8;
     /// <summary> Spiritbond and Condition bars, FC Crest icon </summary>
     [FieldOffset(0x4B0)] public AtkResNode* SpiritbondConditionCrestGroup;
@@ -82,7 +87,8 @@ public unsafe partial struct AddonItemDetail {
     [FieldOffset(0x4F0)] public AtkTextNode* ClassJobCategoryText;
     [FieldOffset(0x4F8)] public AtkComponentNode* LevelGroup;
     [FieldOffset(0x500)] public AtkTextNode* LevelText;
-    [FieldOffset(0x508)] private AtkComponentNode* Unk508Group; // third line?
+    /// <summary>Node 0x43 / text node 2; text comes from AtkValue +0xC0. Likely an extra equip-requirement line.</summary>
+    [FieldOffset(0x508)] private AtkComponentNode* Unk508Group;
     [FieldOffset(0x510)] private AtkTextNode* Unk510Text;
     [FieldOffset(0x518)] public AtkResNode* CraftingAndRepairsGroup;
     [FieldOffset(0x520)] public AtkImageNode* CraftingAndRepairsIcon;
@@ -110,26 +116,11 @@ public unsafe partial struct AddonItemDetail {
     [FieldOffset(0x6B0)] public AtkResNode* BonusesGroup;
     [FieldOffset(0x6B8)] public AtkTextNode* BonusesTitle;
     [FieldOffset(0x6C0), FixedSizeArray] internal FixedSizeArray4<BonusEntry> _bonuses;
-    // [FieldOffset(0x720), FixedSizeArray] internal FixedSizeArray6<same size as BonusEntry> _unk; // not sure what this is, but it's set in the same function as Bonuses
-    // remove these when array is known:
-    [FieldOffset(0x720)] private AtkComponentNode* Unk720;
-    [FieldOffset(0x728)] private AtkTextNode* Unk728;
-    [FieldOffset(0x730)] private AtkTextNode* Unk730;
-    [FieldOffset(0x738)] private AtkComponentNode* Unk738;
-    [FieldOffset(0x740)] private AtkTextNode* Unk740;
-    [FieldOffset(0x748)] private AtkTextNode* Unk748;
-    [FieldOffset(0x750)] private AtkComponentNode* Unk750;
-    [FieldOffset(0x758)] private AtkTextNode* Unk758;
-    [FieldOffset(0x760)] private AtkTextNode* Unk760;
-    [FieldOffset(0x768)] private AtkComponentNode* Unk768;
-    [FieldOffset(0x770)] private AtkTextNode* Unk770;
-    [FieldOffset(0x778)] private AtkTextNode* Unk778;
-    [FieldOffset(0x780)] private AtkComponentNode* Unk780;
-    [FieldOffset(0x788)] private AtkTextNode* Unk788;
-    [FieldOffset(0x790)] private AtkTextNode* Unk790;
-    [FieldOffset(0x798)] private AtkComponentNode* Unk798;
-    [FieldOffset(0x7A0)] private AtkTextNode* Unk7A0;
-    [FieldOffset(0x7A8)] private AtkTextNode* Unk7A8;
+    /// <summary>
+    /// Second set of bonus rows populated by SetBonuses: 6 entries with the same layout as
+    /// <see cref="BonusEntry"/>. The first entry's LeftText is used as the section title.
+    /// </summary>
+    [FieldOffset(0x720), FixedSizeArray] internal FixedSizeArray6<BonusEntry> _additionalBonuses;
     [FieldOffset(0x7B4)] public short OffsetX;
     [FieldOffset(0x7B6)] public short OffsetY;
 
