@@ -19001,20 +19001,22 @@ structs:
   size: 20
   fields:
   - type: int
-    name: Part0
+    name: Parts
     offset: 0
-  - type: int
-    name: Part1
-    offset: 4
-  - type: int
-    name: Part2
-    offset: 8
-  - type: int
-    name: Part3
-    offset: 12
-  - type: int
-    name: Part4
-    offset: 16
+    size: 5
+    is_string: False
+  member_functions: []
+- type: Client::LayoutEngine::IndoorUnkData
+  name: IndoorUnkData
+  namespace: Client.LayoutEngine
+  union: False
+  size: 10
+  fields:
+  - type: __int16
+    name: Unk0
+    offset: 0
+    size: 5
+    is_string: False
   member_functions: []
 - type: Client::LayoutEngine::LayoutManager::AnalyticShapeDataKey
   name: AnalyticShapeDataKey
@@ -19394,11 +19396,9 @@ structs:
   - type: Client::Sound::SoundManager*
     name: SoundManager
     offset: 0
-  - type: byte
+  - type: CRITICAL_SECTION
     name: CriticalSection
     offset: 8
-    size: 40
-    is_string: False
   member_functions: []
 - type: Client::Sound::ISoundData
   name: ISoundData
@@ -22147,16 +22147,12 @@ structs:
   union: False
   size: 152
   fields:
-  - type: byte
+  - type: CRITICAL_SECTION
     name: CriticalSection1
     offset: 64
-    size: 40
-    is_string: False
-  - type: byte
+  - type: CRITICAL_SECTION
     name: CriticalSection2
     offset: 104
-    size: 40
-    is_string: False
   virtual_functions: []
   member_functions: []
 - type: Client::System::Scheduler::Resource::SchedulerResource::ResourceName
@@ -22505,7 +22501,7 @@ structs:
   - type: __int64
     name: FrameworkThread
     offset: 8
-  - type: __int64
+  - type: CRITICAL_SECTION
     name: CriticalSection
     offset: 16
   - type: Client::System::Threading::Thread*
@@ -51415,33 +51411,6 @@ structs:
     parameters:
     - type: Client::LayoutEngine::ILayoutInstance*
       name: this
-- type: Client::LayoutEngine::IndoorAreaLayoutData
-  name: IndoorAreaLayoutData
-  namespace: Client.LayoutEngine
-  union: False
-  size: 132
-  fields:
-  - type: Client::LayoutEngine::IndoorFloorLayoutData
-    name: Floor0
-    offset: 40
-  - type: Client::LayoutEngine::IndoorFloorLayoutData
-    name: Floor1
-    offset: 60
-  - type: Client::LayoutEngine::IndoorFloorLayoutData
-    name: Floor2
-    offset: 80
-  - type: Client::LayoutEngine::IndoorFloorLayoutData
-    name: Exterior
-    offset: 100
-  - type: byte
-    name: ExteriorStains
-    offset: 120
-    size: 5
-    is_string: False
-  - type: float
-    name: LightLevel
-    offset: 128
-  member_functions: []
 - type: Client::LayoutEngine::Layer::PathLayoutInstance::ControlPointData::ControlPoint
   name: ControlPoint
   namespace: Client.LayoutEngine.Layer
@@ -52178,11 +52147,9 @@ structs:
   - type: Client::System::Photo::ScreenShot*
     name: Parent
     offset: 56
-  - type: byte
+  - type: CRITICAL_SECTION
     name: CriticalSection
     offset: 80
-    size: 40
-    is_string: False
   - type: Client::System::File::FileAccessPath
     name: ScreenShotStorageDirectory
     offset: 120
@@ -75339,6 +75306,31 @@ structs:
     - type: Common::Math::OrientedBounds*
       name: outOrientedBounds
   member_functions: []
+- type: Client::LayoutEngine::IndoorAreaLayoutData
+  name: IndoorAreaLayoutData
+  namespace: Client.LayoutEngine
+  union: False
+  size: 132
+  fields:
+  - type: Client::LayoutEngine::IndoorUnkData
+    name: Unk0
+    offset: 0
+    size: 4
+    is_string: False
+  - type: Client::LayoutEngine::IndoorFloorLayoutData
+    name: Floors
+    offset: 40
+    size: 4
+    is_string: False
+  - type: byte
+    name: ExteriorStains
+    offset: 120
+    size: 5
+    is_string: False
+  - type: float
+    name: LightLevel
+    offset: 128
+  member_functions: []
 - type: Client::LayoutEngine::Layer::BgPartsLayoutInstance
   name: BgPartsLayoutInstance
   namespace: Client.LayoutEngine.Layer
@@ -77865,7 +77857,7 @@ structs:
     size: 21
     is_string: False
   - type: char
-    name: BusAlwaysOn
+    name: BusMuteWhenWindowInactive
     offset: 501
     size: 21
     is_string: False
@@ -77879,7 +77871,7 @@ structs:
     name: ActiveSoundDataListHead
     offset: 560
   - type: char
-    name: PlaySoundsWhenWindowInactive
+    name: MuteSoundsWhenWindowInactive
     offset: 586
   - type: char
     name: IsSndMaster
@@ -77890,7 +77882,7 @@ structs:
   - type: Client::Sound::SoundData*
     name: WeatherSoundData
     offset: 800
-  - type: __int64
+  - type: CRITICAL_SECTION
     name: CriticalSection
     offset: 808
   - type: float
@@ -298297,170 +298289,6 @@ structs:
       name: this
     - type: unsigned int
       name: abilityId
-- type: Client::Game::IndoorTerritory
-  name: IndoorTerritory
-  namespace: Client.Game
-  union: False
-  size: 78160
-  fields:
-  - type: Client::Game::HousingTerritory
-    name: HousingTerritory
-    offset: 0
-    base: true
-  - type: Client::Game::HousingFurnitureManager
-    name: FurnitureManager
-    offset: 16
-  - type: Common::Component::Excel::ExcelSheetWaiter*
-    name: ItemExcelSheetWaiter
-    offset: 75200
-  - type: Common::Component::Excel::ExcelSheet*
-    name: ItemExcelSheet
-    offset: 75208
-  - type: Client::Game::HouseId
-    name: HouseId
-    offset: 75216
-  - type: unsigned int
-    name: Unk96A8
-    offset: 75224
-  - type: Client::Game::HousingTemporaryObject
-    name: TemporaryObject
-    offset: 75232
-  - type: Client::Game::Object::HousingObject*
-    name: TargetedHousingObject
-    offset: 75296
-  - type: Client::Game::Object::HousingObject*
-    name: HoveredHousingObject
-    offset: 75304
-  - type: Client::Game::Object::HousingObject*
-    name: MovingHousingObject
-    offset: 75312
-  - type: unsigned int
-    name: Unk9708
-    offset: 75320
-  - type: unsigned int
-    name: CurrentFloor
-    offset: 75324
-  - type: Client::Game::IndoorTerritory::IndoorTerritoryUIEventListener
-    name: UIEventListener1
-    offset: 75328
-  - type: Client::Game::IndoorTerritory::IndoorTerritoryUIEventListener
-    name: UIEventListener2
-    offset: 75368
-  - type: Client::LayoutEngine::IndoorAreaLayoutData
-    name: IndoorAreaLayoutData
-    offset: 75408
-  - type: unsigned int
-    name: Unk97E8
-    offset: 75544
-  - type: __int64
-    name: Unk97F0
-    offset: 75552
-  - type: Client::System::String::Utf8String
-    name: UnplacementText
-    offset: 75560
-  - type: Client::System::String::Utf8String
-    name: ConfirmReleaseText
-    offset: 75664
-  - type: byte
-    name: HousingEmploymentNpcListRowId
-    offset: 75768
-  - type: byte
-    name: HousingEmploymentNpcRace
-    offset: 75769
-  - type: Client::Game::IndoorTerritory::IndoorTerritoryAquariumData
-    name: AquariumData
-    offset: 75816
-  - type: Client::Game::InventoryType
-    name: StoreroomItemInventoryType
-    offset: 75904
-  - type: __int16
-    name: StoreroomItemInventorySlot
-    offset: 75908
-  - type: char
-    name: StoreroomItemInventoryIsPadModeEnabled
-    offset: 75910
-  - type: Common::Math::Vector3
-    name: StoreroomItemPlacePosition
-    offset: 75920
-  - type: float
-    name: StoreroomItemPlaceRotation
-    offset: 75936
-  - type: Client::Game::InventoryItem*
-    name: UnkInventoryItem9978
-    offset: 75944
-  - type: Client::Game::InventoryItem*
-    name: UnkInventoryItem9990
-    offset: 75968
-  - type: Client::Game::InventoryItem*
-    name: UnkInventoryItem9998
-    offset: 75976
-  - type: byte
-    name: InvertedBrightness
-    offset: 75984
-  - type: float
-    name: BrightnessCurrent
-    offset: 75988
-  - type: float
-    name: BrightnessTarget
-    offset: 75992
-  - type: float
-    name: BrightnessTransitionSpeed
-    offset: 75996
-  - type: char
-    name: IsBrightnessTransitioning
-    offset: 76000
-  - type: char
-    name: SSAOEnable
-    offset: 76004
-  - type: byte
-    name: SavedInvertedBrightness
-    offset: 76005
-  - type: char
-    name: SavedSSAOEnable
-    offset: 76006
-  - type: char
-    name: FurniturePlacedWithPadModeEnabled
-    offset: 76007
-  - type: byte
-    name: Unk99B8
-    offset: 76008
-  - type: byte
-    name: Unk99B9
-    offset: 76009
-  - type: char
-    name: ShowStoreroomTab
-    offset: 76010
-  - type: Client::Game::HousingGuestBookData
-    name: GuestBook
-    offset: 76016
-  virtual_functions:
-  - name: dtor
-    offset: 0
-    return_type: Client::Game::HousingTerritory*
-    parameters:
-    - type: Client::Game::IndoorTerritory*
-      name: this
-    - type: byte
-      name: freeFlags
-  - name: Update
-    offset: 8
-    return_type: void
-    parameters:
-    - type: Client::Game::IndoorTerritory*
-      name: this
-  - name: IsLoaded
-    offset: 16
-    return_type: char
-    parameters:
-    - type: Client::Game::IndoorTerritory*
-      name: this
-  - name: GetTerritoryType
-    offset: 48
-    return_type: Client::Game::HousingTerritoryType
-    parameters:
-    - type: Client::Game::IndoorTerritory*
-      name: this
-  member_functions: []
 - type: Client::Game::InstanceContent::InstanceContentDirector
   name: InstanceContentDirector
   namespace: Client.Game.InstanceContent
@@ -299241,6 +299069,170 @@ structs:
     - 3
     is_pointer: False
     return_type: Client::Game::JobGaugeManager
+- type: Client::Game::IndoorTerritory
+  name: IndoorTerritory
+  namespace: Client.Game
+  union: False
+  size: 78160
+  fields:
+  - type: Client::Game::HousingTerritory
+    name: HousingTerritory
+    offset: 0
+    base: true
+  - type: Client::Game::HousingFurnitureManager
+    name: FurnitureManager
+    offset: 16
+  - type: Common::Component::Excel::ExcelSheetWaiter*
+    name: ItemExcelSheetWaiter
+    offset: 75200
+  - type: Common::Component::Excel::ExcelSheet*
+    name: ItemExcelSheet
+    offset: 75208
+  - type: Client::Game::HouseId
+    name: HouseId
+    offset: 75216
+  - type: unsigned int
+    name: Unk96A8
+    offset: 75224
+  - type: Client::Game::HousingTemporaryObject
+    name: TemporaryObject
+    offset: 75232
+  - type: Client::Game::Object::HousingObject*
+    name: TargetedHousingObject
+    offset: 75296
+  - type: Client::Game::Object::HousingObject*
+    name: HoveredHousingObject
+    offset: 75304
+  - type: Client::Game::Object::HousingObject*
+    name: MovingHousingObject
+    offset: 75312
+  - type: unsigned int
+    name: Unk9708
+    offset: 75320
+  - type: unsigned int
+    name: CurrentFloor
+    offset: 75324
+  - type: Client::Game::IndoorTerritory::IndoorTerritoryUIEventListener
+    name: UIEventListener1
+    offset: 75328
+  - type: Client::Game::IndoorTerritory::IndoorTerritoryUIEventListener
+    name: UIEventListener2
+    offset: 75368
+  - type: Client::LayoutEngine::IndoorAreaLayoutData
+    name: IndoorAreaLayoutData
+    offset: 75408
+  - type: unsigned int
+    name: Unk97E8
+    offset: 75544
+  - type: __int64
+    name: Unk97F0
+    offset: 75552
+  - type: Client::System::String::Utf8String
+    name: UnplacementText
+    offset: 75560
+  - type: Client::System::String::Utf8String
+    name: ConfirmReleaseText
+    offset: 75664
+  - type: byte
+    name: HousingEmploymentNpcListRowId
+    offset: 75768
+  - type: byte
+    name: HousingEmploymentNpcRace
+    offset: 75769
+  - type: Client::Game::IndoorTerritory::IndoorTerritoryAquariumData
+    name: AquariumData
+    offset: 75816
+  - type: Client::Game::InventoryType
+    name: StoreroomItemInventoryType
+    offset: 75904
+  - type: __int16
+    name: StoreroomItemInventorySlot
+    offset: 75908
+  - type: char
+    name: StoreroomItemInventoryIsPadModeEnabled
+    offset: 75910
+  - type: Common::Math::Vector3
+    name: StoreroomItemPlacePosition
+    offset: 75920
+  - type: float
+    name: StoreroomItemPlaceRotation
+    offset: 75936
+  - type: Client::Game::InventoryItem*
+    name: UnkInventoryItem9978
+    offset: 75944
+  - type: Client::Game::InventoryItem*
+    name: UnkInventoryItem9990
+    offset: 75968
+  - type: Client::Game::InventoryItem*
+    name: UnkInventoryItem9998
+    offset: 75976
+  - type: byte
+    name: InvertedBrightness
+    offset: 75984
+  - type: float
+    name: BrightnessCurrent
+    offset: 75988
+  - type: float
+    name: BrightnessTarget
+    offset: 75992
+  - type: float
+    name: BrightnessTransitionSpeed
+    offset: 75996
+  - type: char
+    name: IsBrightnessTransitioning
+    offset: 76000
+  - type: char
+    name: SSAOEnable
+    offset: 76004
+  - type: byte
+    name: SavedInvertedBrightness
+    offset: 76005
+  - type: char
+    name: SavedSSAOEnable
+    offset: 76006
+  - type: char
+    name: FurniturePlacedWithPadModeEnabled
+    offset: 76007
+  - type: byte
+    name: Unk99B8
+    offset: 76008
+  - type: byte
+    name: Unk99B9
+    offset: 76009
+  - type: char
+    name: ShowStoreroomTab
+    offset: 76010
+  - type: Client::Game::HousingGuestBookData
+    name: GuestBook
+    offset: 76016
+  virtual_functions:
+  - name: dtor
+    offset: 0
+    return_type: Client::Game::HousingTerritory*
+    parameters:
+    - type: Client::Game::IndoorTerritory*
+      name: this
+    - type: byte
+      name: freeFlags
+  - name: Update
+    offset: 8
+    return_type: void
+    parameters:
+    - type: Client::Game::IndoorTerritory*
+      name: this
+  - name: IsLoaded
+    offset: 16
+    return_type: char
+    parameters:
+    - type: Client::Game::IndoorTerritory*
+      name: this
+  - name: GetTerritoryType
+    offset: 48
+    return_type: Client::Game::HousingTerritoryType
+    parameters:
+    - type: Client::Game::IndoorTerritory*
+      name: this
+  member_functions: []
 - type: Client::Game::Event::GuildleveAssignmentEventHandler
   name: GuildleveAssignmentEventHandler
   namespace: Client.Game.Event
