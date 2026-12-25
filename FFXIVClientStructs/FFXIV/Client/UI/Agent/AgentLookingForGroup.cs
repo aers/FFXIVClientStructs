@@ -62,6 +62,9 @@ public unsafe partial struct AgentLookingForGroup {
     [MemberFunction("40 55 53 41 54 41 57 48 8D AC 24 ?? ?? ?? ?? B8")]
     public partial void PopulateListingData(Detailed* listingData);
 
+    [MemberFunction("40 53 48 83 EC 20 8B 81 ?? ?? ?? ?? 48 8B D9 80 A1 ?? ?? ?? ?? EF C1 E8 04 A8 01")]
+    public partial void EndRecruitment();
+
     /// <summary>
     /// Populates the UI fields for AddonLookingForGroupCondition with data from <see cref="StoredRecruitmentInfo"/>.
     /// </summary>
@@ -70,6 +73,15 @@ public unsafe partial struct AgentLookingForGroup {
     /// </remarks>
     [MemberFunction("48 89 5C 24 ?? 48 89 74 24 ?? 48 89 7C 24 ?? 55 41 54 41 55 41 56 41 57 48 8D AC 24 ?? ?? ?? ?? B8 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 2B E0 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 85 ?? ?? ?? ?? 8B 99")]
     public partial void PopulateRecruitmentCriteriaPopup(bool a2, bool a3);
+
+    /// <summary>
+    /// Gets the duty text shown for a listing.
+    /// </summary>
+    /// <param name="categoryIndex">Bit index of <see cref="DutyCategory"/></param>
+    /// <param name="dutyId"><see cref="ContentsId"/> or index + 1 into agent's list for fates/treasure dungeons</param>
+    /// <param name="checkUnlocked">Whether to check if the duty is unlocked and return Addon#11090 (Locked Duty) if you haven't.</param>
+    [MemberFunction("48 89 5C 24 ?? 55 56 57 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 41 8B D8 41 0F B6 E9 48 8B F9 83 FA 0F")]
+    public partial CStringPointer GetDutyName(int categoryIndex, uint dutyId, bool checkUnlocked);
 
     [StructLayout(LayoutKind.Explicit, Size = 0x78)]
     public unsafe partial struct TreasureMapDetail {

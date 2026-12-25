@@ -13,7 +13,12 @@ namespace FFXIVClientStructs.FFXIV.Client.Game.Network;
 [GenerateInterop]
 [StructLayout(LayoutKind.Explicit, Size = 0x650)]
 public partial struct CrossRealmListingSegmentPacket {
-    [FieldOffset(0x00)] private uint Unk10;
+    /// <remarks> Id sent by <see cref="InfoProxyCrossRealm.SendListingsRequest"/>. </remarks>
+    [FieldOffset(0x00)] public uint RequestId;
+    /// <remarks> Index of the first listing on the previous page, -1 if none. Copied to <see cref="InfoProxyCrossRealm.PrevPageStart"/> </remarks>
+    [FieldOffset(0x04)] public short PrevPageStart;
+    /// <remarks> Index of the first listing on the next page, -1 if none. Copied to <see cref="InfoProxyCrossRealm.NextPageStart"/> </remarks>
+    [FieldOffset(0x08)] public short NextPageStart;
 
     /// <remarks> Starts at 1, counts up, ends with 0 </remarks>
     [FieldOffset(0x0C)] public ushort SegmentIndex;
