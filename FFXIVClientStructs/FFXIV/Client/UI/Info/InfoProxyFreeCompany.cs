@@ -23,7 +23,7 @@ public unsafe partial struct InfoProxyFreeCompany {
     [FieldOffset(0x138)] public byte ActiveListItemNum; //0=Topics, 1 = Members, ....
     [FieldOffset(0x139)] public byte MemberTabIndex;
     [FieldOffset(0x13E)] public byte InfoTabIndex;
-    [FieldOffset(0x178), FixedSizeArray] internal FixedSizeArray14<RankData> _ranks;
+    [FieldOffset(0x198), FixedSizeArray] internal FixedSizeArray14<RankData> _ranks;
 
     [MemberFunction("E8 ?? ?? ?? ?? EB ?? E8 ?? ?? ?? ?? 84 C0 74 ?? BA ?? ?? ?? ?? 48 8B CB")]
     public partial void RequestDataForCharacter(uint entityId);
@@ -36,14 +36,14 @@ public unsafe partial struct InfoProxyFreeCompany {
         [FieldOffset(0x22)] public byte RankNumber;
         [FieldOffset(0x23), FixedSizeArray(isString: true)] internal FixedSizeArray16<byte> _name;
 
-        public BasicSettings BasicSettingsData => (BasicSettings)((Permissions[1] & 0x7F << 8) + (ushort)Permissions[0]);
-        public ChestAccess Items1 => (ChestAccess)(((Permissions[2] & 0x03) << 1) + ((Permissions[1] & 0x80) >> 7) + (Permissions[4] & 0x10 >> 1));
-        public ChestAccess Items2 => (ChestAccess)(((Permissions[2] & 0x1C) >> 2) + (Permissions[4] & 0x20 >> 2));
-        public ChestAccess Items3 => (ChestAccess)(((Permissions[2] & 0xE0) >> 5) + (Permissions[4] & 0x40 >> 3));
-        public ChestAccess Items4 => (ChestAccess)(((Permissions[3] & 0x07) >> 0) + (Permissions[4] & 0x80 >> 4));
-        public ChestAccess Items5 => (ChestAccess)(((Permissions[3] & 0x38) >> 3) + (Permissions[5] % 0x01 << 3));
-        public ChestAccess Crystals => (ChestAccess)(((Permissions[4] & 1) << 2) + ((Permissions[3] & 0xC0) >> 6) + (Permissions[5] % 0x02 << 2));
-        public ChestAccess Gil => (ChestAccess)(((Permissions[4] & 0x0E) >> 1) + (Permissions[5] % 0x04 << 1));
+        public BasicSettings BasicSettingsData => (BasicSettings)(((Permissions[1] & 0x7F) << 8) + Permissions[0]);
+        public ChestAccess Items1 => (ChestAccess)(((Permissions[2] & 0x03) << 1) + ((Permissions[1] & 0x80) >> 7) + ((Permissions[4] & 0x10) >> 1));
+        public ChestAccess Items2 => (ChestAccess)(((Permissions[2] & 0x1C) >> 2) + ((Permissions[4] & 0x20) >> 2));
+        public ChestAccess Items3 => (ChestAccess)(((Permissions[2] & 0xE0) >> 5) + ((Permissions[4] & 0x40) >> 3));
+        public ChestAccess Items4 => (ChestAccess)(((Permissions[3] & 0x07) >> 0) + ((Permissions[4] & 0x80) >> 4));
+        public ChestAccess Items5 => (ChestAccess)(((Permissions[3] & 0x38) >> 3) + ((Permissions[5] & 0x01) << 3));
+        public ChestAccess Crystals => (ChestAccess)(((Permissions[4] & 1) << 2) + ((Permissions[3] & 0xC0) >> 6) + ((Permissions[5] & 0x02) << 2));
+        public ChestAccess Gil => (ChestAccess)(((Permissions[4] & 0x0E) >> 1) + ((Permissions[5] & 0x04) << 1));
         public HousingAccess Housing => (HousingAccess)
             ((uint)(Permissions[5] >> 3) + (((uint)Permissions[6]) << 5) + (((uint)Permissions[7] & 0x0F) << 13) + (((uint)Permissions[9] & 0x08) << 14));
         public WorkshopAccess Workshop =>
