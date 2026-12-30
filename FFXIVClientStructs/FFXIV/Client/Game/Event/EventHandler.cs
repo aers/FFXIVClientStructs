@@ -56,6 +56,19 @@ public unsafe partial struct EventHandler {
     [VirtualFunction(40)]
     public partial void ProcessYield(short scene, byte yieldId, int* intParams, byte intParamCount);
 
+    /// <summary>
+    /// Called when the client recieves a BattleTalk packet
+    /// </summary>
+    /// <param name="name">The speaker's name</param>
+    /// <param name="textId">ID passed to GetInstanceContextText</param>
+    /// <param name="duration">Number of milliseconds before the message disappears</param>
+    /// <param name="style">Style of the message box</param>
+    /// <param name="icon">Icon to display</param>
+    /// <param name="intParams">Parameters for the text</param>
+    /// <param name="intParamCount">Number of parameters</param>
+    [VirtualFunction(43)]
+    public partial void ProcessBattleTalk(Utf8String* name, uint textId, uint duration, uint style, uint icon, int* intParams, byte intParamCount);
+
     [VirtualFunction(52)]
     public partial bool ProcessEventSceneTask(uint taskId);
 
