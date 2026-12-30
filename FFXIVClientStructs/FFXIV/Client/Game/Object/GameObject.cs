@@ -389,9 +389,10 @@ public enum BattleNpcSubKind : byte {
     RaceChocobo = 6,
     /// <summary> Minions in Lord of Verminion </summary>
     LovmMinion = 7,
-
     /// <summary> Squadron, Trust, Duty Support </summary>
     NpcPartyMember = 9,
+    /// <summary> Used for mechanics and are attached to another enemy. </summary>
+    AttachedCombatant = 11,
 }
 
 public enum TargetType {
