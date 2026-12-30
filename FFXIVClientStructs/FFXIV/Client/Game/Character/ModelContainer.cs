@@ -22,6 +22,9 @@ public unsafe partial struct ModelContainer {
     /// <remarks> If character is unmounted, it's hitbox radius is calculated to be this value multiplied by scale. </remarks>>
     [FieldOffset(0x24)] public float UnscaledRadius;
 
+    [FieldOffset(0x39)] public byte PartScale;
+    [FieldOffset(0x3A), FixedSizeArray] internal FixedSizeArray6<byte> _partState;
+
     /// <summary> Uses TransformationId, Tribe, BodyType, Sex and Height as well as RSP scaling values to calculate current height of the owner character. </summary>
     [MemberFunction("E8 ?? ?? ?? ?? 0F 28 F8 0F 57 C9")]
     public partial float CalculateHeight();
