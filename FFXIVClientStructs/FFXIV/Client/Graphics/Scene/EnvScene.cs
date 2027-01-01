@@ -8,7 +8,8 @@ namespace FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
 [StructLayout(LayoutKind.Explicit, Size = 0x8F0)]
 public unsafe partial struct EnvScene {
     [FieldOffset(0x30), FixedSizeArray] internal FixedSizeArray32<byte> _weatherIds;
-
+    [FieldOffset(0x80)] public float FixedTimeSeconds;
+    [FieldOffset(0xC0)] public bool IsTimeFixed;
     [FieldOffset(0xF0), FixedSizeArray] internal FixedSizeArray8<EnvSpace> _envSpaces;
 
     [FieldOffset(0x880)] public EnvLocation** Locations; // array that can store 32 pointers
