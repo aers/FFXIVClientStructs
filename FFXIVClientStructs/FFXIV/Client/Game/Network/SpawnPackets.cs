@@ -12,20 +12,23 @@ public partial struct SpawnNpcPacket {
     /// <remarks> Instance ID of an Event NPC. Seen for Event NPCs that turn into Battle NPCs (during quests, for example.) </remarks>
     [FieldOffset(0x04)] public uint EventNpcInstanceId; // CharacterData.EventNpcInstanceId
     [FieldOffset(0x08)] public byte CharacterDataFlags; // CharacterData.Flags
-    [FieldOffset(0x09)] public byte CharacterDataIcon; // CharacterData.Icon
-    [FieldOffset(0x0A)] private byte UnkA; // flag to toggle 2 on Character+0x48
+    /// <remarks> Sets CharacterData.Icon. This is usually the same value as BNpcBase.Rank - but not always. </remarks>
+    [FieldOffset(0x09)] public byte CharacterDataIcon;
+    /// <remarks> If true, other Npcs that don't ForceLink will link (in one-direction) to this one. This only forms if the party is too powerful. </remarks>
+    [FieldOffset(0x0A)] public bool ForceLink; // flag to toggle 2 on Character+0x48
     /// <remarks> How many other BNpcs can be linked in this family. </remarks>
     [FieldOffset(0x0B)] public byte MaxLinks;
-    /// <remarks> If not zero, specifies which family this BNpc is linked to. </remarks>
-    [FieldOffset(0x0C)] public byte LinkFamily;
-    /// <remarks> How far the link family can be apart. </remarks>
+    /// <remarks> Arbitrary value that links BNpcs together based on party level. </remarks>
+    [FieldOffset(0x0C)] public byte LinkGroup;
+    /// <remarks> How far the link members can be apart. </remarks>
     [FieldOffset(0x0D)] public byte LinkRange;
-    [FieldOffset(0x0E)] private byte UnkE; // Character+0x43
-    [FieldOffset(0x0F)] private byte UnkF; // flag to toggle 1 on Character+0x48
+    /// <remarks> Arbitrary value that links BNpcs together regardless of party level. </remarks>
+    [FieldOffset(0x0E)] public byte LinkFamily;
+    /// <remarks> If true, this is the parent in its LinkFamily. </remarks>
+    [FieldOffset(0x0F)] public bool LinkParent;
     [FieldOffset(0x10)] public CommonSpawnData Common;
-    [FieldOffset(0x288)] private byte Unk288; // SubKind == 1 ? ModelContainer+0x39 : ModelContainer+0x3A
-    [FieldOffset(0x289)] private byte Unk289; // ModelContainer+0x3B
-    [FieldOffset(0x28A)] private uint Unk28A; // ModelContainer+0x3C
+    /// <remarks> If this is a BNpcPart, only the first element is used. It controls the scale column the client uses from the BNpcParts Excel sheet. </remarks>
+    [FieldOffset(0x288), FixedSizeArray] internal FixedSizeArray6<byte> _partStatesOrScale;
 }
 
 [GenerateInterop]
@@ -80,7 +83,7 @@ public partial struct CommonSpawnData {
     [FieldOffset(0x6F)] public CharacterModes CharacterMode;
     [FieldOffset(0x70)] public byte ModeParam;
     [FieldOffset(0x71)] public ObjectKind ObjectKind;
-    [FieldOffset(0x72)] public byte SubKind;
+    [FieldOffset(0x72)] public byte SubKind; // TODO: Change to BattleNpcSubKind
     [FieldOffset(0x73)] public byte VoiceId;
     [FieldOffset(0x74)] public byte FreeCompanyCrestBitfield;
     [FieldOffset(0x75)] public byte Battalion;

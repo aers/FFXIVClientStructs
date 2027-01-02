@@ -54,6 +54,14 @@ public unsafe partial struct CharacterData {
     /// </remarks>
     [FieldOffset(0x38)] public GameObjectId CombatTaggerId;
 
+    [FieldOffset(0x41)] public byte MaxLinks;
+    [FieldOffset(0x42)] public byte LinkGroup;
+    [FieldOffset(0x43)] public byte LinkFamily;
+    [FieldOffset(0x44)] public float LinkRange;
+    [BitField<bool>(nameof(ForceLink), 0)]
+    [BitField<bool>(nameof(LinkParent), 1)]
+    [FieldOffset(0x48)] public byte LinkFlags;
+
     [VirtualFunction(0)]
     public partial CharacterData* Dtor(byte freeFlags);
 
