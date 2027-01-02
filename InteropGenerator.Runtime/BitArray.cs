@@ -80,7 +80,7 @@ public readonly unsafe struct BitArray(byte* ptr, int bitCount) {
     /// <summary>
     /// Sets the value of the bit at a specific position in the <see cref="BitArray"/>.
     /// </summary>
-    /// <param name="index">The zero-based index of the value to get.</param>
+    /// <param name="index">The zero-based index of the value to set.</param>
     /// <param name="value">The Boolean value to assign to the bit.</param>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is less than zero.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is greater than or equal to <see cref="Count"/>.</exception>
