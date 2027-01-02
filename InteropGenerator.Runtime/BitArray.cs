@@ -87,7 +87,7 @@ public readonly unsafe struct BitArray(byte* ptr, int bitCount) {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Set(int index, bool value) {
         ArgumentOutOfRangeException.ThrowIfNegative(index, nameof(index));
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(index, bitCount, nameof(index));
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, bitCount, nameof(index));
 
         (uint byteIndex, uint bitOffset) = Math.DivRem((uint)index, 8);
 
