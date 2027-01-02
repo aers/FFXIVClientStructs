@@ -17427,6 +17427,7 @@ classes:
       28: EnterEvent
       30: IsAcceptSayEvent # (EventHandler*, Utf8String*, GameObject**, int*) -> bool, the last two arguments are returned only if the result is true
       40: ProcessYield
+      43: ProcessBattleTalk
       52: ProcessEventSceneTask
       58: EndEvent
       59: ProcessFormatStringCallback
